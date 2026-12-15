@@ -1,6 +1,6 @@
 /* ==========================================================================
    GÜLSÜM ŞANLI — ORTAK JAVASCRIPT DOSYASI (script.js)
-   Tema Yönetimi (localStorage), Çok Sayfalı Aktif Menü Vurgusu,
+   Tema Yönetimi, Çok Sayfalı Aktif Menü Vurgusu,
    Etkileşimli Arka Plan Sembolleri (Canvas), Scroll Reveal,
    İletişim Formu, Şeker Patlatma Mini Oyunu ve Gülsüm AI Asistan
    ========================================================================== */
@@ -291,6 +291,14 @@ const BACKEND = {
 const mailReady = () => /^[0-9a-f-]{20,}$/i.test(BACKEND.web3formsKey);
 const dbReady   = () => /^https:\/\/.+\.supabase\.co\/?$/i.test(BACKEND.supabaseUrl) && BACKEND.supabaseKey.length > 30;
 
+// Supabase istemcisi (supabase-js, CDN'den yüklenir)
+let sb = null;
+try {
+  if (dbReady() && window.supabase && typeof window.supabase.createClient === 'function') {
+    sb = window.supabase.createClient(BACKEND.supabaseUrl, BACKEND.supabaseKey);
+  }
+} catch (e) { console.warn('Supabase istemcisi başlatılamadı:', e); }
+
 async function fetchWithTimeout(url, options, ms) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms || 8000);
@@ -302,23 +310,15 @@ async function fetchWithTimeout(url, options, ms) {
 // AÇIK / KOYU MOD (DARK/LIGHT MODE)
 // ==========================================
 let isDarkMode = true;
-
-function safeStorageGet(key) {
-  try { return localStorage.getItem(key); } catch (e) { return null; }
-}
-function safeStorageSet(key, val) {
-  try { localStorage.setItem(key, val); } catch (e) {}
-}
+let lastContactTs = 0;
 
 function applyTheme(isDark) {
   isDarkMode = isDark;
   const htmlEl = document.documentElement;
   if (isDark) {
     htmlEl.classList.add('dark');
-    safeStorageSet('theme', 'dark');
   } else {
     htmlEl.classList.remove('dark');
-    safeStorageSet('theme', 'light');
   }
   updateActiveNavStyles();
   if (typeof updateCanvasColors === 'function') {
@@ -638,7 +638,7 @@ async function handleFormSubmit(e) {
     return showFormStatus('Mesajınız biraz daha ayrıntılı olsun (en az 10 karakter).', false);
   }
 
-  const last = Number(safeStorageGet('last_contact_ts')) || 0;
+  const last = lastContactTs;
   if (Date.now() - last < 30000) {
     return showFormStatus('Çok hızlı gönderiyorsunuz, lütfen biraz bekleyip tekrar deneyin.', false);
   }
@@ -664,7 +664,7 @@ async function handleFormSubmit(e) {
     }, 10000);
     const json = await res.json().catch(() => ({}));
     if (res.ok && json.success) {
-      safeStorageSet('last_contact_ts', String(Date.now()));
+      lastContactTs = Date.now();
       form.reset();
       showFormStatus('Teşekkürler! Mesajınız e-posta ile Gülsüm Şanlı\'ya iletildi.', true);
     } else {
@@ -956,7 +956,6 @@ const CANDY_FX = [
 ];
 const ROWS = 6;
 const COLS = 6;
-const LB_KEY = 'gulsum_candy_leaderboard_v1';
 
 let board = [];
 let selectedCell = null;
@@ -968,7 +967,6 @@ let gameOver = false;
 let savedThisRun = false;
 let gameEpoch = 0;
 let drag = null;
-let lbMemory = null;
 
 function levelTarget(l) { return 500 * l + 250 * l * (l + 1); }
 function prevTarget(l) { return l <= 1 ? 0 : levelTarget(l - 1); }
@@ -1027,7 +1025,7 @@ function closeCandyGame() {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeCandyGame();
+  if (e.key === 'Escape') { if (isAdminOpen()) closeAdminPanel(); else closeCandyGame(); }
 });
 let overlayDownTarget = null;
 document.addEventListener('pointerdown', (e) => { overlayDownTarget = e.target; }, true);
@@ -1693,54 +1691,9 @@ function endGame() {
   }
 }
 
-let lbRemote = null;
+let lbRemote = null;      // null: sunucuya ulaşılamadı / henüz yüklenmedi
+let lbLoading = false;
 let savingScore = false;
-
-function loadLocalLeaderboard() {
-  const raw = safeStorageGet(LB_KEY);
-  if (raw) {
-    try {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) {
-        return arr.filter(x => x && typeof x.score === 'number' && typeof x.name === 'string');
-      }
-    } catch (e) {}
-  }
-  return lbMemory ? lbMemory.slice() : [];
-}
-
-function loadLeaderboard() {
-  return lbRemote ? lbRemote.slice() : loadLocalLeaderboard();
-}
-
-function storeLeaderboard(list) {
-  lbMemory = list.slice();
-  safeStorageSet(LB_KEY, JSON.stringify(list));
-}
-
-function supabaseHeaders(extra) {
-  const h = { 'apikey': BACKEND.supabaseKey, 'Content-Type': 'application/json' };
-  if (!/^sb_/.test(BACKEND.supabaseKey)) h['Authorization'] = 'Bearer ' + BACKEND.supabaseKey;
-  return Object.assign(h, extra || {});
-}
-function supabaseTableUrl() {
-  return BACKEND.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + BACKEND.scoresTable;
-}
-
-async function refreshLeaderboard(highlightId) {
-  if (!dbReady()) { lbRemote = null; renderLeaderboard(highlightId); return; }
-  try {
-    const url = supabaseTableUrl() + '?select=id,name,score,level&order=score.desc,level.desc&limit=10';
-    const res = await fetchWithTimeout(url, { headers: supabaseHeaders() }, 8000);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const rows = await res.json();
-    lbRemote = Array.isArray(rows) ? rows.filter(x => x && typeof x.score === 'number' && typeof x.name === 'string') : null;
-  } catch (err) {
-    console.warn('Skor tablosu sunucudan alınamadı, yerel liste kullanılıyor:', err);
-    lbRemote = null;
-  }
-  renderLeaderboard(highlightId);
-}
 
 const DUP_NAME_MSG = 'Bu isim zaten alınmış! Lütfen farklı bir takma ad veya karakter girin.';
 const EMPTY_NAME_MSG = 'Lütfen bir isim yaz (boş ya da sadece boşluk olamaz).';
@@ -1770,47 +1723,58 @@ function clearNameWarning() {
   if (input) input.classList.remove('border-red-500', 'ring-2', 'ring-red-400');
 }
 
-async function isNameTaken(name) {
-  const key = nameKey(name);
-  if (dbReady()) {
-    try {
-      const res = await fetchWithTimeout(supabaseTableUrl() + '?select=name&limit=1000', { headers: supabaseHeaders() }, 8000);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const rows = await res.json();
-      if (Array.isArray(rows)) return rows.some(r => r && nameKey(r.name) === key);
-    } catch (err) {
-      console.warn('İsim kontrolü sunucuda yapılamadı, yerel liste kullanılıyor:', err);
-    }
+// ---- Supabase: ana liderlik tablosu (sadece ilk 10) ----
+async function refreshLeaderboard(highlightId) {
+  if (!sb) { lbRemote = null; renderLeaderboard(highlightId); return; }
+  lbLoading = true;
+  renderLeaderboard(highlightId);
+  try {
+    const { data, error } = await sb
+      .from(BACKEND.scoresTable)
+      .select('id,name,score,level')
+      .order('score', { ascending: false })
+      .order('level', { ascending: false })
+      .limit(10);
+    if (error) throw error;
+    lbRemote = Array.isArray(data) ? data.filter(x => x && typeof x.score === 'number' && typeof x.name === 'string') : null;
+  } catch (err) {
+    console.warn('Skor tablosu sunucudan alınamadı:', err);
+    lbRemote = null;
   }
-  return loadLocalLeaderboard().some(x => nameKey(x.name) === key);
+  lbLoading = false;
+  renderLeaderboard(highlightId);
+}
+
+async function isNameTaken(name) {
+  if (!sb) throw new Error('Supabase bağlantısı yok');
+  const key = nameKey(name);
+  const { data, error } = await sb.from(BACKEND.scoresTable).select('name').limit(1000);
+  if (error) throw error;
+  return Array.isArray(data) && data.some(r => r && nameKey(r.name) === key);
 }
 
 async function postScoreToServer(entry) {
-  const res = await fetchWithTimeout(supabaseTableUrl(), {
-    method: 'POST',
-    headers: supabaseHeaders({ 'Prefer': 'return=representation' }),
-    body: JSON.stringify({ name: entry.name, score: entry.score, level: entry.level })
-  }, 8000);
-  if (!res.ok) { const er = new Error('HTTP ' + res.status); er.status = res.status; throw er; }
-  const rows = await res.json();
-  return Array.isArray(rows) ? rows[0] : null;
-}
-
-function sortLeaderboard(list) {
-  return list.sort((a, b) => (b.score - a.score) || (b.level - a.level) || String(a.id).localeCompare(String(b.id)));
+  const { data, error } = await sb
+    .from(BACKEND.scoresTable)
+    .insert({ name: entry.name, score: entry.score, level: entry.level })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return data;
 }
 
 function renderLeaderboard(highlightId) {
   const ol = document.getElementById('candy-leaderboard');
   if (!ol) return;
-  const list = sortLeaderboard(loadLeaderboard()).slice(0, 10);
+  const list = lbRemote ? lbRemote.slice(0, 10) : [];
   const src = document.getElementById('lb-source');
-  if (src) src.textContent = lbRemote ? '🌐 Ortak tablo (online)' : '📱 Bu cihazda';
+  if (src) src.textContent = lbLoading ? '⏳ Yükleniyor…' : (lbRemote ? '🌐 Ortak tablo (online)' : '⚠️ Bağlantı yok');
   ol.innerHTML = '';
   if (list.length === 0) {
     const li = document.createElement('li');
     li.className = 'text-center py-2 text-[11px] text-[#854F6C] dark:text-[#DFB6B2]';
-    li.textContent = 'Henüz kayıtlı skor yok — ilk sen ol! 🍬';
+    li.textContent = lbLoading ? 'Skorlar yükleniyor…'
+      : (lbRemote ? 'Henüz kayıtlı skor yok — ilk sen ol! 🍬' : 'Skor tablosuna şu an ulaşılamıyor.');
     ol.appendChild(li);
     return;
   }
@@ -1863,14 +1827,9 @@ async function saveCandyScore(e) {
 
   if (!name) { showNameWarning(EMPTY_NAME_MSG); return; }
   clearNameWarning();
+  if (!sb) { setStatus('Sunucuya bağlanılamadı, skor kaydedilemedi.'); return; }
 
-  const entry = {
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    name,
-    score: gameScore,
-    level: gameLevel,
-    date: new Date().toLocaleDateString('tr-TR')
-  };
+  const entry = { name, score: gameScore, level: gameLevel };
 
   const runEpoch = gameEpoch;
   savingScore = true;
@@ -1881,41 +1840,265 @@ async function saveCandyScore(e) {
     if (gameOver) btn.classList.add('animate-pulse');
   };
 
-  if (await isNameTaken(name)) {
+  let taken = false;
+  try {
+    taken = await isNameTaken(name);
+  } catch (err) {
+    console.warn('İsim kontrolü yapılamadı:', err);
+    savingScore = false;
+    if (runEpoch === gameEpoch) { restoreBtn(); setStatus('Sunucuya ulaşılamadı, skor kaydedilemedi. Lütfen tekrar dene.'); }
+    return;
+  }
+  if (taken) {
     savingScore = false;
     if (runEpoch === gameEpoch) { restoreBtn(); showNameWarning(DUP_NAME_MSG); }
     return;
   }
   if (btn) btn.textContent = 'Kaydediliyor…';
 
-  let online = false;
-  let highlightId = entry.id;
-  if (dbReady()) {
-    try {
-      const row = await postScoreToServer(entry);
-      if (row && row.id) highlightId = row.id;
-      online = true;
-    } catch (err) {
-      if (err && err.status === 409) {
-        savingScore = false;
-        if (runEpoch === gameEpoch) { restoreBtn(); showNameWarning(DUP_NAME_MSG); }
-        return;
-      }
-      console.warn('Skor sunucuya kaydedilemedi, yerel yedeğe yazılıyor:', err);
+  let highlightId = null;
+  try {
+    const row = await postScoreToServer(entry);
+    highlightId = row ? row.id : null;
+  } catch (err) {
+    savingScore = false;
+    if (err && (err.code === '23505' || err.status === 409)) {
+      if (runEpoch === gameEpoch) { restoreBtn(); showNameWarning(DUP_NAME_MSG); }
+      return;
     }
+    console.warn('Skor sunucuya kaydedilemedi:', err);
+    if (runEpoch === gameEpoch) { restoreBtn(); setStatus('Skor sunucuya kaydedilemedi. Lütfen tekrar dene.'); }
+    return;
   }
 
-  storeLeaderboard(sortLeaderboard(loadLocalLeaderboard().concat(entry)).slice(0, 10));
   savingScore = false;
-  if (runEpoch !== gameEpoch) return;
+  if (runEpoch !== gameEpoch) { refreshLeaderboard(); return; }
   savedThisRun = true;
-
   if (btn) { btn.disabled = true; btn.textContent = 'Kaydedildi ✓'; }
 
-  if (online) await refreshLeaderboard(highlightId); else { lbRemote = null; renderLeaderboard(entry.id); }
-  const rank = sortLeaderboard(loadLeaderboard()).findIndex(x => x.id === highlightId);
-  const where = online ? 'Skorun ortak tabloya kaydedildi!' : (dbReady() ? 'Sunucuya ulaşılamadı, skor bu cihaza kaydedildi.' : 'Skorun bu cihaza kaydedildi.');
-  setStatus(rank >= 0 && rank < 10 ? where + ' Sıralaman: ' + (rank + 1) + '. 🏆' : where + ' (İlk 10\'a giremedi.)');
+  await refreshLeaderboard(highlightId);
+  if (isAdminOpen() && adminUnlocked) loadAdminRows();
+  const rank = lbRemote ? lbRemote.findIndex(x => x.id === highlightId) : -1;
+  const where = 'Skorun ortak tabloya kaydedildi!';
+  setStatus(rank >= 0 ? where + ' Sıralaman: ' + (rank + 1) + '. 🏆' : where + ' (İlk 10\'a giremedi.)');
+}
+
+// ==========================================
+// GİZLİ YÖNETİCİ (ADMIN) PANELİ
+// ==========================================
+const ADMIN_PASSWORD = 'Admin2026';
+let adminUnlocked = false;   // sadece bellekte tutulur, sayfa yenilenince sıfırlanır
+let adminRows = [];
+
+function isAdminOpen() {
+  const m = document.getElementById('admin-modal');
+  return !!m && !m.classList.contains('hidden');
+}
+
+function ensureAdminModal() {
+  if (document.getElementById('admin-modal')) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `
+    <div id="admin-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/75 backdrop-blur-md">
+      <div class="relative w-full max-w-lg max-h-[92vh] flex flex-col rounded-3xl border shadow-2xl p-5 bg-[#FBE4D8] dark:bg-[#190019] border-[#854F6C] text-[#190019] dark:text-[#FBE4D8]">
+        <div class="flex items-center justify-between pb-3 border-b border-[#854F6C]/40 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🛠️</span>
+            <div>
+              <h3 class="text-base font-bold leading-tight">Yönetici Paneli</h3>
+              <p class="text-[11px] text-[#854F6C] dark:text-[#DFB6B2]">Tüm skor kayıtları</p>
+            </div>
+          </div>
+          <button type="button" id="admin-close-btn" aria-label="Kapat" class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-[#DFB6B2] hover:bg-rose-500 hover:text-white dark:bg-[#2B124C] text-[#190019] dark:text-[#FBE4D8]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <form id="admin-login-form" class="flex items-center gap-2">
+          <input id="admin-password" type="password" autocomplete="off" placeholder="Şifre" aria-label="Yönetici şifresi"
+                 class="flex-1 min-w-0 px-3.5 py-2 rounded-full text-xs border outline-none bg-white/80 dark:bg-[#2B124C] text-[#190019] dark:text-[#FBE4D8] border-[#854F6C]/60 focus:border-[#854F6C] placeholder:text-[#854F6C]/70">
+          <button type="submit" class="px-3.5 py-2 rounded-full text-xs font-semibold shrink-0 bg-[#2B124C] hover:bg-[#190019] text-[#FBE4D8] dark:bg-[#854F6C] dark:hover:bg-[#522B5B]">Giriş</button>
+        </form>
+        <div id="admin-login-error" role="alert" class="hidden mt-2 px-3 py-2 rounded-xl text-[11px] font-semibold border bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-200 dark:border-red-500/60">Şifre hatalı.</div>
+
+        <div id="admin-content" class="hidden flex-col min-h-0">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="admin-count" class="text-[11px] font-semibold text-[#854F6C] dark:text-[#DFB6B2]"></span>
+            <button type="button" id="admin-refresh-btn" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DFB6B2] hover:bg-[#854F6C] hover:text-white dark:bg-[#2B124C] dark:hover:bg-[#854F6C]">Yenile</button>
+          </div>
+          <div id="admin-msg" role="status" class="hidden mb-2 px-3 py-2 rounded-xl text-[11px] font-semibold border bg-white/60 dark:bg-[#2B124C]/70 border-[#854F6C]/40"></div>
+          <ul id="admin-list" class="space-y-1 overflow-y-auto custom-scrollbar text-xs pr-1"></ul>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap.firstElementChild);
+
+  const modal = document.getElementById('admin-modal');
+  let downTarget = null;
+  modal.addEventListener('pointerdown', (e) => { downTarget = e.target; });
+  modal.addEventListener('click', (e) => { if (e.target === modal && downTarget === modal) closeAdminPanel(); });
+  document.getElementById('admin-close-btn').addEventListener('click', closeAdminPanel);
+  document.getElementById('admin-refresh-btn').addEventListener('click', loadAdminRows);
+  document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('admin-password');
+    const err = document.getElementById('admin-login-error');
+    if (input.value === ADMIN_PASSWORD) {
+      adminUnlocked = true;
+      input.value = '';
+      err.classList.add('hidden');
+      showAdminContent();
+      loadAdminRows();
+    } else {
+      err.classList.remove('hidden');
+      input.select();
+    }
+  });
+}
+
+function showAdminContent() {
+  const form = document.getElementById('admin-login-form');
+  const content = document.getElementById('admin-content');
+  if (!form || !content) return;
+  form.classList.toggle('hidden', adminUnlocked);
+  content.classList.toggle('hidden', !adminUnlocked);
+  content.classList.toggle('flex', adminUnlocked);
+}
+
+function openAdminPanel() {
+  ensureAdminModal();
+  document.getElementById('admin-modal').classList.remove('hidden');
+  document.getElementById('admin-login-error').classList.add('hidden');
+  showAdminContent();
+  if (adminUnlocked) loadAdminRows();
+  else setTimeout(() => { const i = document.getElementById('admin-password'); if (i) i.focus(); }, 50);
+}
+
+function closeAdminPanel() {
+  const m = document.getElementById('admin-modal');
+  if (m) m.classList.add('hidden');
+  const i = document.getElementById('admin-password');
+  if (i) i.value = '';
+}
+
+function adminMessage(text) {
+  const box = document.getElementById('admin-msg');
+  if (!box) return;
+  if (!text) { box.classList.add('hidden'); box.textContent = ''; return; }
+  box.textContent = text;
+  box.classList.remove('hidden');
+}
+
+async function loadAdminRows() {
+  if (!sb) { adminRows = []; renderAdminList(); adminMessage('Supabase bağlantısı yok.'); return; }
+  adminMessage('Kayıtlar yükleniyor…');
+  try {
+    const all = [];
+    const PAGE = 1000;
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await sb
+        .from(BACKEND.scoresTable)
+        .select('*')
+        .order('score', { ascending: false })
+        .range(from, from + PAGE - 1);
+      if (error) throw error;
+      all.push(...(data || []));
+      if (!data || data.length < PAGE) break;
+    }
+    adminRows = all;
+    adminMessage('');
+  } catch (err) {
+    console.warn('Admin kayıtları alınamadı:', err);
+    adminRows = [];
+    adminMessage('Kayıtlar alınamadı: ' + (err && err.message ? err.message : 'bilinmeyen hata'));
+  }
+  renderAdminList();
+}
+
+function renderAdminList() {
+  const ul = document.getElementById('admin-list');
+  const count = document.getElementById('admin-count');
+  if (!ul) return;
+  if (count) count.textContent = 'Toplam kayıt: ' + adminRows.length;
+  ul.innerHTML = '';
+  if (adminRows.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'text-center py-3 text-[11px] text-[#854F6C] dark:text-[#DFB6B2]';
+    li.textContent = 'Kayıt bulunamadı.';
+    ul.appendChild(li);
+    return;
+  }
+  adminRows.forEach((row, i) => {
+    const li = document.createElement('li');
+    li.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border bg-white/60 dark:bg-[#2B124C]/70 border-[#854F6C]/40';
+
+    const idx = document.createElement('span');
+    idx.className = 'w-7 text-center text-[11px] font-bold shrink-0 opacity-70';
+    idx.textContent = String(i + 1);
+
+    const name = document.createElement('span');
+    name.className = 'flex-1 min-w-0 truncate font-semibold';
+    name.textContent = row.name;
+    name.title = 'id: ' + row.id;
+
+    const lvl = document.createElement('span');
+    lvl.className = 'text-[10px] px-2 py-0.5 rounded-full shrink-0 bg-[#854F6C]/20 text-[#522B5B] dark:text-[#DFB6B2]';
+    lvl.textContent = 'Sv. ' + (row.level != null ? row.level : '-');
+
+    const score = document.createElement('span');
+    score.className = 'font-extrabold shrink-0 tabular-nums';
+    score.textContent = row.score;
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-60';
+    del.textContent = 'Sil';
+    del.addEventListener('click', () => deleteScoreRow(row, del));
+
+    li.appendChild(idx); li.appendChild(name); li.appendChild(lvl); li.appendChild(score); li.appendChild(del);
+    ul.appendChild(li);
+  });
+}
+
+async function deleteScoreRow(row, btn) {
+  if (!sb) return;
+  if (!window.confirm('"' + row.name + '" (' + row.score + ' puan) kaydı silinsin mi?')) return;
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  try {
+    const { data, error } = await sb.from(BACKEND.scoresTable).delete().eq('id', row.id).select('id');
+    if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error('Kayıt silinemedi (silme izni yok ya da kayıt bulunamadı).');
+    }
+    adminRows = adminRows.filter(r => r.id !== row.id);
+    renderAdminList();                       // admin listesi anında güncellenir
+    if (lbRemote) { lbRemote = lbRemote.filter(r => r.id !== row.id); renderLeaderboard(); }
+    adminMessage('');
+    refreshLeaderboard();                    // 11. sıradaki kayıt ilk 10'a girsin diye sunucudan tazele
+  } catch (err) {
+    console.warn('Silme hatası:', err);
+    if (btn) { btn.disabled = false; btn.textContent = 'Sil'; }
+    adminMessage('Silinemedi: ' + (err && err.message ? err.message : 'bilinmeyen hata'));
+  }
+}
+
+function initAdminTriggers() {
+  const nameEl = document.getElementById('footer-owner-name');
+  let clicks = 0, timer = null;
+  if (nameEl) {
+    nameEl.addEventListener('click', () => {
+      clicks++;
+      clearTimeout(timer);
+      timer = setTimeout(() => { clicks = 0; }, 3000);
+      if (clicks >= 5) { clicks = 0; clearTimeout(timer); openAdminPanel(); }
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a' || e.code === 'KeyA')) {
+      e.preventDefault();
+      openAdminPanel();
+    }
+  });
 }
 
 function delay(ms) {
@@ -2278,7 +2461,8 @@ async function handleChatSubmit(e) {
 // ==========================================
 function initPortfolioApp() {
   ensureSharedWidgets();
-  applyTheme(safeStorageGet('theme') !== 'light');
+  initAdminTriggers();
+  applyTheme(true);
   initOnePageNav();
   initScrollReveal();
   initTiltCards();
