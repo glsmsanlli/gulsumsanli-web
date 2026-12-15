@@ -44,6 +44,186 @@
     }
   </script>
   <link rel="stylesheet" href="style.css">
+
+  <!-- MOBİL ÜST MENÜ (≤768px) — masaüstü görünümü etkilenmez -->
+  <style id="mobile-nav-style">
+    /* Masaüstü: sarmalayıcı layout'u etkilemez, hamburger ve ek öğeler gizli */
+    .nav-menu-wrap { display: contents; }
+    .menu-toggle { display: none; }
+    .drawer-extras { display: none; }
+
+    @media (max-width: 768px) {
+      #main-nav {
+        flex-wrap: nowrap;
+        gap: .75rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+        max-width: 100%;
+        overflow: visible;
+      }
+
+      /* Sol: logo / isim (taşarsa üç nokta ile kısalır, üst üste binmez) */
+      #main-nav .nav-brand { flex: 1 1 auto; min-width: 0; }
+      #main-nav .nav-brand-text { min-width: 0; }
+      #main-nav .nav-brand-text h1,
+      #main-nav .nav-brand-sub {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Sağ: tema butonu + hamburger */
+      #main-nav .nav-right {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: .625rem;
+        margin-left: auto;
+      }
+      #main-nav .nav-desktop-only { display: none !important; }
+      #main-nav #theme-toggle-btn { order: 1; width: 40px; height: 40px; padding: 0; }
+      #main-nav .nav-menu-wrap { display: flex; order: 2; position: relative; }
+
+      /* Hamburger */
+      #main-nav .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: 9999px;
+        border: 1px solid rgba(216, 180, 254, .6);
+        background: rgba(255, 255, 255, .85);
+        color: #140c24;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform .2s ease, border-color .2s ease;
+      }
+      html.dark #main-nav .menu-toggle {
+        background: #140c24;
+        border-color: rgba(168, 85, 247, .4);
+        color: #f8f5ff;
+      }
+      #main-nav .menu-toggle:active { transform: scale(.94); }
+      #main-nav .menu-toggle:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
+
+      .menu-toggle-bars { position: relative; display: block; width: 18px; height: 14px; }
+      .menu-toggle-bars span {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        transition: top .25s ease, transform .25s ease, opacity .2s ease;
+      }
+      .menu-toggle-bars span:nth-child(1) { top: 0; }
+      .menu-toggle-bars span:nth-child(2) { top: 6px; }
+      .menu-toggle-bars span:nth-child(3) { top: 12px; }
+      .menu-toggle.is-open .menu-toggle-bars span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+      .menu-toggle.is-open .menu-toggle-bars span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+      .menu-toggle.is-open .menu-toggle-bars span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+
+      /* Açılır menü paneli */
+      #main-nav #nav-links {
+        position: absolute;
+        top: calc(100% + 14px);
+        right: 0;
+        z-index: 120;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .25rem;
+        width: min(300px, calc(100vw - 3rem));
+        max-height: calc(100vh - 110px);
+        max-height: calc(100dvh - 110px);
+        overflow-y: auto;
+        padding: .5rem;
+        border-radius: 1.25rem;
+        border: 1px solid rgba(216, 180, 254, .7);
+        background: rgba(255, 255, 255, .97);
+        box-shadow: 0 20px 40px -12px rgba(20, 12, 36, .35);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-8px) scale(.98);
+        transform-origin: top right;
+        transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
+      }
+      html.dark #main-nav #nav-links {
+        background: rgba(20, 12, 36, .97);
+        border-color: rgba(168, 85, 247, .35);
+        box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .6);
+      }
+      #main-nav #nav-links.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+        transition-delay: 0s;
+      }
+
+      /* Menü linkleri: rahat dokunma alanı */
+      #main-nav #nav-links .nav-pill-btn {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 48px;
+        padding: .8rem 1rem;
+        font-size: .95rem;
+        font-weight: 600;
+        text-align: left;
+        white-space: normal;
+        border-radius: .9rem;
+      }
+
+      /* Menü altındaki ek aksiyonlar (AI, oyun, sosyal) */
+      #main-nav .drawer-extras {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        margin-top: .25rem;
+        padding-top: .75rem;
+        border-top: 1px solid rgba(168, 85, 247, .25);
+      }
+      .drawer-action,
+      .drawer-social {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        min-height: 48px;
+        padding: .75rem 1rem;
+        border-radius: .9rem;
+        border: 1px solid rgba(192, 160, 253, .4);
+        color: #fff;
+        font-size: .9rem;
+        font-weight: 700;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .drawer-action { width: 100%; }
+      .drawer-action--ai { background: #1e1236; }
+      .drawer-action--game { background: linear-gradient(to right, #7e22ce, #a855f7); }
+      .drawer-socials { display: flex; gap: .5rem; }
+      .drawer-social { flex: 1 1 0; justify-content: center; font-size: .85rem; }
+      .drawer-social--github { background: #1e1236; }
+      .drawer-social--instagram { background: #7e22ce; }
+    }
+
+    @media (max-width: 380px) {
+      #main-nav .nav-brand-sub { font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #main-nav #nav-links,
+      .menu-toggle-bars span { transition: none !important; }
+    }
+  </style>
 </head>
 <body class="antialiased min-h-screen relative">
   <!-- ETKİLEŞİMLİ ARKA PLAN -->
@@ -52,30 +232,55 @@
   <div class="app-shell px-3 sm:px-6">
     <!-- SABİT CAM ÜST MENÜ -->
     <nav id="main-nav" class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <a href="#hero" class="flex items-center gap-3 text-left">
-        <div>
+      <a href="#hero" class="nav-brand flex items-center gap-3 text-left">
+        <div class="nav-brand-text">
           <h1 class="text-sm font-bold leading-tight text-[#140c24] dark:text-[#f8f5ff]">Gülsüm ŞANLI</h1>
-          <p class="text-[11px] font-semibold text-[#7e22ce] dark:text-[#d8b4fe]">Bilişim Sistemleri ve Teknolojileri</p>
+          <p class="nav-brand-sub text-[11px] font-semibold text-[#7e22ce] dark:text-[#d8b4fe]">Bilişim Sistemleri ve Teknolojileri</p>
         </div>
       </a>
 
-      <div class="flex items-center gap-2 ml-auto flex-wrap">
-        <div class="capsule-nav p-1 flex items-center gap-1 text-xs font-semibold shadow-sm border bg-white/80 dark:bg-[#140c24]/85 border-purple-300/60 dark:border-purple-500/30">
+      <div class="nav-right flex items-center gap-2 ml-auto flex-wrap">
+        <div id="nav-menu-wrap" class="nav-menu-wrap">
+        <div id="nav-links" class="capsule-nav p-1 flex items-center gap-1 text-xs font-semibold shadow-sm border bg-white/80 dark:bg-[#140c24]/85 border-purple-300/60 dark:border-purple-500/30">
           <a href="#hero" data-section="hero" class="nav-pill-btn active">Ana Sayfa</a>
           <a href="#hakkimda" data-section="hakkimda" class="nav-pill-btn">Hakkımda</a>
           <a href="#teknolojiler" data-section="teknolojiler" class="nav-pill-btn">Yetkinlikler</a>
           <a href="#projeler" data-section="projeler" class="nav-pill-btn">Projeler</a>
           <a href="#iletisim" data-section="iletisim" class="nav-pill-btn">İletişim</a>
+
+          <!-- Yalnızca mobil açılır menüde görünür (masaüstünde gizli) -->
+          <div class="drawer-extras">
+            <button type="button" onclick="toggleChatWindow()" class="drawer-action drawer-action--ai">
+              <span aria-hidden="true">✨</span><span>Gülsüm AI ile Sohbet Et</span>
+            </button>
+            <button type="button" onclick="openCandyGame()" class="drawer-action drawer-action--game">
+              <span aria-hidden="true">🍬</span><span>Sıkıldıysan Oyna</span>
+            </button>
+            <div class="drawer-socials">
+              <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="drawer-social drawer-social--github">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg><span>GitHub</span>
+              </a>
+              <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="drawer-social drawer-social--instagram">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg><span>Instagram</span>
+              </a>
+            </div>
+          </div>
         </div>
 
+        <!-- Hamburger butonu (yalnızca mobilde görünür) -->
+        <button id="menu-toggle" type="button" class="menu-toggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="nav-links">
+          <span class="menu-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+
         <button type="button" onclick="toggleChatWindow()" title="Gülsüm AI Asistan ile Sohbet Et"
-                class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 bg-[#1e1236] hover:bg-[#7e22ce] text-[#f8f5ff] border border-purple-400/40">
+                class="nav-desktop-only flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 bg-[#1e1236] hover:bg-[#7e22ce] text-[#f8f5ff] border border-purple-400/40">
           <span class="text-sm">✨</span>
           <span class="hidden sm:inline">Gülsüm AI</span>
         </button>
 
         <button type="button" onclick="openCandyGame()" title="3'lü Şeker Eşleştirme Mini Oyununu Başlat"
-                class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 bg-gradient-to-r from-[#7e22ce] to-[#a855f7] hover:brightness-110 text-white border border-purple-300/40">
+                class="nav-desktop-only flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 bg-gradient-to-r from-[#7e22ce] to-[#a855f7] hover:brightness-110 text-white border border-purple-300/40">
           <span class="text-sm">🍬</span>
           <span class="hidden md:inline">Sıkıldıysan Oyna</span>
         </button>
@@ -87,12 +292,12 @@
         </button>
 
         <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" title="GitHub Profilim"
-           class="p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-[#1e1236] dark:bg-[#140c24] text-[#f8f5ff] border-purple-500/40 hover:border-purple-400 hover:scale-110">
+           class="nav-desktop-only p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-[#1e1236] dark:bg-[#140c24] text-[#f8f5ff] border-purple-500/40 hover:border-purple-400 hover:scale-110">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
         </a>
 
         <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer" title="Instagram Profilim"
-           class="p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-[#7e22ce] hover:bg-[#a855f7] text-white border-purple-300/40 hover:scale-110">
+           class="nav-desktop-only p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-[#7e22ce] hover:bg-[#a855f7] text-white border-purple-300/40 hover:scale-110">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
         </a>
       </div>
@@ -717,5 +922,48 @@
   </div>
 
   <script src="script.js"></script>
+
+  <!-- Mobil hamburger menü davranışı -->
+  <script>
+    (function () {
+      var btn  = document.getElementById('menu-toggle');
+      var menu = document.getElementById('nav-links');
+      var wrap = document.getElementById('nav-menu-wrap');
+      if (!btn || !menu || !wrap) return;
+
+      function isOpen() { return menu.classList.contains('is-open'); }
+
+      function setOpen(open) {
+        menu.classList.toggle('is-open', open);
+        btn.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+      }
+
+      // Hamburger ↔ çarpı
+      btn.addEventListener('click', function () { setOpen(!isOpen()); });
+
+      // Menüdeki bir link/butona tıklanınca kapat
+      menu.addEventListener('click', function (e) {
+        if (e.target.closest('a, button')) setOpen(false);
+      });
+
+      // Menü dışına dokunulunca kapat
+      document.addEventListener('pointerdown', function (e) {
+        if (isOpen() && !wrap.contains(e.target)) setOpen(false);
+      });
+
+      // Esc ile kapat
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isOpen()) { setOpen(false); btn.focus(); }
+      });
+
+      // Ekran masaüstü genişliğine çıkarsa menüyü sıfırla
+      var mq = window.matchMedia('(max-width: 768px)');
+      var onChange = function (e) { if (!e.matches) setOpen(false); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    })();
+  </script>
 </body>
 </html>
