@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gülsüm ŞANLI | Bilişim Sistemleri &amp; Web Geliştirme</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
+  <link rel="shortcut icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            theme: {
+              deep: '#140c24',
+              navy: '#1e1236',
+              neon: '#a855f7',
+              murdum: '#190019',
+              gece: '#2B124C',
+              duman: '#522B5B',
+              gul: '#854F6C',
+              pudra: '#DFB6B2',
+              sampanya: '#FBE4D8'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased min-h-screen relative">
+  <!-- ETKİLEŞİMLİ ARKA PLAN -->
+  <canvas id="tech-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <div class="app-shell px-3 sm:px-6">
+    <!-- SABİT CAM ÜST MENÜ -->
+    <nav id="main-nav" class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <a href="#hero" class="flex items-center gap-3 text-left">
+        <div>
+          <h1 class="text-sm font-bold leading-tight text-[#140c24] dark:text-[#f8f5ff]">Gülsüm ŞANLI</h1>
+          <p class="text-[11px] font-semibold text-[#7e22ce] dark:text-[#d8b4fe]">Bilişim Sistemleri ve Teknolojileri</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 ml-auto flex-wrap">
+        <div class="capsule-nav p-1 flex items-center gap-1 text-xs font-semibold shadow-sm border bg-white/80 dark:bg-[#140c24]/85 border-purple-300/60 dark:border-purple-500/30">
+          <a href="#hero" data-section="hero" class="nav-pill-btn active">Ana Sayfa</a>
+          <a href="#hakkimda" data-section="hakkimda" class="nav-pill-btn">Hakkımda</a>
+          <a href="#teknolojiler" data-section="teknolojiler" class="nav-pill-btn">Yetkinlikler</a>
+          <a href="#projeler" data-section="projeler" class="nav-pill-btn">Projeler</a>
+          <a href="#iletisim" data-section="iletisim" class="nav-pill-btn">İletişim</a>
+        </div>
+
+        <button type="button" onclick="toggleChatWindow()" title="Gülsüm AI Asistan ile Sohbet Et"
+                class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 bg-[#1e1236] hover:bg-[#7e22ce] text-[#f8f5ff] border border-purple-400/40">
+          <span class="text-sm">✨</span>
+          <span class="hidden sm:inline">Gülsüm AI</span>
+        </button>
+
+        <button type="button" onclick="openCandyGame()" title="3'lü Şeker Eşleştirme Mini Oyununu Başlat"
+                class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 bg-gradient-to-r from-[#7e22ce] to-[#a855f7] hover:brightness-110 text-white border border-purple-300/40">
+          <span class="text-sm">🍬</span>
+          <span class="hidden md:inline">Sıkıldıysan Oyna</span>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" title="Açık / Koyu Mod Değiştir"
+                class="p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-white/85 dark:bg-[#140c24] border-purple-300/60 dark:border-purple-500/40 text-[#140c24] dark:text-[#f8f5ff] hover:scale-110">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-[#f8f5ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-[#140c24]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </button>
+
+        <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" title="GitHub Profilim"
+           class="p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-[#1e1236] dark:bg-[#140c24] text-[#f8f5ff] border-purple-500/40 hover:border-purple-400 hover:scale-110">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </a>
+
+        <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer" title="Instagram Profilim"
+           class="p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-[#7e22ce] hover:bg-[#a855f7] text-white border-purple-300/40 hover:scale-110">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </a>
+      </div>
+    </nav>
+
+    <main>
+      <!-- =====================================================
+           1. BÖLÜM: HERO / KARŞILAMA
+      ====================================================== -->
+      <section id="hero" class="portfolio-section">
+        <div class="hero-grid">
+          <div class="hero-copy space-y-6">
+            <div class="hero-badge w-fit">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>Zonguldak Bülent Ecevit Üniversitesi • 1. Sınıf</span>
+            </div>
+
+            <div class="space-y-3">
+              <h2 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#140c24] dark:text-[#f8f5ff]">
+                Gülsüm ŞANLI
+              </h2>
+              <p class="text-lg sm:text-xl font-semibold text-[#7e22ce] dark:text-[#d8b4fe]">
+                Bilişim Sistemleri ve Teknolojileri • Web &amp; Uygulama Geliştirici
+              </p>
+            </div>
+
+            <p class="text-sm sm:text-base leading-relaxed max-w-xl text-[#4b3869] dark:text-[#cbbbe6]">
+              Akademik eğitimimi bilişim sistemleri ve veritabanı mimarisi üzerine sürdürürken, profesyonel gelişimimi
+              <strong class="text-[#140c24] dark:text-[#f8f5ff]">Web</strong> ve
+              <strong class="text-[#140c24] dark:text-[#f8f5ff]">Uygulama Geliştirme</strong>
+              alanlarında şekillendiriyorum. Analitik düşünme ve algoritma temellerini estetik arayüzlerle buluşturarak kullanıcı dostu dijital deneyimler üretiyorum.
+            </p>
+
+            <!-- Odak Rozetleri -->
+            <div class="flex flex-wrap gap-2.5">
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-[#7e22ce]/20 to-[#a855f7]/20 border border-purple-500/40 text-[#140c24] dark:text-[#f8f5ff]">
+                Web &amp; Uygulama Geliştirme
+              </span>
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-purple-400/30 bg-white/60 dark:bg-[#1e1236]/75 text-[#4b3869] dark:text-[#cbbbe6]">
+                Python &amp; Algoritmalar
+              </span>
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-purple-400/30 bg-white/60 dark:bg-[#1e1236]/75 text-[#4b3869] dark:text-[#cbbbe6]">
+                HTML5 • CSS3 • JavaScript
+              </span>
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-purple-400/30 bg-white/60 dark:bg-[#1e1236]/75 text-[#4b3869] dark:text-[#cbbbe6]">
+                Veritabanı &amp; UI/UX
+              </span>
+            </div>
+
+            <!-- Hızlı Eylem Butonları -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-2">
+              <a href="#projeler" class="cta-primary">
+                <span>Projelerimi Gör</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="#iletisim" class="cta-secondary">
+                <span>İletişime Geç</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Sağ Taraf: 3D Eğimli (.tilt-card) Profil Kartı + Canlı Durum Rozeti -->
+          <div class="hero-photo">
+            <div class="glass-card tilt-card profile-showcase-card">
+              <div class="tilt-depth flex flex-col items-center gap-4 w-full">
+                <div class="relative">
+                  <div class="hero-photo-glow" aria-hidden="true"></div>
+                  <div class="profile-ring relative">
+                    <div class="w-full h-full rounded-full overflow-hidden border-4 border-white/90 dark:border-[#140c24] bg-[#1e1236]">
+                      <img id="profile-img"
+                           src="gulsum-sanli.jpg"
+                           alt="Gülsüm ŞANLI"
+                           class="w-full h-full object-cover object-center">
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="text-[11px] font-mono uppercase tracking-widest font-bold text-[#7e22ce] dark:text-[#d8b4fe]">
+                    Lisans Öğrencisi • ZBEÜ
+                  </span>
+                  <p class="text-sm font-bold mt-0.5 text-[#140c24] dark:text-[#f8f5ff]">
+                    Web &amp; Uygulama Geliştirme Odaklı
+                  </p>
+                </div>
+
+                <!-- Şu An Ne Yapıyorum? (Now) Canlı Durum Rozeti -->
+                <div class="now-status-pill">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <div class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#7e22ce] dark:text-[#d8b4fe]">
+                      Şu An Ne Yapıyorum? (Now)
+                    </span>
+                    <p class="text-xs font-medium leading-snug text-[#140c24] dark:text-[#f8f5ff]">
+                      Kişisel portfolyo mimarisi &amp; Python algoritmaları geliştiriyorum.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           2. BÖLÜM: HAKKIMDA & YOLCULUK
+      ====================================================== -->
+      <section id="hakkimda" class="portfolio-section">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Biyografi &amp; Eğitim</span>
+            <h2 class="section-title">Hakkımda &amp; Yolculuk</h2>
+            <p class="section-subtitle">
+              Akademik eğitimim, yazılım geliştirme yaklaşımım ve zaman içerisindeki öğrenme adımlarım.
+            </p>
+          </div>
+          <button type="button" onclick="window.print()" class="cta-secondary">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <span>CV İndir / PDF Yazdır</span>
+          </button>
+        </div>
+
+        <div class="about-two-col">
+          <!-- Sol Sütun: Vizyon & Yaklaşım -->
+          <div class="glass-card tilt-card p-7 sm:p-8 flex flex-col justify-between gap-6">
+            <div class="space-y-4">
+              <div class="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#7e22ce] dark:text-[#d8b4fe]">
+                <span>01 //</span>
+                <span>VİZYON VE AKADEMİK ODAK</span>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-[#140c24] dark:text-[#f8f5ff]">
+                Teknolojiyi Tasarım ve Yazılımla Buluşturuyorum
+              </h3>
+              <p class="text-sm sm:text-[15px] leading-relaxed text-[#4b3869] dark:text-[#cbbbe6]">
+                Merhaba, ben <strong class="text-[#140c24] dark:text-[#f8f5ff]">Gülsüm ŞANLI</strong>. Zonguldak Bülent Ecevit Üniversitesi
+                <strong class="text-[#7e22ce] dark:text-[#d8b4fe]">Bilişim Sistemleri ve Teknolojileri</strong> 1. sınıf lisans öğrencisiyim.
+                Üniversite eğitimimde sistem analizi, veritabanı mimarisi ve algoritmalar üzerine sağlam bir temel kuruyorum.
+              </p>
+              <p class="text-sm sm:text-[15px] leading-relaxed text-[#4b3869] dark:text-[#cbbbe6]">
+                Asıl uzmanlık ve ilgi alanım <strong class="text-[#140c24] dark:text-[#f8f5ff]">Web Geliştirme</strong> ve
+                <strong class="text-[#140c24] dark:text-[#f8f5ff]">Uygulama Geliştirme</strong>dir. Kullanıcı odaklı, hızlı, erişilebilir arayüzler
+                tasarlamayı ve Python ile gerçek problemlere çözüm üreten uygulamalar geliştirmeyi hedefliyorum.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-purple-500/20">
+              <div class="p-3.5 rounded-2xl bg-purple-500/5 border border-purple-500/20">
+                <span class="text-xs font-bold block text-[#140c24] dark:text-[#f8f5ff]">Web &amp; Ön & Arka Yüz Tasarımı</span>
+                <span class="text-xs text-[#4b3869] dark:text-[#cbbbe6]">Modern, duyarlı ve sade arayüz mimarisi</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-purple-500/5 border border-purple-500/20">
+                <span class="text-xs font-bold block text-[#140c24] dark:text-[#f8f5ff]">Uygulama &amp; Açık Kaynak</span>
+                <span class="text-xs text-[#4b3869] dark:text-[#cbbbe6]">Python projeleri &amp; GitHub (@glsmsanlli)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sağ Sütun: Şık Dikey Zaman Çizelgesi (Timeline) -->
+          <div class="glass-card p-7 sm:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#7e22ce] dark:text-[#d8b4fe] mb-5">
+                <span>02 //</span>
+                <span>EĞİTİM &amp; DENEYİM ZAMAN ÇİZELGESİ</span>
+              </div>
+
+              <div class="timeline-list">
+                <article class="timeline-item">
+                  <span class="timeline-dot" aria-hidden="true"></span>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-purple-600/15 text-[#7e22ce] dark:text-[#d8b4fe] border border-purple-500/30">
+                      2026 – Günümüz
+                    </span>
+                    <span class="text-xs font-semibold text-[#4b3869] dark:text-[#cbbbe6]">Lisans • 1. Sınıf</span>
+                  </div>
+                  <h4 class="text-base font-bold text-[#140c24] dark:text-[#f8f5ff]">
+                    Zonguldak Bülent Ecevit Üniversitesi
+                  </h4>
+                  <p class="text-xs font-semibold text-[#7e22ce] dark:text-[#d8b4fe] mt-0.5">
+                    Bilişim Sistemleri ve Teknolojileri
+                  </p>
+                  <p class="text-xs leading-relaxed text-[#4b3869] dark:text-[#cbbbe6] mt-1.5">
+                    Programlamaya Giriş (Python), Web Teknolojileri, Bilişim Sistemleri, Veritabanı Mimarisi, Grafik Tasarımı ve Matematik dersleriyle çok yönlü eğitim.
+                  </p>
+                </article>
+
+              
+
+                <article class="timeline-item">
+                  <span class="timeline-dot" aria-hidden="true"></span>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-purple-600/15 text-[#7e22ce] dark:text-[#d8b4fe] border border-purple-500/30">
+                      2020 – 2024
+                    </span>
+                    <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Mezun</span>
+                  </div>
+                  <h4 class="text-base font-bold text-[#140c24] dark:text-[#f8f5ff]">
+                    İznik Anadolu Lisesi
+                  </h4>
+                  <p class="text-xs font-semibold text-[#7e22ce] dark:text-[#d8b4fe] mt-0.5">
+                    Ortaöğretim • Sayısal &amp; Analitik Temel
+                  </p>
+                  <p class="text-xs leading-relaxed text-[#4b3869] dark:text-[#cbbbe6] mt-1.5">
+                    Analitik problem çözme, matematik ve yabancı dil temellerinin başarıyla tamamlanması.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           3. BÖLÜM: TEKNOLOJİLER & YETKİNLİKLER
+      ====================================================== -->
+      <section id="teknolojiler" class="portfolio-section">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Teknik Yığın</span>
+            <h2 class="section-title">Teknolojiler &amp; Yetkinlikler</h2>
+            <p class="section-subtitle">
+              Karmaşık yüzdelik çubuklar yerine; projelerimde aktif olarak kullandığım ve geliştirdiğim araçların kategori bazlı haritası.
+            </p>
+          </div>
+        </div>
+
+        <div class="tech-categories-grid">
+          <!-- Kategori 1: Frontend -->
+          <div class="glass-card tilt-card p-6 sm:p-7 space-y-5">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-gradient-to-br from-[#7e22ce] to-[#a855f7] text-white font-mono font-bold shadow-md">
+                &lt;/&gt;
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-[#140c24] dark:text-[#f8f5ff]">Frontend</h3>
+                <p class="text-xs text-[#4b3869] dark:text-[#cbbbe6]">Modern &amp; duyarlı web arayüzleri</p>
+              </div>
+            </div>
+
+            <div class="tech-chip-grid">
+              <span class="tech-chip"><span class="tech-chip-dot"></span>HTML5</span>
+              <span class="tech-chip"><span class="tech-chip-dot"></span>CSS3</span>
+              <span class="tech-chip"><span class="tech-chip-dot"></span>JavaScript</span>
+              <span class="tech-chip"><span class="tech-chip-dot"></span>Responsive UI</span>
+            </div>
+          </div>
+
+          <!-- Kategori 2: Programlama & Veri -->
+          <div class="glass-card tilt-card p-6 sm:p-7 space-y-5">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-gradient-to-br from-[#522B5B] to-[#a855f7] text-white font-mono font-bold shadow-md">
+                { }
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-[#140c24] dark:text-[#f8f5ff]">Programlama</h3>
+                <p class="text-xs text-[#4b3869] dark:text-[#cbbbe6]">Algoritma, uygulama &amp; veri tabanı</p>
+              </div>
+            </div>
+
+            <div class="tech-chip-grid">
+              <span class="tech-chip"><span class="tech-chip-dot"></span>Python </span>
+              <span class="tech-chip"><span class="tech-chip-dot"></span>Algoritmalar</span>
+              <span class="tech-chip"><span class="tech-chip-dot"></span>Veri Yapıları</span>
+            </div>
+          </div>
+
+          <!-- Kategori 3: Tasarım & Araçlar -->
+          <div class="glass-card tilt-card p-6 sm:p-7 space-y-5">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-gradient-to-br from-[#854F6C] to-[#a855f7] text-white font-mono font-bold shadow-md">
+                UI
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-[#140c24] dark:text-[#f8f5ff]">Tasarım &amp; Araçlar</h3>
+                <p class="text-xs text-[#4b3869] dark:text-[#cbbbe6]">Görsel tasarım, sürüm takibi &amp; iş akışı</p>
+              </div>
+            </div>
+
+            <div class="tech-chip-grid">
+              <span class="tech-chip"><span class="tech-chip-dot"></span>GitHub</span>
+              <span class="tech-chip"><span class="tech-chip-dot"></span>GIMP</span>
+              <span class="tech-chip"><span class="tech-chip-dot"></span>VS Code</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           4. BÖLÜM: ÖNE ÇIKAN PROJELER
+      ====================================================== -->
+      <section id="projeler" class="portfolio-section">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Vitrin &amp; Üretim</span>
+            <h2 class="section-title">Öne Çıkan Projeler</h2>
+            <p class="section-subtitle">
+              Kategoriye göre filtreleyebileceğiniz web, Python ve tasarım odaklı çalışmalarım.
+            </p>
+          </div>
+
+          <!-- Kategori Filtreleme Butonları -->
+          <div class="filter-pills" role="tablist" aria-label="Proje kategorileri">
+            <button type="button" class="filter-btn active" data-filter="all">Tümü</button>
+            <button type="button" class="filter-btn" data-filter="web">Web</button>
+            <button type="button" class="filter-btn" data-filter="python">Python</button>
+            <button type="button" class="filter-btn" data-filter="tasarim">Tasarım</button>
+          </div>
+        </div>
+
+        <div class="projects-grid">
+          <!-- Proje 1: Web -->
+          <article class="glass-card tilt-card project-card" data-category="web">
+            <div class="project-preview bg-gradient-to-br from-[#1e1236] via-[#2B124C] to-[#522B5B]">
+              <div class="w-full max-w-xs rounded-xl border border-purple-400/35 bg-[#140c24]/85 p-3 shadow-lg">
+                <div class="flex items-center justify-between mb-2.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <span class="text-[10px] font-mono text-purple-300">gulsum-ai.js</span>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="h-2.5 w-3/4 rounded bg-purple-400/40"></div>
+                  <div class="h-2 w-1/2 rounded bg-purple-300/25"></div>
+                  <div class="pt-1.5 flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#a855f7] text-white">✨ Gülsüm AI</span>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-mono border border-purple-400/40 text-purple-200">Glass UI</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7e22ce] dark:text-[#d8b4fe]">Web Uygulaması</span>
+              <span class="text-xs font-mono text-[#4b3869] dark:text-[#cbbbe6]">2026</span>
+            </div>
+
+            <h3 class="text-xl font-bold text-[#140c24] dark:text-[#f8f5ff] mb-2">
+              İnteraktif Kişisel Portfolyo &amp; Gülsüm AI
+            </h3>
+            <p class="text-xs sm:text-sm leading-relaxed text-[#4b3869] dark:text-[#cbbbe6] mb-4 flex-1">
+              Cam efektli karanlık/aydınlık tema geçişi, etkileşimli Canvas parçacık arka planı, 3D eğim kartları ve akıllı sohbet asistanı barındıran kişisel portfolyo mimarisi.
+            </p>
+
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">HTML5</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">CSS3</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">JavaScript</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">Canvas</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-purple-500/20">
+              <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#7e22ce] dark:text-[#d8b4fe] hover:underline">
+                GitHub'da İncele →
+              </a>
+              <button type="button" onclick="toggleChatWindow()" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-purple-600/15 hover:bg-purple-600 hover:text-white text-[#140c24] dark:text-[#f8f5ff] border border-purple-500/35 transition-colors">
+                Asistanı Dene ✨
+              </button>
+            </div>
+          </article>
+
+          <!-- Proje 2: Web (Oyun) -->
+          <article class="glass-card tilt-card project-card" data-category="web">
+            <div class="project-preview bg-gradient-to-br from-[#2B124C] via-[#522B5B] to-[#854F6C]">
+              <div class="grid grid-cols-4 gap-2 p-3 rounded-2xl bg-[#140c24]/70 border border-purple-300/30 shadow-lg">
+                <span class="w-7 h-7 rounded-lg bg-pink-400/85 flex items-center justify-center text-sm shadow">🍬</span>
+                <span class="w-7 h-7 rounded-lg bg-purple-400/85 flex items-center justify-center text-sm shadow">🍇</span>
+                <span class="w-7 h-7 rounded-lg bg-amber-300/90 flex items-center justify-center text-sm shadow">🍋</span>
+                <span class="w-7 h-7 rounded-lg bg-emerald-400/85 flex items-center justify-center text-sm shadow">🍏</span>
+                <span class="w-7 h-7 rounded-lg bg-sky-400/85 flex items-center justify-center text-sm shadow">💎</span>
+                <span class="w-7 h-7 rounded-lg bg-rose-400/85 flex items-center justify-center text-sm shadow">🍓</span>
+                <span class="w-7 h-7 rounded-lg bg-purple-500/90 flex items-center justify-center text-sm shadow">✨</span>
+                <span class="w-7 h-7 rounded-lg bg-orange-400/85 flex items-center justify-center text-sm shadow">🍊</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7e22ce] dark:text-[#d8b4fe]">Web Oyunu</span>
+              <span class="text-xs font-mono text-[#4b3869] dark:text-[#cbbbe6]">Match-3</span>
+            </div>
+
+            <h3 class="text-xl font-bold text-[#140c24] dark:text-[#f8f5ff] mb-2">
+              Şeker Patlatma Mini Oyunu &amp; Liderlik Tablosu
+            </h3>
+            <p class="text-xs sm:text-sm leading-relaxed text-[#4b3869] dark:text-[#cbbbe6] mb-4 flex-1">
+              Sürükle-bırak destekli, seviye atlamalı, Canvas parçacık efektli ve Supabase destekli ortak skor tablosuna sahip etkileşimli mini tarayıcı oyunu.
+            </p>
+
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">JavaScript ES6</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">SVG Sprites</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">Supabase</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-purple-500/20">
+              <button type="button" onclick="openCandyGame()" class="text-xs font-bold text-[#7e22ce] dark:text-[#d8b4fe] hover:underline">
+                Hemen Oyna →
+              </button>
+              <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-purple-600/15 hover:bg-purple-600 hover:text-white text-[#140c24] dark:text-[#f8f5ff] border border-purple-500/35 transition-colors">
+                Kaynak Kod
+              </a>
+            </div>
+          </article>
+
+          <!-- Proje 3: Python -->
+          <article class="glass-card tilt-card project-card" data-category="python">
+            <div class="project-preview bg-gradient-to-br from-[#140c24] via-[#1e1236] to-[#3b1f6e]">
+              <pre class="w-full max-w-xs text-[11px] font-mono leading-relaxed text-purple-200 bg-[#0d0719]/80 rounded-xl p-3 border border-purple-400/30 overflow-hidden"><code><span class="text-purple-400">def</span> <span class="text-emerald-300">analyze_data</span>(records):
+  <span class="text-purple-300"># Algoritma &amp; SQL</span>
+  <span class="text-purple-400">return</span> sorted(records, key=...)</code></pre>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7e22ce] dark:text-[#d8b4fe]">Python &amp; Veri</span>
+              <span class="text-xs font-mono text-[#4b3869] dark:text-[#cbbbe6]">Algoritma</span>
+            </div>
+
+            <h3 class="text-xl font-bold text-[#140c24] dark:text-[#f8f5ff] mb-2">
+              Python Algoritma &amp; Veritabanı Çalışmaları
+            </h3>
+            <p class="text-xs sm:text-sm leading-relaxed text-[#4b3869] dark:text-[#cbbbe6] mb-4 flex-1">
+              Algoritma kurma mantığı, veri yapıları, fonksiyonel programlama örnekleri ve ilişkisel SQL veritabanı tasarım egzersizlerini içeren akademik depo.
+            </p>
+
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">Python 3</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">Algoritma</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">SQL DB</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-purple-500/20">
+              <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#7e22ce] dark:text-[#d8b4fe] hover:underline">
+                GitHub Repolarını Gör →
+              </a>
+              <span class="text-[11px] font-mono text-[#4b3869] dark:text-[#cbbbe6]">ZBEÜ 1. Sınıf</span>
+            </div>
+          </article>
+
+          <!-- Proje 4: Tasarım -->
+          <article class="glass-card tilt-card project-card" data-category="tasarim">
+            <div class="project-preview bg-gradient-to-br from-[#3b1d5a] via-[#522B5B] to-[#a855f7]/60">
+              <div class="w-full max-w-xs flex items-center justify-between gap-3 rounded-xl bg-[#140c24]/75 border border-purple-300/30 p-3.5">
+                <div class="space-y-1.5">
+                  <span class="text-[10px] font-mono uppercase tracking-wider text-purple-300 block">UI / Grafik Katman</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-4 h-4 rounded-full bg-[#140c24] border border-white/40"></span>
+                    <span class="w-4 h-4 rounded-full bg-[#1e1236] border border-white/40"></span>
+                    <span class="w-4 h-4 rounded-full bg-[#a855f7] border border-white/40"></span>
+                    <span class="w-4 h-4 rounded-full bg-[#DFB6B2] border border-white/40"></span>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-lg bg-purple-500/30 border border-purple-300/40 font-mono text-xs font-bold text-white">GIMP • Figma</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#7e22ce] dark:text-[#d8b4fe]">Tasarım &amp; UI/UX</span>
+              <span class="text-xs font-mono text-[#4b3869] dark:text-[#cbbbe6]">Görsel</span>
+            </div>
+
+            <h3 class="text-xl font-bold text-[#140c24] dark:text-[#f8f5ff] mb-2">
+              Grafik Tasarımı &amp; Dijital Arayüz Seçkisi
+            </h3>
+            <p class="text-xs sm:text-sm leading-relaxed text-[#4b3869] dark:text-[#cbbbe6] mb-4 flex-1">
+              GIMP ile katmanlı afiş tasarımları, GIF animasyonlar ve Figma kullanarak oluşturduğum modern glassmorphism web arayüzü taslakları.
+            </p>
+
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">GIMP</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">Figma</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 border border-purple-400/30 text-[#140c24] dark:text-[#f8f5ff]">Afiş &amp; GIF</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-purple-500/20">
+              <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#7e22ce] dark:text-[#d8b4fe] hover:underline">
+                Instagram'da Gör →
+              </a>
+              <span class="text-[11px] font-mono text-[#4b3869] dark:text-[#cbbbe6]">UI/UX &amp; Grafik</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           5. BÖLÜM: İLETİŞİM & FOOTER
+      ====================================================== -->
+      <section id="iletisim" class="portfolio-section">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Bağlantı Kurun</span>
+            <h2 class="section-title">İletişim</h2>
+            <p class="section-subtitle">
+              Proje fikirleri, iş birlikleri, staj fırsatları veya tanışmak için doğrudan e-posta kopyalayabilir ya da formu kullanabilirsiniz.
+            </p>
+          </div>
+        </div>
+
+        <div class="contact-layout">
+          <!-- Sol Taraf: Tek Tıkla E-posta Kopyala & Sosyal Medya Kartları -->
+          <div class="flex flex-col gap-4">
+            <!-- Tek Tıkla Kopyalanabilen E-posta Kartı -->
+            <div class="glass-card tilt-card p-6 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-br from-[#7e22ce] to-[#a855f7] text-white shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                  </div>
+                  <div>
+                    <span class="text-xs font-bold block text-[#7e22ce] dark:text-[#d8b4fe]">E-Posta Adresi</span>
+                    <a href="mailto:sanligulsumm1@gmail.com" class="text-sm font-bold text-[#140c24] dark:text-[#f8f5ff] hover:underline break-all">
+                      sanligulsumm1@gmail.com
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-purple-500/20">
+                <span class="text-[11px] text-[#4b3869] dark:text-[#cbbbe6]">Tek tıkla panoya kopyala</span>
+                <button type="button" id="copy-email-btn" onclick="copyEmailAddress()" class="copy-email-btn">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                  <span id="copy-email-label">E-Postayı Kopyala</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- GitHub Kartı -->
+            <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer"
+               class="glass-card tilt-card p-5 flex items-center gap-4 group">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 bg-[#1e1236] text-[#f8f5ff] border border-purple-500/40 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-bold block text-[#7e22ce] dark:text-[#d8b4fe]">GitHub</span>
+                <span class="text-sm font-bold block text-[#140c24] dark:text-[#f8f5ff]">github.com/glsmsanlli</span>
+                <p class="text-xs text-[#4b3869] dark:text-[#cbbbe6]">Açık kaynak kodlarım ve proje repolarım</p>
+              </div>
+            </a>
+
+            <!-- Instagram Kartı -->
+            <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer"
+               class="glass-card tilt-card p-5 flex items-center gap-4 group">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-[#7e22ce] to-[#ec4899] text-white group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-bold block text-[#7e22ce] dark:text-[#d8b4fe]">Instagram</span>
+                <span class="text-sm font-bold block text-[#140c24] dark:text-[#f8f5ff]">@glsmsanlli</span>
+                <p class="text-xs text-[#4b3869] dark:text-[#cbbbe6]">Güncel paylaşımlar ve doğrudan iletişim</p>
+              </div>
+            </a>
+          </div>
+
+          <!-- Sağ Taraf: Hazır Şablon Etiketli Sade İletişim Formu -->
+          <div class="glass-card p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div>
+              <h3 class="text-lg font-bold text-[#140c24] dark:text-[#f8f5ff]">Hızlı Mesaj Gönderin</h3>
+              <p class="text-xs text-[#4b3869] dark:text-[#cbbbe6] mt-1">
+                Konu seçimi için hazır mesaj şablonlarından birine tıklayabilirsiniz:
+              </p>
+
+              <!-- Hazır Mesaj Şablonu Etiketleri -->
+              <div class="flex flex-wrap gap-2 mt-3" aria-label="Hazır mesaj şablonları">
+                <button type="button" class="template-chip" data-template="proje">Proje Teklifi</button>
+                <button type="button" class="template-chip" data-template="tanisma">Tanışma</button>
+                <button type="button" class="template-chip" data-template="soru">Soru</button>
+              </div>
+            </div>
+
+            <form id="contact-form" onsubmit="handleFormSubmit(event)" class="space-y-4" novalidate>
+              <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1.5 text-[#4b3869] dark:text-[#cbbbe6]">Adınız Soyadınız *</label>
+                  <input type="text" name="name" maxlength="80" required placeholder="Örn: Gülsüm Şanlı"
+                         class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-[#a855f7] bg-white/85 dark:bg-[#140c24]/80 text-[#140c24] dark:text-[#f8f5ff] border-purple-400/40">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1.5 text-[#4b3869] dark:text-[#cbbbe6]">E-Posta Adresiniz *</label>
+                  <input type="email" name="email" maxlength="120" required placeholder="ornek@alanadi.com"
+                         class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-[#a855f7] bg-white/85 dark:bg-[#140c24]/80 text-[#140c24] dark:text-[#f8f5ff] border-purple-400/40">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1.5 text-[#4b3869] dark:text-[#cbbbe6]">Konu *</label>
+                <input type="text" name="subject" maxlength="120" required placeholder="Örn: Web Geliştirme / Proje İş Birliği"
+                       class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-[#a855f7] bg-white/85 dark:bg-[#140c24]/80 text-[#140c24] dark:text-[#f8f5ff] border-purple-400/40">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1.5 text-[#4b3869] dark:text-[#cbbbe6]">Mesajınız *</label>
+                <textarea name="message" maxlength="2000" rows="4" required placeholder="Mesajınızı detaylı şekilde yazınız..."
+                          class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-[#a855f7] bg-white/85 dark:bg-[#140c24]/80 text-[#140c24] dark:text-[#f8f5ff] border-purple-400/40"></textarea>
+              </div>
+
+              <button type="submit" class="cta-primary">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                <span>Mesajı Gönder</span>
+              </button>
+            </form>
+
+            <div id="form-success" role="status" aria-live="polite" class="hidden mt-2 p-4 rounded-2xl text-xs font-semibold border"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center text-xs transition-colors text-[#4b3869] dark:text-[#cbbbe6]">
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <span class="font-bold text-[#140c24] dark:text-[#f8f5ff]">Gülsüm ŞANLI</span>
+        <span>•</span>
+        <span>ZBEÜ Bilişim Sistemleri ve Teknolojileri</span>
+        <span>•</span>
+        <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="font-semibold hover:text-[#a855f7] hover:underline">GitHub: glsmsanlli</a>
+        <span>•</span>
+        <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="font-semibold hover:text-[#a855f7] hover:underline">Instagram: @glsmsanlli</a>
+        <span>•</span>
+        <a href="#hero" class="font-semibold text-[#7e22ce] dark:text-[#d8b4fe] hover:underline">Yukarı Çık ↑</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,2300 @@
+/* ==========================================================================
+   GÜLSÜM ŞANLI — ORTAK JAVASCRIPT DOSYASI (script.js)
+   Tema Yönetimi (localStorage), Çok Sayfalı Aktif Menü Vurgusu,
+   Etkileşimli Arka Plan Sembolleri (Canvas), Scroll Reveal,
+   İletişim Formu, Şeker Patlatma Mini Oyunu ve Gülsüm AI Asistan
+   ========================================================================== */
+
+const GHOST_SRC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAABaIElEQVR42u29eZyl51Ue+JzzfnepvVdLsmTJi7yphRdkx9gQ3MIeAmaJwXRDwjIMhGUgmcTEmMlkQlcPEGwYCEkYwExCCARIqiAZwwAODHSzg23A2Gpblixbu1rqtfa6937vOfPHe97lu/dWdbW6W92y+vbv+1X1raq7fPd8Z3nOc54DXL9dv12/Xb9dv12/AQBUlY4cUdYFdarqFhYWnC6o0yPKF/o7PaKsGv722LFjlar9X5Wun9nrtwsZjjty5AhfwefhY8eOVfZc1w3SbvRcNbrFxUU+ceKQHj1KMvSzvWc/dXYScAcq6ty42dt4Fby7adDzcy3iWwlgACqiBAKUoAQiX8uTDrxeTVaDAer7meUeR+7eqen26e6t3ZNEtNZ4ngV1iwAOHYIQkV43wOfA7ciRIzw/P09E5EvPtPrI6h2DHu5GX98k/epzB329qVt1ZiY7DjIAWgxIDXjJZ40AqALxgZgBonAoAWBgaW0DYL/BTj/FLf4b6vq/aRH91sxLZz5ZvoaFhQV36NAhBaDPNWOk54jHYwDJ8FS1O3h84/UbKzjke/SGfl9eOdmZnHEe8D0AA2AgokoipASGUztXFCwPAARqRggARKxQAcBQAEIASBwzodUiVG1AHLC8vrZetdufch39o87E4NenXjT1B0TUKz0jnkNekT7bDY8oh1hd01vOPrL2JbpJ3y01XjXbmWTpAf1NwAs8FCAFQUFESjAb0GBqwa3p0Omz/5d3J9sRQAFVUlWQAgzn4NotoJoANuoanuuPoeV/d3Ivv3/ipokPEtHmc8kQ6bPU8Gh+HnT0KImqts/fv3bA9+jruXbf2HGd5/ke0NtQQMWzkBkcEYHQzAiD8Sm8GSGNnDK24jj/XIIVKwfvGJJEKGn4SxINfpNUwdyaZOIOsDZYH7i2/sXkjPulyZd0f4GI1p8LhkifbYYHgGOoPfPQmQNYnTjq+/zl067T6S0BWnsvpJatMQHB0bHq0IkJ3k0hUBUACqIxRbIVtJpjscVpsr/b4rVyPPUk5kBdaxLgSWBNlu5pT9HP7Xq++xWanj5pj++Azz5DpM8i40vh9snPPHkjbUz/iK7z35vkbtVbAyCoSeCYPHlVhNo1p3U81lhiwifZKEef2Z6/DMvRKMVslMa8XmSPSgSoKDHUA6i6jtuTwLqsPVzN4f/a9ZL63xHtOjsurXi23/izwestLCw4IhJVnXrkoye/g85NfWi6P/mN1Ua3qlcGnge1stcKquSVQGo+ShWkAqiHqtjhoeoB9SDUIPIgSDioHjmYNBws4SCffxbvg4JUAZXi0PxVBFAiFTDDs9/oy8Zp8Z3VqVvbK1PvfeIj8udPfuLc16hqi4hEF9Rd94DXwG1hYcEdPnzYA8C5z5z7ar/c+WcTNPG6egWo+7UXZq6ESX3I0YgABYVwS7GwCN+zeTKi7L0CrEKpqGCV4XIjnULdJiwLONgYNJ1wFQ5huvgY0qNbzugAgZJSxzmZ9EC1+YfT+6r/s3tL9zeOfeZY9/jPH+wP45jXDfAZNj7VJ6bO3T81P1ji75nCFG+uwlsVy6lKlZjDmb3FYEoChQebkQVji4FVkkESRzPRkROWcj8zL1KkHFBEwlcwQumR/z4UKRScoL1OrzkkK2WDJbB4CLrTzBvVSq81Re/dcwd+imjmyXvuuad955139q8b4DMbdh0R+fWH1r9geaX/3jk396bNp6BeREHMEAVHJxfzOArhFVAwHJgBhW8YXqgxzCtyBJzVvKJue7aSISbnShBVIF4HqlCl7OLAEFHDaQARyvmjodkh+wzPrURQUq+kbmavw4pf/qvJ/fRPZm+b/SMD2J+VIDY9SwyOkiXNg+goydJ9S1/RX+Ff6cj01GANtahUILI4pmCxABmSvfBRUgT6CGz3BwMMAZA4FCYERbDgYFHRMLcuQRpViBka5bvs+8b/JRooJeNUcfnv7RntV5KnFGJlgm9PoNpob6zzjLznxjumf+DZWqA8WwyQATgiGgDA+XuXv0/WWz8gG50WBuQJ6moVQAnOPBCnmlUMm5NkbMSw7zUbaNFKIwLAkrxedCxEtL0HpBCCo6GJxHBLUDBU1DwjQBK+Rg8Y6hGXjdG8p2oI36DgJT0zKlawF/GV4/YcYVCd/5n9r9n1LiJa0wV1dDi3+a5XwZfhNj8/DyIaqGrr7MeWf7m1MfMeXem2tKcKwKkSKiE41eSRUq5FALEOGV8wRnaAqwBXKdgpnIN9Dd+7SuGc2P8V7GTLI/4uVx5UCcgpuBJwhfA8LGCnjcM5BbOG15Neo6bXF5yZNyu1wC0e8AohMGqvm2fgO4Nd33nyI2u/c+qhtefTYfLPpir5mveAR44oz89DsYYbTt1//mfneNdXrJ2FVw8mVlLNoDHUF700BRMlz5fCbTRADsUFuzLUht8Psdv+jnOVy2Mv1+CeRDVhhbEDEr0bgUGGuMCKEVinRLxCRKGeAWWrlwiqFCpnAVTZPCggGgobMAePSYBA6+40V/3W2iem9st3zr549g9jnnzdAC8DuKyqe578yNL753TuCzaXpRalisRSu9SvBUgFBB+MzPI4IoAtn2MyI2PJxuhycUGsgIvNCQkhl60qBUDst3mtsXzmFHZDFaHWFdHYpQv5n92nPuStKgT1VhUnAyz+L8GwIyNHwwsNIDcpIPCdKed63eWlqd36bTMv3bWoR5TpGodp6FlgfDed+sjSwqTOfUG9jBqCqoYHKyUULVWukGBklrcRK8gN5XwW6mAeMBUbZqxUUS5YGABxplhBhh2fuTQquhqx04tUYMC8X/KCEgAWFQDC4e89INEAzdhUAJHoKRE8pcE3wetay48YThkCeOp6J+21jfZufffeO3f95O//3rHq4MwM4a676muxSq6u1bBrxrf3qb9Z/qVpzH3B5mrtnbpKDM8LxAGrbjmDyjnEmsdzmgwQpGAC1IXfgf0MBKgZo3JROZt30WiAYz8/Ma8X2DIaaQlWukZSDZlBkQAqhu8JQUWgEgzXEcN7uyAMjmGIhe7welTUQrGCEIkQPnhUqKt7KpWfndBW/W/PfHx5755Xzh499vvHqoPXqKOprkHPR4uLi6Sqnac+svTzc5i7e3UVtUpVQRFOtQpYYtw0jxY7GsnLGa5H5uXYoimb0cXwy5R+hwiAi3hgfOzC71FBOKAcegklL7AAZ8TAZzWWDWsgCkavyMEIyVsFbReRUIRfwv25mg5BSyg8XgzHlQiUPGolEIh93Vc939YOpufP3rPs9xyY/UGbadHrIfhCeN8iGIcgT35s5ZdndebrNs5JraCKhELo0nCtG48FoDpUkkV1C9ZUYIScT0Es4XJjBZMPhuYSIcaKjWycSoJUU8f2HOfTlhAZzZSF1JxTo3HFPxcCxQsmFhYIlC14hYoAEnBAqRXwHKAbb4boCeLVwjNDhNKhYsVLcREIKTyROq7EzXmns5vvvuGV0z+6sKDu0GEI4doJxdeWARqGdebj57+P+1Pv0ZWqhtdKALC3/myEVhA9nzcDDEYZwqqAWMBVZF0FWCQYoOQquDBApRA8gwHa5MdQf1iYRs7cuI+SolFq9oTREFWRc8L4Mx9gFl8T1CvgCbCqOIRcCoaZjC7kf6FoYXhxBnRrbv1xyB7QYtWZdWrP4PC+V0796rVWHdM15P2YiOTJj515k+t1ft/1plrSA4GUBAKn5qEMy+ASL2MPjsWG5Xcx9wshVQGnZpy5zQYXvZ15NA75HjElrxeqZzNAKs8ambHplqdVpSharO0WuiCaAGs276iiUC8QTyDPgBUksH6xeDNAXxiht2rZG9lBwv/VqmOGwisrWoBObGx2b6Gv3XPb1G9cSx0TupaMb+Xh3p29M4PjbnNyb39T1BFTaGQELxc/8AitMPtU2QZw13I7+7+ymJczz+gkFBsUQL1QeFg1nCAX6/0SjYRb5W2bcaMGqAWl3/K+EIJDcRJhGQgBIqFA8QQIQ2tYlWwh2wdYR+oQhlUY3puBeoI3Ywwh2oomJSg5KEi4A66n157c9UL6iqn9Ux+6VoyQrwHjo8VFkKq2l0/1f3JKp/bWffLERALj4iVjsI5BOoLHY6dw8T4XDnUGwTgFVeGAdSWoovB9RaAKgGOQIzsYWgFwBDgGHEEdQx2DdnIU43HE4f9sP4uPh8qBKgqHMwjIIb3O0EUJFwzMe4f7ETor9jNn75WqcA6YAXYEZgJpgHo8FELKvi9+cjB1w/nPyL9V1QkAeqFh++eEAS4uLvLhw+RPfuzce57Xmn7z6gpqAI4sFClZH1clpGasYOcDKMyaCozwQXioqyFOoJVAWwBaAlQBcgED4ghwkr0hZw8ZQ3LZFFYmM0KCkIw5qHEomydlKuAbNjwx3M8udDJgOShVgDoNr8cBcAJUwbColS8gqiQZaGgRChz5QHq1CBDy20isEDhoBAHc+rLUMzr9hsc+dOZfAaj+8vl/6Z7TIThy+s5+/Oyb69XuMdpsi4ewkxaRVbzMasZnfVOOfVy1dlrsx0YDMqOsELwO+6ahWYhW81TKZBV0qm5iW8RA3i17cBc8qTEEh0JFQ4FR0LZUFSRiRYiGPFEUJAwSDuHXGyBdq4HZxtv3FHLCOpAYxAPec8gHPSBGelCxnFAFCgdmqmm6rjC79l03fM6en77a5IXqaoZezEN1RW946r71/3uynsCmCjE7G1OLyIgkynvE/GIzn5xYCBMIS+56uBDeED2KQTFKucJVy/vIoVFwgDgUImAkAQ2m3PjY2XtrmKKQdUtcyMsokgsEIGIQaSCvGi6onsIUXWyuiLUWI5YYH50MgxQfX2by4FQb15BCGk0aq+qBk9W2DrDxnrXT5/+S9tEHr2Y+ePVC8HE4Okry8L0nv2tXa/Klgz68AzF7hpGXEt7HBZZHbLlOaqmJ5XcxV4LldWUOFXI6qkKuh5iTVTlkBm/JqfcbihOGMsfi1X7OKaQm10lkhFEaCd/Kdj/HnNDCLyMB5LCHCp0Yq9iL9CJ6dLacMR7xd0LuF/PiEDWcI2PbhAs4Gm7tmGpAJwZzs6c/vfmzqrqbiPRK6uJccyE4XnHnPnPu4OBs9TvV2jSL90yh/LT2bKDLOwqewZG3ZF3gXIH3FcbHzozVAcoSPFcF+/AJGvO7lKOFEMvEBebnEpNV07xH8bOtqmAq/6uNnzUG7mxEPQ5CUSQspBAcK18Nns+b9/TWQfEaqlzPoDqEW0gEqwniw89UKmPahH6yV0B9hdq8uRPx7V3O9aeWfur5r97z3SJyVbwgX43QOz8PqOrc2hn9ycl6uiUCInbWUIufgAeTACxgrhGLSHYICXrydpSrxpTMi3k9pLAMDp6v4ZUiyExoVq6xQZwiMIOJU0+3oB4UDNZMRsi8Pho5QGSyHZFIEC8IBkXyoBU+YAoeOHnHUKCESjgkUBTBdauKKytOyPlwXlwgUzAYxEClAheuCB6skNQr/O0rj5x9jfXe+bPeABcXwUePkpz85NnvnOa5A5vr8GGAqJhSg7fER1KbLUMRmqGVCLVUlPA+ZUBjuK1iKGQrNiiBzBS9IGxu18JrCqVlnhWP+BjjDKsMKhpfCKX545HfKx6roWzE5YEEqCtHQJ0NXCcLz2KQTgzNZNBUDMuSO0MxbQk9ZtIaMiWz1amHN/+pIRL0TEvHPaNPlsilS0u7Hv8Un5juz9xY92NTVIzWrqg0zNMSZRYxsQ95TyXZ+7GGdpuLuRRBI5TiYrfDWAmuyNEQZpc0jmlyYRyRz1caSx6Va/6/EYh1tAoW2bJAUXhwIqiKgdIhzKohABAFSxmaNVTAooA4sBDES+YR1oHWFYBpWEVsveP0fRgTVTEeIkhoVtjtWf/7z7tj16880wXJM+oBDxxYJCLSJx7Wd83SzE39QS2e66z4E1ktXLJazBhjm41D4QHDu2BJOligZohq+V4wRis4KHu+1GqjYHyRcKqxlGS6DNc1WYXbDOelN2x4ZQ6hWRPbJuKGmhk6MZWwUVGN7UUbhCkLFOcowVOcijdpMIdiMeQGLayf73+/qlbhGnnmvOAzZoCqSocOndDeE70DtFF9V38juCFKgziBMEc2QAQuOwLIJ7oIr+osV0qVrXVGOORtoSuhBmYXPVyuQOzA5FKoDB+4C/R5uEaF25DQGPF+IdkkVHbkU6qFVmCujpFyTqJodJTxyQQvBaNRinhlppWp4wLXNHgnVv1OA5BtF20IuwRHViGTwCHkgUQKZeZBXftp2v2Kpz569p1EpIuLi/xZZ4BhruionD+9+u1T7eld3oepbUoewwDmOIzDPud/Zoypz5u8hkVMR6mLUXoKDqzUVP0ykXH9qPBSWSOmQKGHDmxxP4+5j7ZzitnTDv2MwtyvXTBGa6Xs8cocMeaESPCUzbbYMHRieqeRBKRzyxwgrnhfLIXqjUp7q/RPVHX/4cOH5JnygtUz5f2ISDaX9RWn713+BqpFlWBMg5JYmq/axPGz76Xg+SX8zCF1P5RT8yJhbPFDioCtMVLTwGaZ5+mOUmTacfjdcbCO4ViNiaPIhFcu6V6UirQIiqukGVSLqgZBwcKxAuIssjhjAVKIEuojtORBolzXIp3u7uefPXH+f1Hd9f3z8/OEZ4DASs+QAToi8k+eWP3eif7Uj2yu1F4RcBcnsBBZg9nDOQlQApcjjIB3kgDm2HaTyvqqKfcLnQziAmBm0+njcOaJuBEmm4UGXSAw7CRgjPNx+T5Nalq+oQyjqvDwSKoOhhmql4QRkmhQULCCJNL72aha8KFNp14AD/iaoVZ8aM2QGkbnCt97VPA22qBaCbWZeu2zj936+XteQ0RnnomC5JkJwfMhsV3b6L3NiXW4NFac+cpOIZdyuM10K4MWWIufI0Mv0dulEGwehAgcuxfX6E3NE/IQVKNkjJzoJYlyB2Uk5cgDWHAhZ6QiihArnOMEM4bzXAf6qhIYnqVfy2Q1d8vD9z31Fc+Ug7rin4ouqKOjJKc/c+4rZ9zMwbU1r0rkQrHhIVSDyaNymvKUwD4JzBVpAb7KibVWgFbhZ4l5AoaSHdbIAzgIAMVq0wwxTrhpmlJ3sXdXWO6lBhXe8iC4cFCBkifsMdwv1Ji/Q0zkAm4Y3icRFQ9LyejSoJUjK2jswnYC5TqlMJTYZtZhAodU2jvls9U3Ew2PAT5bPeAhiKq6/gq+qaWtoXSrGBZPh2aopeHJCoICU/q7CJtwyps45X0jVWwEia+p22jOSMx2sVDuQ0eIxtrR0c7DObMOTDGERZHlU/SZSy4lu3g+KYHTCrj19RroVW8684knXkVEurCw4J61Bmg5hG4+tfRCv9l6S3896AYF2COPSqYQnCj2NsPhfCpCyBgsEkWFOIPKefKN0KjdrJ+b8j69mAJhh9Xt0z45UcY3DqIXRUl8tsKAtDhXmpQe7H5jCimkqIQjUygabSEDkgbvbaTVJEAUChWWqdZsa3XF/UNVrU6cOKHPWgNcXAzn8fxpffNse3pOvXgiN3S5l9oo2QvCThhYLPwWaES6uuMMRwnw2ltittYsFbnmaPciYZA7MsIr6floHMWhCUHG9lwJTXK8IAtUiIORsqlARHZNasclAivlsVZWsCoclDc3FPU6fRmwtm9+ft4prhwkc0UN8MUv/ktW1WrQo7cHDLkp54h4NVr+Vw4NJWUCu6K1nFYrQm9qwXEB+jrK3L+hDzkanfceg8EAdT1IIuRPF0p5uqFWvMDXHnVdm5hlAxhMw0WNfjUNQU3x+iqwv3SOLFLkdCX83DkyHDAqSUTaW8hexKt0eebGk/esvw6AYOHK2Ul1BcMvAaiXlpZ2+758fs8Dos6G2zSNR0YOnBjyH77GvEYTZUrNONWFHAmsEDM+SfQptRkSzvAiRYZNAMu8F1SuBXYu1B2xM+v7cK51BY0vnpdofAO4qhOoZXarB2vGXuGGHwyTnKG0im04SJKdsbHSwFxVDneSWCWsxjGU4oIVO8dgQGKuaYP9qmAl6bba1comfQUR/b9XMg+srlz4XeTDhw/7h+45+QUtN7un7kNJhaLyVKnP3IQLYLIalBNmAjzFQEAFFGtuPNKctgQ5OBEBKtfB5uYmfvM3fwv33nsvbrnlBfjyL/8y7N27F97XcO7KY/OqCld18ME//3P88Z/8MdqtNt74xs/DXa//W/D1Zi4m7OXH9IKzBE4OnVSA+bH3FwsUm8aLXEhSGDwTyAvRqcY1OpBwDpU99zcZgwoHVXWWiJatmaDPGgNMTzBo/92p1gR6GyLEcFE+DY25Xi3ggUI8KH7vqLGDja3/S5Y0RpYLF6OUuWcbEiMRheMWHnnkEXzPO9+Nv/mbvwERwXuPX/iF/4T3vOdf4vWvfx3qukZVVVfM8LwXVJXDz/37/4Af/7EfR13XUFW8733/Du985z/Ct/yDb0Ndr5tntOEiEzmion5J50Mjfd9gKYkD9lEeWFMoVoUZoyYFMVINMies8OphhGD2fYGjzsuWHl56A4DfRVMA4to2QLtavKpOPPrh828M/Mfo/UJriFmTlxumpZNJqZUcwSyZ0VSb32nuRSCsra3je7/3Xfj4J+7DTTfdHD5UYpw7u4R/9r/+c/zyr/wn7N+/DyISwOsrYIBV5fDHf/wn+Df/+iexd8/zgvaMKOp6gB//8X+Nl7z0JXjzm++GyFowlm3eV8DqAo0tgtnKFFZPiFXEElt6plfoQhcF1ppLDsC+DzrabTjVeqo9XS2dPnsngN89fvw4Xwlc8EollwQAvVO9W2RAtw7qqMxtFxFbBcp5VoFIU1M+FB2S+rmxiKWIjUV1rKRuD1CjBWa7QAzeqOsBmFv4wAc+gE98/FO4+aabweTg2IEU2LNrN06dOo1fXfy18PgiV6QNGkuwX/u1X8PExCS63a7NDTt0u11MdCbxi//xlyDiUb5xNehFSTImaIpeWpyzcP5iDu0yiTb+bpQdjiG+fCw7olSOh4YOSY9fBQCnTh28InDMFTXA82dXDkx2Jqe8ekm7B8oZinTShtqx6QQHdnOsBJF8Wc5ztu8XsdXb4cT/1V99BNPTc3BE6LRb6LZbmGi3UDmHudlZfOiDH0I9qOGcu+z2F73q+fPn8eCDD2JmZgbOOXTaHbRbLTh2mJ2ZxcMPP4JHH3kE7LqhyEBelqhRldOYM/FoVDhJdN2qaGRpuSg/UlbSWdowhOlAhfTwUK4HCl/ra1W1dfgw+SvBkLkiBri4uAgA6Pf189pVK+hyRzC1gW0ZpSqRCYpwHHEvwwrjaZZEKZfc5i+u4HE3xw6ifZw+fQqdTgdVq4V2u41Op4tOt4t2u42JiQmsrCxjeWk5VdSX/aokwpkzZ7C6uoqJiQm0Wi207LW02m10ul2sr2/gscceA8Amx7uzXnI6B0iLZLPhRmpXsY6CktGVsE2QeVP2IAJJTVBxL14+tfyiK0XPuiIGGNFzGrQ+Fx7wBPIEe3MxHGiBD0tC8xFB6dheKtjAZQcgspgbfLk4CE7NTyd1F4jCh91qoaoqtOyoqgqdTgfMDr1+v4mXXEbjC/g4o91uo6oqOOdQ2fO3Wi20Wy102m30er0GWE40Bhov50yYUmrS/KVAY0s0NfOgI9gheTM+MZY44BxIBdpxk1P1qrx5HvNXAp+6/EVI5P7pEzr14GfOv9xXkaoWrsTI+GCmrGA/zOxIQAul67nR74yyF8hiorpNMqCqYG5j7969ePihk6nKZTNa1jBrMTU1iZnpaYxa8eUzwBtuuAE33ngjzp1ZTq8jKShA0ZUudu/efdEvIZ0vtlkPK+KIGBEWFcMCg1hm3E8CEzzXIIoEhxhbGOI7VataXxq86CgdlfmFefds8IAEAOeWz9010Zl4wXp/oC7w3KHsMusXCqU6qx0UJBJ1gFZxQJuSVG6ktivlfBBpPVYEqIcGxBGqTIDx2te+Cl420W634ZwLBUDlUHVa8NrHC269BVMzUxCR8atZL/Hmvcfk5CTuvPMAfF2j226jVVVoVxXarQpcMfbs2Y3bbrsNgICVrRFUUrUyzzFWwkUXA0xkCxTDjDQ7KjZBGRM6tuZSZNDMFmef8FkhIa0BWcfrVZVw6FlQBcf+r5fWW6e6HVJSiRiWxn+kOd+zvDDxLFGwP2LuZxamI43SHb5JdlCt8cVf/MW47bYXYHOwiXanhXa3hXa3Y+0pxju+5h3bLqO5HF5QVfGOd7wDUxMTqOsBOu0K7XaFTqeF1dVl3H33QezavRe+7u/otaTzVX5FsfQQRe6d8kJTgE2rBjTjhSSp46cqPOgD4uk1WFnZS0SXfWCJL3f4jdXSoCcHB3X2SvHZUjFCuWcrsZorepiJ9bGdtdFODZDgpcbs7C68+93vxvN278L68hJ6a2vora5ABgN8x3d8B1796ldfMQww5n8igltvvRXf8653otttY3V1BWtrq1hdWcFb3/oWfP03fANEBoFIMM7gaPxMychnEZkykLzCuFCCLY0ObEhBND4rSIiUai/aaU3vO/uk3B08zOW1mcubA86HC+fcp8+9QHzn1X0PqAalP43gcuH5FFoQC3JhIokNTQ2OaKkugII9rEM4G4rEPYYt5xy89HH77S/Fe3/0R/AHx47h/vvvx/79+/HGz38TXvKyl15R40sVuXMQEbzuDa/Dv7r9x/DBD34Iq6uruPW2W3HX6++CiDcQPg2IAEM1ecp/41elJt1RMy4I1tR2AzUJDKSBZa5qYDTinInkNh2ptF3X9VY23gZgcf7E/GWtzi6rOz12TKu77yb/+L0rX98ZTP/i+jKEWBjkrZuhAAdRca58EJasBFUVp97CyitiDxdFxNN2oyL3ifMeZMtaiqIkAlycyHDNaTdfK6qqNRanG1U5uHK9YPUePNTyU6kRSbqZJylWiIXvpVzaKZLkfsu5EQ36bMHwfNzCpDYvQlAf5NzCzwi+ZpN2A6R28LUzuV8HEZaq0+J1nP3kbW/a87lEtH45+8KX9XI/dWpRAWh/o/6ycLnbDA0p1AmUfV4KUzCg1WAAJt9cNNNYHhjmIGLuEsipNaKKKscPIXm/0fBNIFRVmEP24iEi6WtkID8TNyICV5X1hmt4P4BInYuwWKSlnJ+SWDmVoLNBTBw3ukPSDHSa4owSHqDEtM6ht7yYy86IlEIpNOhBmbq3n/zUyTdc7jB82UKwHlGmw+RXP75608m1wRevDRQCddRIdA1OcTlHsda5FScFtFL4LaXLi4qEQe2rv8+PKKQGmXZ1eYrM4XOXCrmCuECcbNgucAJrVGtQ2+xpaz21rifbk9XS+eW3ATiGQ9diEXIApKq0DP/3pid27fGiXkkptdSs8hXLB2MVnNSqolhQASyn4aESdCnglWbI1JwT6rNub3OzzdjgD5oyKsUVrtsnVBFy0eFcuZD2yoB12c6LVH/JWoUUV9163lhVaL/zjbq5+XIi8kcuk770ZfGAVpoLgKrf129qh5IPovUoxgdFXLdVCEglVaqy2d5o2+H67aI+k7ziu6D3a6K0xY2exCblm7aNWWgvyLrwzOJrmenM3fDUgytvBfDJAwcW6ZrxgIuLi0xE+uSnz7yZuXtgswfxWjtNe9byvrW0IIYKTLCQo1DoFlBDc4Bp/HExQepi/+YZMZsxryv/P8/Ol7+ztaYDNf5D6TGIx0neEBrjM1RGGwKDlJSxeq73Varq7rjjDnfNGOCJEydUVWljg9/FrlN5RGl2bS77M0PKCW9ZaEjRJZEifCBPfxXhgoaxrKEPLm8Owpj7/DVkhFSAxJIxumEDTJOAJrWhRt4ttjklyZHcI0KkX4WfcxJIarBpIrmD8r6UbHsKYYEy3OqmV0j3i84/eP4L77zzzsHloOpfcgheWFB3+DD5d37ru18v3r1lrSfKBBcmGKTJO+MCw4pzH3EIKQoOuSb+lwgIO0KNihImCoOXW9xIAL3Wgrlc8oWgTciw+baLEgcc99QhA/82FhrWiEbOcIxCYruxBcIe8CwTrVl39sxT36aqfwRALhWS4Uv3fkF24/xS/52T7dmKwCIkYX1oWUhEaTIXer1iTA1JxYnmjkgKD1LAMTs0nNIb0phQdVX29GU8r2g4XjCMjmCHEXop/4+CjoXm9RW6TKnkLkQAyLaASiK6hvOf23Nk8shksEyNGsrKvXWo36i+ZumJ9VebbgxdNQ8YxWu+7X9cevlg0P6qwbpXDepAqY8bV7KlWRo7UVx4Py2GrVOjiEr6PcFd1IdNQyE2T8VdO+WMFh4QuNRUIPZ+y/3ZmtfTBb1tlPdpXj+hRkSwHcdJzsSsmjR+iiAI/HR7T+upx07+YwDfdNVywGKvb7W83PvBTnuyKyABh+VqWiyBFtvjkbYBcWbyqu2/1eIQMlhV45CXJi+Q8/DoAWy4POZCSo0l0eM/LL0ihNOnX3aUr0bNSGQsLhjfa+6WZG9KGPL+pd6gecPYGBBCA5pBEgSI6ZKRU807EgwnxID76yJVPf21y48tfz4AXVhQ94wb4OIi+PDhw/7xzyy9pV3Nfc3quogQnKRKigp1Ui26HtbzHReERvRcxvsrajiM4TBGY7zMVrnXpXuey+cJhz22DqUVQ9UvYeh3tziGYa1xl2MjbclFSJw5yYVfGMZRFe1guv3EoxvfR0R64hL6w/x0vR+wCFWtzi31j5K2AWI1qfFQy0XMqVR+J2rQ57dQzBhDJ2p+NIKtTqgUud/wBySjH2K6T7bJ0S722AnEolu8puHcVccb3wVMedwF2zBVyqtHIuQlYUnnkE51VOqPqqzWRIDwxqZX6Xffdur+c3cfPXpUnm5FTE/TAJmI5IF7z/2Aw67/ffn8QFzFnK5KjiOCPmzrGVoX4Jxt8zGVJmdaJUSBjMBWdDjTNCZCo3UWp72as78IesqFQHh4NQWwpc2f0RXRfhn3WB7DApWj3q+EYArDbMiGCNRWfRFse7yqiRsZGSH+pYgRCuznprQffpfgvYal10JhsY0tvQkLb4LQpdSAiAurYWu7Xzlud5dWl7lfnfr47a/ffxDAGQB6sRUxPx3jA6CPP3j6jkGv9b0baxDn8pa/WHyIue8Rv0IX8Bc6/orWofFB3VE4wxZfdYdV6tUKw9jmfVxivlmcv1SQIOeHGCK3ptVBEbWwi5pJedAb+Bb23vGZj536rqdbET/NHPDxieUV+unKTXX6MoBnR54Z3oW19t5FaMUXBYgEFx5AzZDcsqSEOIoJhaIk5x/eipJaJZ0kHYYmxhoNjeZ7JI2faQJ/JbO1L7lACZ5JNRtz+TzDl1/4Xev3Km1TROkQbhjfR8Bbo8JVgMDiFKyFTLJzzs0UCFwC0OF74bjmLK65KGavTW1LofAQiDAP1lj8Uuefrp06/7rwkVxcj/iifvnDH/5wi4jkvhOdb+22d3/h+ob3SsQRvxPYSrNoKIlcgMx2KfK/KMQtNH60Up9W42w4v8NVwAHHebIL5IUkl83b6biIMRQ90mfUEP0ni15jxl1LlX/25jiYvAqYZ2YefmjzJwC0cJF7RvgiQq+766676PTjy3f4uvXetVUSVeKcf2lBJKDc92Vusl0os160kNmVgoxQejot8j6oZrxrS4BFCq8iY4uE7TUBMcY7XtwR14xtBaUMt9iagLkUve+dfjblZF3eRxc3QcWo0py7KaCvwlFESbvhn0tcpMMUPKSNxQqENzfJt2T/5z/00dP/mIj0+HE4VW1fNiDaig6vqlOnnhr8qsOeiU0flHO0WB3Q3HdBCYXnVA03vd+4K1Uoq6aVzBi6KO+HMeBz+QG7i3ysy5HbbdUdGVNFX7SX1kbmQcjbvTAm32vk0YXTkMIrqnVShz+fYHg2vkkax6e5t6Yy6Hd+aO3k5n1TN9L7VXeGDfIOjI8WFwPX7xMfPfsT7WrPKzd74oPSiDfPlynxUkxiDTNhpHDjZUEych+NImI7d+pl8jQOUsEOYRS9jMe4sCsXSC4UuJD33CJfbTz70PkcNr7wuVDe5jTU1msUfOn/lYlnRm6nEETgZKb14KdWf1BV99n2zQt+arST0EtM/jP3npsnv+vI8rKvlbjynPVJ0o6OuGDZtpiHEb+4s0zStnPHCqYw9xGU2iVpGLMpIzDFeVXJ864JtG9un6RSlq0M2cmN5hla2NU7eiKupCZ0aTBbkw/I3I7CjxRVKcQWsMy4VEJFbI0IBZjFBJqC/rN5QuEwK62ACkGE4IWgHiBfwddkcAzC/IgYRCMM7wGtHWCLD4P0XVBRFmHfnoTjqdO/dftr9h0GsHEhaIYvaHxE/sH7T75lc6P1L5aW4EXhxl5RQ6BxbICn5dDIOc12fiI1lZJXtFxDBV7jRs0h+FkEIrIDJjTt0APqFfCAOwGs5WkVScMeb/jtKg25MPs+5odRuyPoy44pOsYdYwsb7zbW4Z3f/bYnPnn+2w2acU8rBzxyJOR9S09tvvTJxzf/ox9McsAug9KzUOb6NVenZXde6jpTVLCPYonMuc9YECOZIpRBpaBbMRNineHC2EpafjbC2MpzxQWVxPLGFh1lN/9ilRHGGX8eG5UdGKCF0wJaSiu8isfWodeukaqf+sSFgWj8aucTFm6V8ixOIi1Q6oDIOOOKgJLt3wtrX4MXFS0nEj1vrjgZ9Kp/fvqRpT8D8BfbUbZ4q7zvwIFFUl1wTzyx9rMVzd086IkHgpimh4xcDTIEoxhgnto9UryxZj4x9CYb1W8W6h5pMlwRUsuYVthODxpzjO3vXqg/nXhDF3yTuo0nHIk2hGKRD0GJIcQQxKMpg4dYMTOaFXQBy0jjiNvimQY9AdXTe8887n8e6+s3b0elo/F9XgCAu/+e8z/hsOu7V5dQK6OqAXhWG690WV4j7aMoNvXYigV2BHY+rQhwJKgYaSF1RQjtOR7a5mhbWClpx0jK/5yaHsqYpYPD3odGNlqiHHgY00LLXOKLhJ+3yCtLD0jbFBwKaF14UyMEDOd5hVTdiHdUTdWuIOhAx68xFxSzIBGFaFhcHfLAkN9BCEGWLSzAFuG0W059yBXhXdg5523SToI0MKmCvAMHT15PzLlK3flfftnrd33jb//2/a1bb+3rnXfe2d/WAy4ugolIH/nUyjdXvOu7l5ak9tDKq8Ib2CzKuXdART0W23AUcb0x7bOGR6SgdD/csiuuOE1bxc3Va+xbFI9fkDW3xvO8yZB5owWXh45UqBeN/Y3xis2fNX1WppUJbGK8wBE14YgoxhQ0yvFqpqA1X0XG7jwodJHMGGV4/oa0ccGlxa1wAZLR4CHjuog0SKJUjNSagcfwrrBODCCEamNFPPpTf//J+5e+7m1ve1lvc3NTt80BI8lg47y++IFPrfxo3Yd4D0dOLc5noJgKV0zjQiMNiWlTDsnl4LQUuV8a4YxhHVl+rZzwSrAO8g7qi2FXpIqSyqLEoyG7ekncDd0BpjjUWiPZ+gKiAm7RIahk3CNqkQOmcxlOrNgJE9AI/hphMtkCn23klsjU/7S9gAKhVayVCHiSXkvPPkn/UldXj9H09BNHjigfPZo3cDaLkPnwPu5/4OQPOty4a1DDg8GiwVN5DeV9ZDHnPCNL7TaGyOOL1ywdhsK4EmhaGGXYfZGn/pUAr5oUE3w863HcUwEXUe0iEOYZqOagUiM0atTUGypCGqH76YPTKTyOEVlKOtTxZ+OGqMbgfHGvMDToOA+Hf9Uyk6QhrVS2RT3ZkGQI8BfVRi4uRWEznMOXaY0m4g7bdCcDUO5vej/Rmr3t/k+efo+qfgsAPXp0TAhWDVstH3/4/JeQzH3txjq8LVgLBcWQ5xkHVsq4KwZjfj50H9C8ChtXZWGw+fsQUsTCsVe1TWdDH5Re7KhmTgREPUS9qcZfzNDQUH+XZDzfsPGzbSrjKEWSDvNy5XkbKl8ahUhyElRAXNbNoFF2knJzOWLj8yw95ZCXLGeAglgIUIMhSry+AumvdL5h9dHVv01EDe4gx8KDCKKqE2dP6nvJT7CNT5Eqo9aY++W8LOcWxffK9jMbdilKezWKvYQXFZJiuMBNKwBTisCx6TR7aMgntfw7Tc9Z5oLefj8Znm5FcrCsKSrPqySeXDTciIoRco42mjtudYTfJw2JOcYdCUwu7hrJI+NcRj6U1KhumvJfGMzi0yvm/Nlo+H9eMhc4fapceMjwt4oI0cTzHH8/gtmBIiNg+CFeV2ngkiAlhlKIW20/w48/WL9TVWdOnDihee1Q5vjh5ANr33TuTPc/bGyICAWKsxBQFyuxJK57cjJU/ZLhewEWJxfer3MIXRD2IAp7ygih6iXbV0sUq+PQ9aiiPp3GRTYEFhNP1BDKnY1dhv45pYiQdYyy9H4jalguO9pBoZEKlp4Wd2NMuB3nidOQ0NasmeFmW0xHyk1RqmphkgujofB70ZgkGlTsgljlG2dqxCV1LHiXrrewXT1uWFdAKogn+1mo50LVLGbUhX68VzgJ5FkmAStJNbmBW15Gf3f25qnfDKefpFhKdqJ68qnet0jt4IU1AI3GLRt7eoZW3GtUcy67sGUVFqpej2aIlqIZbu8neL1iWAlosmRis0qNJOk1HDH5jo+x8x6EYme0fNnBsRVGKM1j3KugUQpUo57W/LWQmRzpTMhQChNZiZKMtfjd2LJDs8gU4oxkKFKXpEyFfBIXbZJcc2oQEQuGELSiaT758No3EJHOz4eCo1pYCO22Bz76yCu0bn3exgCqRDy8qiCh7DqG1qywq8lwuwLLiiEz/o0YeVIbkESc4ad0gpxNYkXziKpiQqGwiEl23KsbniIk2FxggQJNzCYdQvl0bDdlqDPRuGuHHnCbdtpO8tIGtmc5bq58NX2NL0/s/UthBELDuGDschT3FQwZr5T2kohZvyCHdk2rINGA3uIcU0CzIjsmrk3TlHoxiDc3APX8JaprtxBNPaqqzPv3h0+j35/85onuTEshHkSUcrQtw47lC2otLm1eyalNRGjkaRhzpTb7iTH74vyGY1ckec2Y36iFpKY+csIShzzLlnVsY0RxGwMa9mJjD71Qt3bsqxg7slSyvy+AAA0XfcOYanM8QiAqDWGoRMkSy6XNW/qi8NMi8pXz24JRrF+H2oZERCLw3Wr33MP39L4IAI4fB/Pdd1OtqhN13bq7txk3mmvjk9SIdluins9hIaPIZiTGrghgtSTXH/I1ewzhlOz6FAIY6anNwHy8gjVcoV4rKBjegFaJTXQteqj2VSJwXvw/h/Dmv0xgzYeM+TcM5CrpeMNRbRzl4zYr3ObzxCIqHjEaxLUU0tBUDHM3NQSiriiikOalc3qUW3BR8yQVDbFwTH+b8VZvh5Sk10gIsee0hn+CrihugZecAIlKoPADCnHaW8HnA8CpU9CAA66sTPV79W3qQ0WsOgbh3TJeWPiMPr1YjFdGI437fNV8dlHp5dI+COjE+ZboDfNywqiTkNm+MSTb6gsUMGL2bpeJhT8KYF/CY9HOCPsY9txKGfjVkCuP9Hxhrbdy6bWShfK4YTTqxJSRpjznuaDJWzdpBC/dlnukRaHkAWJPIo7qQf0SIMi6VABw/0Pn5ryfmUpcM6VGFhTAz4wwa8RhKKz+hFk8w9jQBvDG9phKxhLJMmtRBmtUaA9XCVmOArCdFkq5Z+x6CFH4u7JlTwSSYngaOS+lcVN2RCMRmIdzs+J3aLv8Tcee+cZf6rj8TofmNwpAuYTTk2GVjObI70sMl2YYTv0V82qIkFUkIwgVcEnECAMs02DKxMdAKPDIEkAtR0FHQkCpXxOzG8sJ1UPVob8pbQA4etQMUHxboCRslSiGr87ktYqOgmbCUyw4ko6Ial4Pasbobe9MmN2VdHIpVXlREoyhKolQL/a8TSHbDL/E6pstbHPJ5sgCUM1WyAhhYYwdNQgAF09NKL9uZ7dCo+BNY6uH0hZcbWpUs+XzSNkFKarYiFao4aomFWrfx4XflNqu6TGsD59DI207n5IobVrIxSkBHKMrTcW2bwUAu+d4Y+mM1Bz9R3aCqTpNBV4ClnXU3ZrZa/Q+QzIZmoyuJEWKNbqlCS3Y5eMSNYhAQx9RDrvBczrNXpELStHw6YpLAHOVTUU7b9TbDaOFWxYy2my7ZZ4eNYerGhdJOVNDI+Yr2iTyyki4pUahkrh9lEOvEocmgMJCNiUqfmoqxDZr+jtOht68EGnLImr8adECow0m2aq4H31KBQDPe2F38OijsuoGmHbioezgEdeOEVhtUl7CBm91hvnJEEkU2uh6sHqQBkpo3N0bry62JLtSBVuIVhhZQTUNN9UIvV7WOBItllorXGwyF73PeAEJEViGwBTSEYMqX/2WpIaRCnqcbguGJElLg9IR2pbSKI0rrWctE9i4biymHVHGLhmHFYHmxXwCJEIzK+J8UlzYjaYMuAC8c/gNKx/CY4Q5TQEk2ECGJiIVK/aBw949jjqDElk94Vw4VVTMKt3qNBENjhxRZj2iTDR3pt2SP+t0AAqcU1t70NCXLJcwWhvTniyJoVIGmGxPRVjebSdB8huP34vYr0tuaAsiRZyTh8rVW0kfpwZ0M6yRJ2WRxhdBax+ipT/dWxwV2NHzbVOo6HCvvEFB5zzMn6IsWX88j1/GNlHwhrFCj2SDCLnlVmT4TMSMWO1r/oxUtYH9DYttDaNRZFgjt0Gdrn4IAA4cALFtN0J3sv8rtfZByoHw2TA2NeuG9TepMEKEzdp2lP+Pn34wxEiEjNCAXTmpJxnIjrHfG3HAoIpjV7ZSASGEeVUPQq0Kr0ikBI/IXWzCITJMMS9/NsSt00tgByaDijPP2/1uo6E/dB8yo9yXnD9YPxaEOvbYFXYOqNGT8Yohg8udqQh9BQ9J6WdeM2s6z8+mNxXijITiksS0/aNtmOcjDXk5g8DEIFVlcrTSO7u65+bBLwHAIauC4/jc+0/88elPTHb3vXKj7z0BjiN/TIcmbI024SmCdHZ1iSZIngCIa2xRtuGXYAhhXSvb1RaehCki8D68QaYx7GLCUI2ecppUrBR8tTzfnQGEasitbTOh0SxWdgjnDC+aHgaRdZs8spTQjEbTHF8IF7UU7zOD0Jy5gI3iIuZ1BWvFQjPM+Lyxp0ktF7ccMFpz5Pip5fYEjty5FC2xBZYfVoCxn5pDVU3rb+264YYHACUchXKYZD/uABrs3z/xPcqrtWNnduIL74YEJMfSiAVgCQpN8LEZYFt9VEFeEwFZ1ND3CM3EZNhGA8MbZiNOcmKCpBDQYO3mozm8GP4+Y1lDYUubfLktEIQ0aCPDJJby94aO5F0KT5N/v3i9WsAoQ/3qCPomIDp5v8g2yiQC1ebcTJPdbOcyss6NkBoxP9XE80EdUyNEwJ8tZQruMzW5Yuj1msS+xg6ylkVVHCFQX09OctX35z95803T37+woM7QkdDcvPvuu2tA6YZXTH+gPbU2357yDurYkfMVe7SohgPgNOBtLAInoXhwQmiJ2sJzSrhP2G8S9pEZV7vI/9QSWhRYUpgz9VImyQUdKH5AkXSA/Dvpg49UJKX0YSZqEuXhJikR/mGPVHQCUjMohjjRcIyhIERChFc0DMfHabJEo2+yXFQzmSJ3QVA8RzTciNVpHk3QXL2KutxRUgqGpGyhOcBgtTC8hqMWDcYX257mPKAcOlU+dr8MbzRHRD68MfIWeiUk+tH5sDLIDoVXlrruVK1KWqvLN7zAfVv3lu4ngUXEKbnEiGYm0WPHKnzuDT98/1+fcdXkxP9GfrLT3+ypYyeOaoISEYexTCJN7ZsY62rb7BRlZlM8EVs6KFknWqxwgXAiEdAQuo9ibkEtvPpY+yngOG5ckURBYsuIOcfPAJCHRlCSP8nUrAJioeaKq1FIpqiit8EGU/EgY6rrxAqnhscN+R6NYJCS8AUu8L84K00j4rySLsjm1+yFIzMmtljDFZbaeDHXHiIAkWihoi/hPBswTQpUGgoWUlImVlCtIuomZrqVtpYent1X/4PnvXzfH8VZ8xFKviqAgwf94uIiHz58+P946uGzf3Du9OCHPao3dquOG3jA9z1Y1bPjsCSQYCNwIed0kopjsPWCIWGWU6z1AwpT+WQDTmzr4kXCBB0pQyJdSQFRb3w/M2Kwpd/FWgEzsTg3a1KySSMlQJRUSJdTNrhGfCm4hToGsCZq8PS2GhfZjkCgRRcnYoTD8E2xdDZ5YG0YYoHziRpYT8khhAIlQ14xD4wpj4jm7kfs/0oUsYwdDso5nc85BivBhYJDGFVAviIMI8H+XEup02b0/UpfZ+v/8orXDd5FdNNTCwsLDePbstkbUWpVnXnioZW/s3R68BWbm/5NdV3d2mnNtEFVwI5dhivWekBfvAiD1ZkiViSttghSGd27FehYrrJxS2dUKxvbDIWXBznD+ijuslUbXgrEVEo+wcY346gNSYM66pLoRu6a8sibtxTe5lCGi4344fM2w+rDFCpcYLgzOxlK1aXn5mNpUeHGofIgK2JGZbm2GCdNImscGTVQMLzJcUBimgOrYp0poRIokUwZWivgGVSHIRw3UKgXsFCIcH3IRIt5ohPy/roOiQORQ2+w1q/a9QPTU/Sn+/bzwtytc8eIaLCwsOAOHz7sdzzmNTzNrqqd048tv/D8kn/Fxnr/pk63ulOhk72ewnvMindfyG5u/3ofopVjYcBXGiTYKoVWBHVxbjh85SoIlzOHxclpXTx704hB2jUX54LDWtfQN2bSEA6MkEBsVVkKtxqFGYIBFYke23LDBgidReKzYVCOiNU2ZXBZ+QphyAALiS/NvL6mkVNBeSoKk8irtAHsmE9K4cGQIBSXesCJaCrR67GBxgQxEUfvzQPXBNRhdzDqwH5mD1ANUK1gH5AOrhnkRScnagKtfHRiov2H0h88oH59ucf9J+ampgf79ux6ePbmziNEtAEAf/qnfzoxOzvrh+eBx0/FNfukUWiQ5ucBIuoB+KQdI7fN5c1XfvrB8z+jPPeFaz0IkdXxUrAfhyfmiplfjSRICV5LmdPfiEl9RJxJlNOyQ1bbdYv8GLCQHPvYiqQjmkFR68ZQSTvRAuYZM2paq259xSZN6i2mgEt1B+QtoCVNa3iKLbwkTpBKhJt82Q/W6P00MVoC6M8FaaAcRYmFBlI1nfr25aBeLBCt0xHuI+lO9nlu7+CHXvTyfT9KREtbnY4jR5Tn56HREC910DUqJhAAWlwEgEXAFsfu3w8yXuELP/KR07+30dv94oE6EQcWVmgV5F7jV3IKchLmSMwjOhc3+SjYwjGiQhbbXozI2SANi24oAJ6OBW6IqhDVFSj1fQ171NxboaLTGdu4abMpb9lp3+qCHaOSsOWSiUSyCFzEzFiJ+J8SGrBKLCZipSRi1b0g53aWHUcFBC0KDS14neoDNSkoYql5wDAHAgvBXAOoFewZ7BXk1U+1nGt1T73/Va9/3tuhwLFjWh08Bc2WAOBQbE7tDDXd8aYkItp2NvHYsWMVET34sY+d+sUu3JF6PXDhjYWD5s62kEBzObQucft3mEeAxPpGjdgQgpQnhjMoAgacxkqa8i6L1FjnUmxbqZHqcxEklQqnt5Ug5nYaJ9SkJ1ODXlXE+KEKuexOpxBsfD0UOGKCZNJkYJwS1KT42ah4DYJB2YNvyLVxGnMMxUcwyojzqaeEQZEY/MZAt9v+M6jSsWNwd99N9aXyIi/fwmpzu/0aTwSYxafVABgGbqUo98urM9KPpLhyE1CNDMSKYX1aNNuVEmaWBajziKKmPjJnoNZmUJLURwPsHi+eNNozNimM1ApD2vaU7jNRb1+0Br2lARGj8ynP49S79Yh/j2bbLLYri7Za4zxEYxMUDPXcixfNiiQixfmVyJAmy5kzXqVw4WIWP6sa2MyXw2aqy2V8p04d1KNHSb76q5f/Vm2dtDQdU+yrbUjC+nANuIL6612gVcW8kBCuPPWURc2R+9F2VoyvlpfhcNyjkehH1kLS7CVj7kb2eE2OoI4kc6qyTQ5DjYlAA1e3jtzKjRYb0gwLpcEeLcYZUm5XFCpSQC+RTaPJiApBSqUG3ELe+vMGNlNqtwQrjM0EBUDCENQgsIoCGxv1DVYf4JoywEOHQlqzsTb4XGKAVVgipywmV0pJtFvL4oAJ7LPatEGLIe8TShvWYUpPAZaxUiNy3CxMgylN5dFQH5fL8Kp5lT0V3EUaw+XnosDYMi0cpw/I2/xdKno0t/+oSfiNMAwoDv1rAcnYfK/mdKQxXC/cjDhF41i8pIq4nF7SCDgbJsg+PBYFOhb3ewRy+CJVnSSi9Utd1XrZDDDiho9+5swbTz4+cWB9A0pMzHaSqFgBQLGMIw0D0BpYp1JAxPHKJzYnIubVUpIWvIdPBAMOUm1RR0YVYbLUmuYluT0ZojYGq0hHsbvoCz2wJa63XcHRHAcYnz+WzGUpJg1jdhTGKKnRTw4YYCYUaCpEOADTltrkUKz5cQtmkprRwWAWiFFGvQDe9pVYDsiqPOh5nZ6cedHjD57/Owr9fy7HxM1l84DEhKXz+o6qmmjRJmoFKgxpNwfg2sKhGAuajMBgK7nAlGZIImbObIRLRmyn5FAuatJrlFY5CMTgWkK5R1zKWQ2157NPhWmomlAdMZpS1CiVD7FcpgsR84cvWmoMnqtJm4Tet6ZiTRLDnNLUIFJYDfBLHEtUoWK6La/o0kiDk0wwgJGM1QdHAFEDmtEgmZLkEQvWSlgqd+7U0ttvBv23hcMLfNVDsOnKqKp0/upPzt4dYAFP5F1aRhiMxLwAaRNni7R5YigH9gwjt95UImYX5085NMCjtLHJ6QrUBAeC1/Ns1NU0RmB5HmVpizihR+DCT1HThZXFu45yoncuZTncd9FceEXvFbG+QsJ+hEov5e9biG6EYDTIo4jFiMltxG1CKsHLqclRkOTfywyL1GCOeCHJAFg76+9SXdr74INn17BIfnRH+zPrAQkgWXpk7dWo268dbALE7HKzXRtqtZG6HUA6RiYmUZqwD7xswwwLPhBFxIGNMOvzYDWxhQvKbAexbkkEpImH9tmrLdNJdPgM/VA5GIMGgrIFT18vMIPZpNZnIDo3BqMigRaTRokoqrmhGBnKUA2Kp8jhlaLR+uwto+dDXSgCeE0FSEIrJHRDKLFgNBGSjevJm5tOZqdvOPDoPWff/KLPedF/PXbsWBXYVFfJAx4/fpwByJMnV9/cdfupr6ihvkotDCoolhEX5CxboGRu3woOYkBrNbkJDatCVSHMYLXkuQinTGl4pRh9MoZuHBuNvkpGxyYjhQzFwuvyaxPr205dhnZkgLnPOzr/EQmiuQq261YymyXR0YwMKoJMmUq5XpZCSDMcRd5HZeHhy6mkBl08RxRDI0KXRIS0os1V/gIi/NdTpw5e3Rzw+PHjAgDi218UJookL/NOHiUq3edRTPFh3RN7q3JTeUqFQVm45Og9HMCSxjApDqYHJ2xTcpY7QUDEef8Kjc71UtHvTf5GIkBKoC0Ljq2mPHZugLlytTBZdELifZRoV0a1N7BeTcQvY6XBABOfLxpfJCfGQsVbGlHCLpqJxFRQr1gM5jJDJJsaY2LyPRCc+9si2ibi/qVUw5dsgEePzitwFJtrsrtjITPSrtLIpHUdUhUWw6SF0MghhLfqV8O8B2lZEJj3jCGFs61SHksOTtdWhhFCQUdRnTU1fml0kpJGa2AaGQeQHeZ4uo0BosHJKVU0xCr6CDcKMswSuyASCbtS6gpSEhuPQgABbjFaXDIyLVYXoDBCsiGyIINX5n6FTHVU4iP1QG9VbgU+PQFo/6p1Qo4cOcIA6dKjj+4VdS/e3DRhfAk5HEFDwZB56OGNRB0fH1kYNnVVB4V28eHqDRVaYG/4AcHXGTwVT5Ba4Y1GFLTsGCIuVIf2FZ7z1h8JbF/x4fDp911Wg5dAa/K2PcgLodZAXffbHHHdgTc2cmYk89jfj48ZDoa3Znl8fjFqvLf3rz6Ey/gaNa44984OYzHXgd0iXhPkQpbzxcmlGHbJCMRkeR+ntlv0hGSe0JyBKEQ89/teXTWx6/TDN770YjkFl9UDzmMeR3EUm+dau0RoNrr0NMBkYDNJQVGyH0ZN7qTYrhzICcgU4SBJomnZTdRRJs2LDyFkOyo0D/UUpAKbyApeyZjZMjJrzcVUTXiAxkB7o0uiYzsbjWU50BFiqSo1QDOPLF8XvSx5aiyVyYqtDc5sMKo4dWicwHKRh5biUo2BFat6vRZyWXHFQp5ypHKNMIbkDMPrUec67V69uguBl3J1DBDzAI4CS2u+oyIVx4GjQqk0BT3R5sB1/GisdQZWM8o8V5IFua315shW0QPqxBgxOQZrNO60YNloXNZVifgac9MCs7B6Fj9WlAPr1ACmR9pQuYxuMpsbYkacVBAaPJyCzwdfGFxh/A1alfXWxfpuaXWcWEUsxXhDxnASxQqW22kqTHIemAoPq37jzDcVnaTYgap7PWwsb/jIi7oqBrholj+1a3rP6jI7X9skr0ajM8aLozxpZoqa8SQQWTakQTmenIUMttzQZkM1isMwJ2ORCLtEllIVwGpVtQ5KVPDXhpeT1B0pFKicNC4NKnwg6bCXG52z1DH1cBLtLKCWsm871Bw375XJAAAVSgZsyvqlGkGcrTbPhayzHaYSs8HBhwqajPlSVsIcjS8aWWmQ5bilLQcKxHVCdRl0xy5LJ6Q7xTPpY1GDpi3BbGhykxEMxLpxFD2eGEhtnyZTdjwaCQh21TpNHQxhK0KijK9kbTy1Xq/GLkcBRvKwzFrce0uRP6AYv3lTxlS7NOb/TVEiagg5lVE9M36y18+FBWCbjYQy+CyS6FMUibzRSEULUqmpxRbYK5XKndbpSMbXwAIjp5JGFTEs+2m5ilrtiQolF/CZNsATJ+YVAFbXz3zS17vXunBTtUhop5XbzVVLLTWr8jRvpxFnQHFW3yRIUu6ESoJx0ocXK2EOoVc5UMjj0ux09oM+cX6+sE8v1JhMmeRgnDGJYbpkb2uzZiPaHn3JS2W0kQM2DLaQbyWTv4tKDpTE+7ih3B91WtIQUUE2ICBtf4iLQCgNC4XiAlZgxPsTKGCVbygQrbMuyOtxFajEBvpNjKBqAdPTDlfZA4YkcN/L9vXOP+oVq0FIKIKnUQI9hWSLqL5wSJzskxL8kNLyYiUUZw5C2mfROIFWlLA9YWwZK2var0YWwpN4j9dE8VLKOWmTJlpABsZuER0jTqTjpIuoCNFDuoBawjJGRSum0YLX01x8JEOjnB+LtdRSlWrGVcpoGfZHQg3AmZKRGs4Xgout+6PUeUpDDtFfCBSOeWOwtDIxPfVEwYJ+um20S+0DE1R1+p4/OPWn7Y39dw56IjXAQYuFhjYqAt5RkpfVmB+6OGIaLEjsnRPnD1gcxbW22TDjGljE3jA1VsfG0EtU7q2mhBMCeVVssAMxvFCHxoOaBnghLly5bBBlGtIw1ELuOHY9oqKEcioO0rxM/Cra2JmlBZBcGqAijFOWhhkNmzXquoTEnDxspQLgvLGfTc+R1DZyKFBZe5ocmGbPfOqVX7T/NUS0dtWAaCJSo+Kv3PfHjx/vdnGg3mBh9pySV855XFRUFwpVsTcDSZWvM4ghkhY0j7SxheiI6bLtIw7aRTFUcyYbFL8Ljn1mM2a2EU9GWtrX2HdGTXnceJV6HXPd6rjCRJt9Xx0S9ySkNlcJROd8sACVC1kQgMyoSlGY0LXQVOnGwoGyUYIagPLwkiaOBUhZfFhOmu4v6q12l+Gm8HEA60eOHGEikqtWhBy0XuCuXRMfXTsZ1BDL8Jok/DQrIsRw7NRmVAvcjMyrwfq56jPdKzZQtPBgcaccsSaB8wSLRCPUod0bivT7je6IedUS82skBdvGi9GddOkTG+Mx1Zf76qx2lky10rSByC6chmqlvZ6ix0sRy/PFKylwPbUKmAq5fCoKJI4NAs1pUxN6KbdPCaYmJo4TkeqC8lEcvYpV8KGQTu+/pfv7px9fWa5odraGqBCFMV0jGJDmJTNsNXIsJpIkmSXWrGI7hwuauwkgqYXaUkYj9I4p0b/Y2KsscbWHJjUBYmPIFBNmRFk8nWwdVorl5ZqvHVznWhhVlrJoeJBCC6cYpIIlx8jijinni3rDMB6fZAlkMsOKagZZu7kpo0eJap8LlSitxopkwGHHfFA/YAmRJuxo8SCQOiK37s8uv/DW6g/Kz//qGSClXPCBB//szO8L8HbZYCER5yPTRHLBW54EjWtom2lNahsRZdFJGxwJRqSZn1dwQ+EkQzkRg/Ss1sRXOGLbWqC5D2zlbtr+qVHeA1mRnujCfANoQ9q4HBCmhtx9sW0j9mDjKFQaDgn0J5agLlsavyJTsagApmFrsWKXJD2ehIY4Id/Hcd6mCLtZZDR/TeLtFAalnJJUU865WfpAe9cDH3viiSemiGjtqhqggQgOgOy+qfPvn9rceLuudcjBmc5zFm1kASpz5sKFsia0qQSf9i1QyhkrT2lBX4krBw27Yoeu5XfRZpxkypayETPZpITJ4Ae2TgVLKACombc1pHaTSCINhV2KUTzTF1QbVf2wEbvY9SjztmhsRRcCxXskg7SiMWmhXJ9FPzO1LDNZJImLomC7RA/qkkFSEiIN4pJSdGSEerQu+1/Q/imi1w30Se1cE0B0iJAKAP/99ONnf29qcuItvTXvmdRRIf6tVBpNuSlkSBpXsnoUsQkgcu6RhsEjGlmOHUcM0yC7Tc0VsFrwICbZmxyTRJUFTvJdJS8m5o+so6Cz6lAHpPR8GNWZyV5Rsncseq4UjS3m0YUoYRmKgzQapc3pqQhJKrSFd4Pm9qIxojkZe5DWc5SJIpx45WQBGSAl351quY3O6f/yvFuf/wc2B7R6TRigjekxEQ02Hhr8yBOfXjuo621waNokgQlJoKtVelRMbSEXCA1JDI3NeyMCUOExRtZD2YfqOa+610I/WZFWv6Z9GKloyYYcXQ8VPMYt5aJ1dJNA0/OhmL0sOIgaSVmFylfh+UplqlgkkI2flot7qJivjl436XvbxH+6EBprNJCqaUYuQBh54pCTe/BKjmjTrWy+4o697wFAttwc14oHBBGJHlGm2+h3Hvzr0/PT1dQPbJxGrfBV3EfBUdHUesKlzKyWeQ7l6rWc083k1LDnF+Qs3GojUVIYszrqDkZoJYY0NnoW5x12YfiuOSqQZ1e0eWE0C+cREIaSGqsmQkbpHaPBEqjBOondCS4WqYdhoGgwQXgpb2I3sqlHHkVNRpaJFalL4kvpuSAwGoHt+BqcDYwxKZRD1edQ+c4uqfzezffQDbMfGdb4u8QS4vLdTD/GAeCH/3zpN7E699bNFak5iLNl9SYCvC2jCSGSUKAQDZZi2X5Tq2biErxUDVNJgwrrQZOhMjcX+EXDpGKZYvE9WJOIZioqiIq2Yj5zNKbDUYbePA9TeNACkB5O+FNuJ9GLqVWphUK2eX8t9rL59DwZrqFiyJgQwi4JGvfFlCKufA6LAo0PTrYQ2HM9u7uqBtNnfvvWN+z9yhMnwAcOQIguXZbjkgmp40IxAJmfn69vfeXc1w4mzn6iPcMVoaqj8GPcmOAoLIehYhUP2wdSKaGFoUOLQwgtBVpKqDTsC2EvWgl85bmuxNeViK+EpOWBloReZkuAlqH+zhOcRzrYA+zDMDaL/V/CyADVyHJl3vIkA3PZk/1NPmjoZy4+nj2Hq7Xx3M4DrgZataJVK9o+vM62ByovWon3zvva1agr7+pKnK9EtaWKFhRtpdCrFaBShPMzdM4qW8RQ2eHUFLk1H87MWlggTkHCg5mZqupPnv7rW1+19zvm5+flwAEaXC7ju6wheCQU76Kzen7jyx/8+NJvtHXujo1V9mAtyFRDxPcC7kir7ksmCjNKnT1FEkpWBVBVLZ6cgGMHCDl4D/QHQL8vqkGVP7G7YhGb5nA4h0Wx/nDjdSEXNAkM0QJzHKHhD29vzisMMue1YIhbvlZJQYcKuZkwmDttdq129sCDAbC5CUDFB6DAcdFBb/b+YtGSxJzyedeokah5tMERUCmkFtapvdzqt87/6Qvf2P2qn/3Lnz0HzIPoqF5We8EVuiWV1XV9wRMfW/65enXmrf0VQqWoBzxwSkqklTUXkdggNuuVODFxkIltY7WSh+nzK1C7zkQFateode0kRD7QalX3Uat2jNatPfFfKP3uy7XuoO6LwBF7EDxr0kpOSvpxJSqK8FxOpjVw8Qwh5QWOzZPaAKCHdmik8GNbhRgmfStBfjiAwM63JuH6fH6z26bfVBn8WasDkroz1asHdw8G8oap1r7uYBOoNyKvuXZEzhTapSFRkttApq2Y9HU0iLoZVZJRSVWh0uk+ZGb9fbe9fte7iGhVj2lFd18+z3fFDdCM0BGRV9Wbz3987fvOPanf0NHp3ZvrCvXkKezuZSahvM/C2BgaMT3JY+TkRCBELebuJLBRL0t7An82PUu/uO8Vrd8hmvjM0PPPnnxo5dDaU3SUB9M3b2zAg+FqDVCMLwywZKjnHWzN7UtjqIK5OCmKEhoqPGIrMnYccv4jcHGVmU3kOWE4sO/OwNXVuQ/c8IKJH5u+oft7w83+zVObr3jisfW3D9b569o6/WqnDutrALz3FLaPsg2CEczIwxupkEfhAFWvrE7Eg1pccXcXsOHOPTi7T37geXfu/znxmpzJlbCRK2qA0RPef/9vt1760i8d9M/17zz56fVvG5z3Xz9Ne3frAOj1gVpEiESjsAaoCqtFjRot8NxpMbW6hE30UPPqA5Mz7rf37pr6lYnbWh8mov599/1W56Uf+dL6+H7QwYPQ+Xno0aPhpPXP9+965IH1n6f+3J0ba/BK6gJJWJuLXih/P7zW4UIsGCqoLw1sDxlXo5FQLMHbgUDqQw6mbT8xC9fvnnvf7a/e/S4iWv3whz/cAoCVlRUFgIMHD/pokKraOvXA8v+wdGrjq8lPfFUHs3u0BgY9wA80TJqEed7QN1JnyyBqYk9UuTZXEyEZ68vyw35q7d/c/nk3/WcieuzD7/tw665vv6u+VAGiq2qAJW0rAQDnN24//fjgHefPbb5FNqrXT1azu1QYbWezr0ZKiBVzrQMMqvUnOpP8h5O76P17Xjj962ULSBfU0eFRWEBV6fjxIKSojy3vu/8x//+1dderN1ZQg1GJfRRqOjClJ2yE4MQhHZ0M5jHjIY3QW3rCAmIJeVcWTA9hGL41TU67537m9tft+59VgIUFdYfHvzfGIqh837quL3jiofW3bZwffKnv6xtI+MYJNwsSS/ap2M8nNYQHqNE/6Sb0w9Nz7v17Xon3E82e2u6cPisNsDhp7RMnTqAUrNYNvf30oyt3bqwNblehO6TPTBBxLQiTbnZarb/uzrRPTj2v81GapEfi3x07dqx78NTBAQ5BLnSFxlRg89Tmyx95cPP9nd7cyzd78EpwNTRp10gjHFOCX5IB6kipMZaQXy7tKzmrJeTiEEgRHIXSheruhFY6vfLfb33N7NuiRveFQp+qEhbBiwD27z9Od999d00MyOqZF5w/235Zb8XfONiQzxXBXC0ixCDniDpMH3PT+PS+F3f+mmjq0eK8VqWHvdK36pk0QCLqx6t3cXGRDh0+JDRBnwLwqZ160sVFcNAipM2LeF6/sLDguvu7n3zkvtNvHZxd+pMuz93a24BvgVwNMjHLJEhjjJkmIVCGpt1ibl/mfKmjUe7aiSslNCsuMAucZ2OEa92Zo0q65z5022v2/E8JSdhB3mWG4uOFpse0Wjy1qDS59xEA8YL9pQucWdIFsF3M9TNqE7jKNzVJqMXFMNyyaOLn4XsbeDlk7fhLvCpjMt07ufKqRx/q/7eq3vPi3jpqdWrdmhoiraCvTKPkl3LHbzlcxNr0dMOvshlqya78NDE3mNiN1sCdPX7ba/d8IxE9ejmEH6NnxCEgntvytgjg0GU6r89qA7wKBl8RUb15evmVTz7Ev4r+1B31JryQsGgdOALaMu3l4eEiHmHFKEaNj6hJZOWkZZPvdULqCdrdDa5b5371Ra/e/a1EtHzfffd1Xvayl/WeK59H9VwzQCKqFxbUdffRJ1T1rQ99ZOVn2tX0V/ZWBayVJ1JHFIa8FeVqrpJDkIkHQs1cjwt2d4Fb29IcjkRQ71rq2tM16cTaT7/owO5/ZHAV2z6W587ngeforYCH+NS9K9+zvsTf73SqPdiEt72KLGUnA0hrHkoO2fC+I6DQnea0eyuveVboxCRcv1pemnme/ovdL5r7yYJNJM+1z6F6rhqg7cLrW/7zQ8uPrR8/89TS0VY1+RYMWuhvioTxZs9ELmwwKZU6hmj6lHtuBk5769wQuIY4kFZdOJqo4VvrfzhzI//DPTfOfOzIkSMcto8+94zvOW2AsYJUVZqfB83eTH/imN/65CfOfPPKKn1vl2fuqISxsUEQUW+SrBz+qEj+XGZ0x4WIrKSeWkoKdV54apIZXWANS/dOzNEP33T77H8mov7CwoI7dOjQVS0CrofgayIeg+45cU8r4pOqOnXm3pUv7a/rt29u8MGp1nQLHtjoAbWXuEkrEK6Mk+hNWkBBxOpc2wGdNjCoN1B19U9as/rr+14+9b64X+3IkSN89OhRea6f+usGOIIzLnJcK6qqvPTw0ms3llpvH2ziYN3Xz2HXmqu4DSbAMTDwgUjqwjZteACbg7VBZ1IfqXXtA7OzE7+w/xVzf5HSSQ3zM89lr3fdAHeCoQFucXFRyx23a4+cvmVlU+/qb9CejXXcRI6eD+ntcy1HMpDHGNX9nSlan5vt/NX0C6ZPEtGp+LcLC+oOHbpueNdvT6NaXlhQ93Qu1iNHlBcWFtz1s3jdA16W25EjR3h+fp6OHz9OwEEAwKlTiwoA+/cfIuA4AODgwYPGZ7ju7a7frt+u367frt+2uv3/pRmCdSgkBc4AAAAASUVORK5CYII=';
+
+// ==========================================
+// ORTAK BİLEŞENLER (ŞEKER OYUNU & GÜLSÜM AI)
+// Her sayfaya dinamik olarak enjekte edilir
+// ==========================================
+function ensureSharedWidgets() {
+  if (!document.getElementById('candy-sprites-svg')) {
+    const svgWrap = document.createElement('div');
+    svgWrap.innerHTML = `
+      <svg id="candy-sprites-svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="gPink" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#FFD3E6"/><stop offset="0.45" stop-color="#FF6FA8"/><stop offset="1" stop-color="#C2185B"/></radialGradient>
+          <linearGradient id="gWrap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFB3D1" stop-opacity=".85"/></linearGradient>
+          <radialGradient id="gRed" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#FF9A9A"/><stop offset="0.4" stop-color="#F0142F"/><stop offset="1" stop-color="#8E0A1A"/></radialGradient>
+          <radialGradient id="gBlue" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#CBEBFF"/><stop offset="0.45" stop-color="#3FA2F6"/><stop offset="1" stop-color="#0F4AA8"/></radialGradient>
+          <radialGradient id="gLemonRind" cx="50%" cy="50%" r="55%"><stop offset="0.75" stop-color="#F6C90E"/><stop offset="1" stop-color="#D99A00"/></radialGradient>
+          <radialGradient id="gLemon" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#FFFBC2"/><stop offset="0.6" stop-color="#FFE74A"/><stop offset="1" stop-color="#F4B800"/></radialGradient>
+          <radialGradient id="gMint" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#D9FFE8"/><stop offset="0.5" stop-color="#3ED58A"/><stop offset="1" stop-color="#0E7A47"/></radialGradient>
+          <clipPath id="cpPink"><rect x="17" y="17" width="30" height="30" rx="13"/></clipPath>
+          <clipPath id="cpMint"><circle cx="32" cy="32" r="23"/></clipPath>
+          <radialGradient id="gGrape" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#EBCCFF"/><stop offset="0.45" stop-color="#A24FE0"/><stop offset="1" stop-color="#4A1A88"/></radialGradient>
+          <radialGradient id="gOrangeRind" cx="50%" cy="100%" r="90%"><stop offset="0.6" stop-color="#FF9A1F"/><stop offset="1" stop-color="#D96A00"/></radialGradient>
+          <radialGradient id="gOrange" cx="50%" cy="95%" r="95%"><stop offset="0" stop-color="#FFD07A"/><stop offset="0.55" stop-color="#FF9F1A"/><stop offset="1" stop-color="#F26B00"/></radialGradient>
+        </defs>
+        <symbol id="candy-0" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="55" rx="18" ry="3" fill="#000" opacity=".18"/>
+          <path d="M4 20 L19 28 L19 36 L4 44 Q9 32 4 20Z" fill="url(#gWrap)" stroke="#E0558F" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M60 20 L45 28 L45 36 L60 44 Q55 32 60 20Z" fill="url(#gWrap)" stroke="#E0558F" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M8 26 L17 31 M8 38 L17 33 M56 26 L47 31 M56 38 L47 33" stroke="#E0558F" stroke-width=".9" opacity=".6" fill="none"/>
+          <rect x="17" y="17" width="30" height="30" rx="13" fill="url(#gPink)" stroke="#A8135A" stroke-width="1.4"/>
+          <g clip-path="url(#cpPink)"><path d="M10 50 L28 12 M20 54 L40 12 M30 56 L52 12 M42 56 L58 18" stroke="#fff" stroke-width="4" opacity=".8" fill="none"/></g>
+          <ellipse cx="26" cy="24" rx="6" ry="3" transform="rotate(-35 26 24)" fill="#fff" opacity=".85"/>
+          <rect x="17" y="17" width="30" height="30" rx="13" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+        </symbol>
+        <symbol id="candy-1" viewBox="0 0 64 64">
+          <rect x="30" y="40" width="4.5" height="22" rx="2.2" fill="#F8EBD8" stroke="#C9A98A" stroke-width="1"/>
+          <path d="M32 46 C8 31 6 9 21 6 C27 5 31 9 32 13 C33 9 37 5 43 6 C58 9 56 31 32 46Z" fill="url(#gRed)" stroke="#730815" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M32 37 C19 28 17 16 24 14.5 C28.5 13.5 31 17 32 21" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".5" fill="none"/>
+          <path d="M32 31 C26 26 25 21 28 20.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".4" fill="none"/>
+          <ellipse cx="19" cy="15" rx="5" ry="2.6" transform="rotate(-38 19 15)" fill="#fff" opacity=".9"/>
+          <path d="M26 48 Q32 53 38 48" stroke="#E64A8D" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </symbol>
+        <symbol id="candy-2" viewBox="0 0 64 64">
+          <ellipse cx="33" cy="52" rx="19" ry="3" fill="#000" opacity=".18"/>
+          <ellipse cx="32" cy="32" rx="23" ry="14" transform="rotate(-30 32 32)" fill="url(#gBlue)" stroke="#0B3A85" stroke-width="1.5"/>
+          <g fill="#fff" opacity=".55"><circle cx="22" cy="38" r=".9"/><circle cx="28" cy="42" r=".9"/><circle cx="36" cy="35" r=".9"/><circle cx="43" cy="27" r=".9"/><circle cx="31" cy="30" r=".9"/><circle cx="40" cy="37" r=".9"/><circle cx="25" cy="31" r=".9"/><circle cx="46" cy="33" r=".8"/></g>
+          <ellipse cx="25" cy="23.5" rx="9" ry="3.2" transform="rotate(-30 25 23.5)" fill="#fff" opacity=".85"/>
+          <path d="M17 38 Q25 48 40 42" stroke="#0A2F6E" stroke-width="2" opacity=".35" stroke-linecap="round" fill="none"/>
+        </symbol>
+        <symbol id="candy-3" viewBox="0 0 64 64">
+          <circle cx="32" cy="34" r="25" fill="#000" opacity=".15"/>
+          <circle cx="32" cy="32" r="25" fill="url(#gLemonRind)" stroke="#B78200" stroke-width="1.4"/>
+          <circle cx="32" cy="32" r="21" fill="#FFF8D2"/>
+          <circle cx="32" cy="32" r="18.5" fill="url(#gLemon)"/>
+          <g stroke="#FFFBE0" stroke-width="2" stroke-linecap="round"><path d="M32 32 L32 14.5"/><path d="M32 32 L44.4 19.6"/><path d="M32 32 L49.5 32"/><path d="M32 32 L44.4 44.4"/><path d="M32 32 L32 49.5"/><path d="M32 32 L19.6 44.4"/><path d="M32 32 L14.5 32"/><path d="M32 32 L19.6 19.6"/></g>
+          <circle cx="32" cy="32" r="2.2" fill="#FFFBE0"/>
+          <g fill="#fff" opacity=".95"><circle cx="24" cy="21" r="1.1"/><circle cx="40" cy="24" r="1"/><circle cx="43" cy="38" r="1.1"/><circle cx="28" cy="43" r="1"/><circle cx="21" cy="33" r="1"/><circle cx="36" cy="16" r=".9"/><circle cx="37" cy="45" r=".9"/></g>
+          <path d="M15 24 A19 19 0 0 1 28 13" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7" fill="none"/>
+        </symbol>
+        <symbol id="candy-4" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="55" rx="18" ry="3" fill="#000" opacity=".18"/>
+          <circle cx="32" cy="32" r="23" fill="url(#gMint)" stroke="#0A5D36" stroke-width="1.5"/>
+          <g clip-path="url(#cpMint)" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".88"><path d="M32 32 Q46 12 62 26"/><path d="M32 32 Q46 12 62 26" transform="rotate(120 32 32)"/><path d="M32 32 Q46 12 62 26" transform="rotate(240 32 32)"/></g>
+          <circle cx="32" cy="32" r="4" fill="#fff" opacity=".9"/>
+          <circle cx="32" cy="32" r="23" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
+          <ellipse cx="22" cy="20" rx="6" ry="3" transform="rotate(-40 22 20)" fill="#fff" opacity=".85"/>
+        </symbol>
+        <symbol id="candy-5" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="57" rx="19" ry="3" fill="#000" opacity=".18"/>
+          <path d="M32 18 C32 12 34 9 38 7" stroke="#6B4A2B" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <path d="M35 11 C42 5 51 8 52 14 C45 17 38 16 35 11Z" fill="#4CC36B" stroke="#1E7A3A" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M37 11.5 C42 10.5 47 11.5 50 13.5" stroke="#B9F5C6" stroke-width=".9" fill="none" opacity=".8"/>
+          <circle cx="21" cy="41" r="14.5" fill="url(#gGrape)" stroke="#3A1470" stroke-width="1.3"/>
+          <circle cx="43" cy="41" r="14.5" fill="url(#gGrape)" stroke="#3A1470" stroke-width="1.3"/>
+          <circle cx="32" cy="27" r="14.5" fill="url(#gGrape)" stroke="#3A1470" stroke-width="1.3"/>
+          <ellipse cx="26" cy="21" rx="5" ry="2.6" transform="rotate(-35 26 21)" fill="#fff" opacity=".85"/>
+          <ellipse cx="15.5" cy="35.5" rx="4" ry="2.1" transform="rotate(-35 15.5 35.5)" fill="#fff" opacity=".7"/>
+          <ellipse cx="37.5" cy="35.5" rx="4" ry="2.1" transform="rotate(-35 37.5 35.5)" fill="#fff" opacity=".7"/>
+          <g fill="#fff" opacity=".35"><circle cx="30" cy="46" r=".9"/><circle cx="46" cy="47" r=".9"/><circle cx="24" cy="48" r=".9"/><circle cx="36" cy="31" r=".9"/></g>
+        </symbol>
+        <symbol id="candy-6" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="53" rx="25" ry="3" fill="#000" opacity=".18"/>
+          <g transform="translate(0,6)">
+            <path d="M5 44 A27 27 0 0 1 59 44 Z" fill="url(#gOrangeRind)" stroke="#B85A00" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M9.5 41.5 A22.5 22.5 0 0 1 54.5 41.5 Z" fill="#FFF3D6"/>
+            <path d="M12 40 A20 20 0 0 1 52 40 Z" fill="url(#gOrange)"/>
+            <g stroke="#FFF3D6" stroke-width="1.9" stroke-linecap="round"><path d="M32 41 L14.7 31"/><path d="M32 41 L21.5 23.8"/><path d="M32 41 L32 21"/><path d="M32 41 L42.5 23.8"/><path d="M32 41 L49.3 31"/></g>
+            <g fill="#fff" opacity=".9"><circle cx="19" cy="35" r="1"/><circle cx="26" cy="28" r="1"/><circle cx="38" cy="28" r="1"/><circle cx="45" cy="35" r="1"/><circle cx="32" cy="30" r="1"/></g>
+            <path d="M11 38 A21 21 0 0 1 22 22" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6" fill="none"/>
+            <path d="M5 44 H59" stroke="#B85A00" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+        </symbol>
+        <symbol id="candy-7" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="57" rx="19" ry="3" fill="#000" opacity=".18"/>
+          <circle cx="32" cy="32" r="24" fill="#FF3B5C" stroke="#5B2A7A" stroke-width="1.4"/>
+          <circle cx="32" cy="32" r="20.5" fill="#FF9F1A"/>
+          <circle cx="32" cy="32" r="17" fill="#FFE53B"/>
+          <circle cx="32" cy="32" r="13.5" fill="#4CD964"/>
+          <circle cx="32" cy="32" r="10" fill="#3FA2F6"/>
+          <circle cx="32" cy="32" r="6.5" fill="#A24FE0"/>
+          <circle cx="32" cy="32" r="3" fill="#FFD6F2"/>
+          <ellipse cx="22.5" cy="20.5" rx="7" ry="3" transform="rotate(-40 22.5 20.5)" fill="#fff" opacity=".8"/>
+          <path d="M49 10 L50.6 14.4 L55 16 L50.6 17.6 L49 22 L47.4 17.6 L43 16 L47.4 14.4Z" fill="#fff" opacity=".95"/>
+          <path d="M12 46 L13 48.6 L15.6 49.6 L13 50.6 L12 53.2 L11 50.6 L8.4 49.6 L11 48.6Z" fill="#fff" opacity=".85"/>
+        </symbol>
+      </svg>
+    `;
+    document.body.insertBefore(svgWrap.firstElementChild, document.body.firstChild);
+  }
+
+  if (!document.getElementById('candy-game-modal')) {
+    const gameModalWrap = document.createElement('div');
+    gameModalWrap.innerHTML = `
+      <div id="candy-game-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/75 backdrop-blur-md transition-all">
+        <div class="relative w-full max-w-md max-h-[94vh] overflow-y-auto custom-scrollbar rounded-3xl border shadow-2xl p-5 transition-colors bg-[#FBE4D8] dark:bg-[#190019] border-[#854F6C] text-[#190019] dark:text-[#FBE4D8]">
+          <div class="relative flex items-center justify-between pb-3 border-b border-[#854F6C]/40 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🍬</span>
+              <div>
+                <h3 class="text-base font-bold leading-tight text-[#190019] dark:text-[#FBE4D8]">Şeker Patlatma (Match-3)</h3>
+                <p class="text-[11px] text-[#854F6C] dark:text-[#DFB6B2]">Tıkla ya da parmağınla/imleçle sürükleyerek yer değiştir!</p>
+              </div>
+            </div>
+            <button onclick="closeCandyGame()" class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-[#DFB6B2] hover:bg-rose-500 hover:text-white dark:bg-[#2B124C] text-[#190019] dark:text-[#FBE4D8]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+            <div class="p-2.5 rounded-2xl border bg-white/70 dark:bg-[#2B124C] border-[#854F6C]">
+              <span class="text-[10px] uppercase font-bold text-[#854F6C] dark:text-[#DFB6B2] block">Seviye</span>
+              <span id="game-level" class="text-lg font-extrabold text-[#190019] dark:text-[#FBE4D8]">1</span>
+            </div>
+            <div class="p-2.5 rounded-2xl border bg-white/70 dark:bg-[#2B124C] border-[#854F6C]">
+              <span class="text-[10px] uppercase font-bold text-[#854F6C] dark:text-[#DFB6B2] block">Skor</span>
+              <span id="game-score" class="text-lg font-extrabold text-[#190019] dark:text-[#FBE4D8]">0</span>
+            </div>
+            <div class="p-2.5 rounded-2xl border bg-white/70 dark:bg-[#2B124C] border-[#854F6C]">
+              <span class="text-[10px] uppercase font-bold text-[#854F6C] dark:text-[#DFB6B2] block">Hamle</span>
+              <span id="game-moves" class="text-lg font-extrabold text-[#854F6C] dark:text-[#DFB6B2]">25</span>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="flex items-center justify-between text-[11px] font-semibold mb-1 text-[#2B124C] dark:text-[#DFB6B2]">
+              <span>Hedef: <strong id="game-target" class="text-[#190019] dark:text-[#FBE4D8]">300</strong> puan</span>
+              <span id="game-progress-text">0 / 300</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full overflow-hidden border border-[#854F6C]/50 bg-white/60 dark:bg-[#2B124C]">
+              <div id="game-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#854F6C] via-[#DFB6B2] to-[#FBE4D8] transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+              <span class="text-[10px] uppercase font-bold text-[#854F6C] dark:text-[#DFB6B2] shrink-0">Şekerler</span>
+              <div id="candy-types-row" class="flex flex-wrap items-center gap-1"></div>
+            </div>
+          </div>
+          <div class="relative p-3 rounded-2xl border shadow-inner flex items-center justify-center bg-[#DFB6B2]/40 dark:bg-[#2B124C]/60 border-[#854F6C]">
+            <div id="candy-grid" class="grid grid-cols-6 gap-2 w-full max-w-[320px] aspect-square"></div>
+            <canvas id="candy-fx-canvas"></canvas>
+            <div id="candy-fx-layer"></div>
+            <div id="candy-level-overlay" style="display:none; z-index:30;" class="absolute inset-0 flex-col items-center justify-center text-center rounded-2xl bg-[#190019]/88 backdrop-blur-sm pointer-events-none overflow-hidden px-4">
+              <div id="candy-confetti" class="absolute inset-0 overflow-hidden"></div>
+              <div class="relative text-4xl mb-1">🎉</div>
+              <div id="level-up-title" class="relative text-2xl font-extrabold tracking-wide text-[#FBE4D8]">SEVİYE 2!</div>
+              <div id="level-up-sub" class="relative text-xs font-semibold mt-1 text-[#DFB6B2]"></div>
+              <div id="level-up-new" class="relative flex items-center gap-2 mt-3 px-3 py-1.5 rounded-full border border-[#854F6C] bg-[#2B124C]/80 text-[#FBE4D8] text-xs font-bold"></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-[#854F6C]/40">
+            <div class="text-[11px] flex items-center gap-1.5 text-[#2B124C] dark:text-[#DFB6B2]">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+              <span id="game-status-text">İki komşu şekere tıklayın ya da sürükleyin</span>
+            </div>
+            <button onclick="initCandyGame()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 bg-[#854F6C] hover:bg-[#522B5B] text-[#FBE4D8]">
+              Yeniden Başlat
+            </button>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#854F6C]/40">
+            <h4 class="text-sm font-bold flex items-center gap-1.5 mb-2 text-[#190019] dark:text-[#FBE4D8]">
+              <span>🏆</span><span>En Yüksek Skorlar</span><span class="text-[10px] font-medium opacity-70">(Liderlik Tablosu)</span>
+              <span id="lb-source" class="ml-auto text-[10px] font-semibold opacity-80"></span>
+            </h4>
+            <ol id="candy-leaderboard" class="space-y-1 max-h-36 overflow-y-auto custom-scrollbar text-xs"></ol>
+            <form id="candy-save-form" onsubmit="saveCandyScore(event)" class="mt-3 flex items-center gap-2">
+              <input id="candy-player-name" type="text" maxlength="16" oninput="clearNameWarning()" placeholder="Adın" autocomplete="off" aria-label="Oyuncu adı"
+                     class="flex-1 min-w-0 px-3.5 py-2 rounded-full text-xs border outline-none bg-white/80 dark:bg-[#2B124C] text-[#190019] dark:text-[#FBE4D8] border-[#854F6C]/60 focus:border-[#854F6C] placeholder:text-[#854F6C]/70">
+              <button type="submit" id="candy-save-btn" class="px-3.5 py-2 rounded-full text-xs font-semibold transition-all shrink-0 bg-[#2B124C] hover:bg-[#190019] text-[#FBE4D8] dark:bg-[#854F6C] dark:hover:bg-[#522B5B] disabled:opacity-60">
+                Skoru Kaydet
+              </button>
+            </form>
+            <div id="candy-name-warning" role="alert" aria-live="assertive" class="hidden mt-2 flex items-start gap-2 px-3 py-2 rounded-xl text-[11px] font-semibold leading-snug border bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-200 dark:border-red-500/60">
+              <span aria-hidden="true">⚠️</span><span id="candy-name-warning-text"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(gameModalWrap.firstElementChild);
+  }
+
+  if (!document.getElementById('ai-fab-wrap')) {
+    const aiFabWrap = document.createElement('div');
+    aiFabWrap.innerHTML = `
+      <div id="ai-fab-wrap" class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end" style="pointer-events:none;">
+        <div id="ai-greeting-bubble" class="mb-2.5 hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl shadow-xl border text-xs font-semibold transition-all bg-[#2B124C] text-[#FBE4D8] dark:bg-[#522B5B] border-[#DFB6B2]/40" style="pointer-events:auto;">
+          <span>✨ Merhaba! Gülsüm hakkında soru sormak ister misiniz?</span>
+          <button onclick="document.getElementById('ai-greeting-bubble').remove()" class="text-xs opacity-70 hover:opacity-100">✕</button>
+        </div>
+        <button onclick="toggleChatWindow()" id="ai-chat-fab" title="Gülsüm AI Asistan" style="pointer-events:auto;" class="relative group p-3.5 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 flex items-center justify-center bg-gradient-to-tr from-[#2B124C] via-[#522B5B] to-[#854F6C] text-[#FBE4D8] border-2 border-[#DFB6B2]/70 dark:border-[#DFB6B2]/40 shadow-purple-900/50">
+          <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#190019]"></span>
+          <img src="${GHOST_SRC}" alt="Gülsüm AI Asistan" class="w-7 h-7 object-contain" style="display:block; filter:drop-shadow(0 1px 4px rgba(25,0,25,.35));">
+          <span class="max-w-0 overflow-hidden whitespace-nowrap group-hover:max-w-xs group-hover:ml-2 transition-all duration-300 text-xs font-bold">Gülsüm AI Asistan</span>
+        </button>
+      </div>
+    `;
+    document.body.appendChild(aiFabWrap.firstElementChild);
+  }
+
+  if (!document.getElementById('ai-chat-window')) {
+    const aiWinWrap = document.createElement('div');
+    aiWinWrap.innerHTML = `
+      <div id="ai-chat-window"
+           style="display:none; position:fixed; bottom:84px; right:20px; z-index:9000;
+                  width:340px; max-width:calc(100vw - 24px); height:460px; max-height:80vh;
+                  border-radius:22px; border:1.5px solid #854F6C80;
+                  box-shadow:0 12px 48px rgba(25,0,25,.35), 0 2px 12px rgba(133,79,108,.18);
+                  flex-direction:column; overflow:hidden; transition:opacity .25s, transform .25s;
+                  pointer-events:auto;">
+        <div style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(133,79,108,.25); background:rgba(223,182,178,.4); flex-shrink:0;">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <div style="position:relative; flex-shrink:0;">
+              <img src="${GHOST_SRC}" alt="AI" style="width:38px; height:38px; object-fit:contain; display:block; filter:drop-shadow(0 2px 6px rgba(133,79,108,.35));">
+              <span style="position:absolute; bottom:0; right:0; width:9px; height:9px; background:#22c55e; border-radius:50%; border:2px solid white;"></span>
+            </div>
+            <div>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span style="font-size:12px; font-weight:700; color:#190019;" class="dark-text-cream">Gülsüm AI Asistan</span>
+                <span style="font-size:9px; padding:2px 7px; border-radius:999px; font-weight:700; background:#854F6C; color:#FBE4D8;">PRO</span>
+              </div>
+              <span style="font-size:10px; color:#854F6C;">Gülsüm Şanlı&rsquo;nın Dijital Temsilcisi</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:2px;">
+            <button onclick="resetChat()" title="Sohbeti Temizle" style="width:28px; height:28px; border-radius:50%; border:none; cursor:pointer; background:transparent; display:flex; align-items:center; justify-content:center; color:#854F6C; transition:background .15s;" onmouseover="this.style.background='rgba(0,0,0,.08)'" onmouseout="this.style.background='transparent'">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+            <button onclick="toggleChatWindow()" title="Kapat" style="width:28px; height:28px; border-radius:50%; border:none; cursor:pointer; background:transparent; display:flex; align-items:center; justify-content:center; color:#854F6C; transition:background .15s;" onmouseover="this.style.background='rgba(0,0,0,.08)'" onmouseout="this.style.background='transparent'">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="ai-chat-messages" style="flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; font-size:11.5px; line-height:1.55; scroll-behavior:smooth;"></div>
+        <div id="ai-chat-quick-wrap" style="position:relative; display:flex; align-items:center; border-top:1px solid rgba(133,79,108,.16); background:rgba(255,255,255,.2); flex-shrink:0;">
+          <button type="button" id="ai-qr-btn-prev" class="qr-nav-arrow qr-nav-left" title="Önceki sorular" onclick="scrollQuickReplies(-110)" aria-label="Sola kaydır">
+            <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div id="ai-chat-quick-replies" style="flex:1; padding:7px 6px; display:flex; gap:6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-behavior:smooth; cursor:grab;"></div>
+          <button type="button" id="ai-qr-btn-next" class="qr-nav-arrow qr-nav-right" title="Sonraki sorular" onclick="scrollQuickReplies(110)" aria-label="Sağa kaydır">
+            <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <form onsubmit="handleChatSubmit(event)" style="padding:10px 12px; border-top:1px solid rgba(133,79,108,.2); display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.35); flex-shrink:0;">
+          <input id="ai-chat-input" type="text" placeholder="Bir soru sorun…" autocomplete="off"
+            style="flex:1; padding:8px 13px; border-radius:999px; font-size:11.5px; border:1.5px solid rgba(133,79,108,.5); outline:none; background:rgba(255,255,255,.8); color:#190019; transition:border .2s;"
+            onfocus="this.style.borderColor='#854F6C'" onblur="this.style.borderColor='rgba(133,79,108,.5)'">
+          <button type="submit" id="ai-chat-send" style="width:34px; height:34px; border-radius:50%; border:none; cursor:pointer; background:#854F6C; color:#FBE4D8; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .15s, transform .15s;" onmouseover="this.style.background='#522B5B'; this.style.transform='scale(1.08)'" onmouseout="this.style.background='#854F6C'; this.style.transform='scale(1)'">
+            <svg width="15" height="15" fill="#FBE4D8" viewBox="0 0 20 20" style="transform:rotate(45deg) translateX(-1px)"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg>
+          </button>
+        </form>
+      </div>
+    `;
+    document.body.appendChild(aiWinWrap.firstElementChild);
+  }
+}
+
+// ==========================================
+// BACKEND AYARLARI
+// ==========================================
+const BACKEND = {
+  web3formsKey: '60d10b2b-cac6-45fa-b776-34eddb60648c',
+  supabaseUrl:  'https://tqfosmfmorswwkpinbgo.supabase.co',
+  supabaseKey:  'sb_publishable_BI8RpbNf8xEBeTQWxKN92g_0s93y_pR',
+  scoresTable:  'candy_scores'
+};
+const mailReady = () => /^[0-9a-f-]{20,}$/i.test(BACKEND.web3formsKey);
+const dbReady   = () => /^https:\/\/.+\.supabase\.co\/?$/i.test(BACKEND.supabaseUrl) && BACKEND.supabaseKey.length > 30;
+
+async function fetchWithTimeout(url, options, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms || 8000);
+  try { return await fetch(url, Object.assign({}, options, { signal: ctrl.signal })); }
+  finally { clearTimeout(timer); }
+}
+
+// ==========================================
+// AÇIK / KOYU MOD (DARK/LIGHT MODE)
+// ==========================================
+let isDarkMode = true;
+
+function safeStorageGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function safeStorageSet(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
+}
+
+function applyTheme(isDark) {
+  isDarkMode = isDark;
+  const htmlEl = document.documentElement;
+  if (isDark) {
+    htmlEl.classList.add('dark');
+    safeStorageSet('theme', 'dark');
+  } else {
+    htmlEl.classList.remove('dark');
+    safeStorageSet('theme', 'light');
+  }
+  updateActiveNavStyles();
+  if (typeof updateCanvasColors === 'function') {
+    updateCanvasColors(isDark);
+  }
+}
+
+function toggleTheme() {
+  applyTheme(!isDarkMode);
+}
+
+// ==========================================
+// TEK SAYFA NAVİGASYON, SCROLLSPY & SCROLL REVEAL
+// ==========================================
+function navHeight() {
+  const n = document.getElementById('main-nav');
+  return n ? n.offsetHeight : 0;
+}
+
+function syncNavOffset() {
+  document.documentElement.style.setProperty('--nav-h', navHeight() + 'px');
+}
+
+function prefersReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+let activeSectionId = 'hero';
+
+function setActiveNavPill(sectionId) {
+  if (sectionId) activeSectionId = sectionId;
+  const links = document.querySelectorAll('.nav-pill-btn');
+  links.forEach(link => {
+    const targetId = link.getAttribute('data-section') || (link.getAttribute('href') || '').replace('#', '');
+    const isActive = targetId === activeSectionId;
+    link.classList.toggle('active', isActive);
+    if (isActive) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+function updateActiveNavStyles() {
+  setActiveNavPill(activeSectionId);
+}
+
+function updateNavShrink() {
+  const n = document.getElementById('main-nav');
+  if (!n) return;
+  const scrolled = window.scrollY > 50;
+  if (n.classList.contains('nav-scrolled') !== scrolled) n.classList.toggle('nav-scrolled', scrolled);
+}
+
+function initScrollReveal() {
+  if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible', 'reveal-done'));
+    return;
+  }
+
+  const items = [];
+  const add = (el, delay) => {
+    if (!el || el.classList.contains('reveal')) return;
+    el.classList.add('reveal');
+    el.style.setProperty('--rd', delay + 'ms');
+    items.push(el);
+  };
+
+  document.querySelectorAll('.hero-copy').forEach(g => Array.from(g.children).forEach((c, i) => add(c, Math.min(i, 6) * 70)));
+  document.querySelectorAll('.hero-photo').forEach(el => add(el, 150));
+
+  document.querySelectorAll('.section-header').forEach(g => {
+    Array.from(g.children).forEach((ch, i) => add(ch, Math.min(i, 4) * 80));
+  });
+
+  document.querySelectorAll('.portfolio-section .glass-card').forEach(el => {
+    const parent = el.parentElement;
+    const sibs = parent ? Array.from(parent.children).filter(c => c.classList.contains('glass-card')) : [el];
+    add(el, Math.min(Math.max(sibs.indexOf(el), 0), 5) * 80);
+  });
+
+  document.querySelectorAll('.timeline-item').forEach((el, i) => add(el, Math.min(i, 4) * 90));
+
+  const footer = document.querySelector('footer');
+  if (footer) add(footer, 0);
+
+  const SHOW_RATIO = 0.08;
+  const show = (el) => {
+    if (el.classList.contains('is-visible')) return;
+    el.classList.add('is-visible');
+    const d = parseInt(el.style.getPropertyValue('--rd'), 10) || 0;
+    clearTimeout(el._revealTimer);
+    el._revealTimer = setTimeout(() => {
+      if (el.classList.contains('is-visible')) el.classList.add('reveal-done');
+    }, d + 650);
+  };
+  const hide = (el) => {
+    clearTimeout(el._revealTimer);
+    el.classList.remove('is-visible', 'reveal-done');
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      const el = en.target;
+      if (en.isIntersecting && en.intersectionRatio >= SHOW_RATIO) show(el);
+      else if (!en.isIntersecting) hide(el);
+    });
+  }, { threshold: [0, SHOW_RATIO], rootMargin: '0px 0px -4% 0px' });
+
+  items.forEach(el => io.observe(el));
+
+  window.addEventListener('beforeprint', () => items.forEach(el => el.classList.add('is-visible', 'reveal-done')));
+}
+
+function initOnePageNav() {
+  syncNavOffset();
+
+  const nav = document.getElementById('main-nav');
+  if (nav && 'ResizeObserver' in window) new ResizeObserver(syncNavOffset).observe(nav);
+  window.addEventListener('resize', syncNavOffset, { passive: true });
+
+  let scrollTicking = false;
+  window.addEventListener('scroll', () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      updateNavShrink();
+      scrollTicking = false;
+    });
+  }, { passive: true });
+  updateNavShrink();
+
+  const sections = Array.from(document.querySelectorAll('.portfolio-section[id]'));
+  if (sections.length && 'IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) setActiveNavPill(en.target.id);
+      });
+    }, { rootMargin: '-32% 0px -52% 0px', threshold: 0 });
+    sections.forEach(sec => spy.observe(sec));
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (!href || href.length < 2) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      e.preventDefault();
+      if (target.classList.contains('portfolio-section')) setActiveNavPill(target.id);
+      target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  setActiveNavPill(window.location.hash ? window.location.hash.slice(1) : 'hero');
+}
+
+function initTiltCards() {
+  if (prefersReducedMotion()) return;
+  if (!window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
+
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    if (card.dataset.tiltBound) return;
+    card.dataset.tiltBound = 'true';
+    let tiltRaf = 0;
+
+    card.addEventListener('mousemove', (e) => {
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      if (tiltRaf) cancelAnimationFrame(tiltRaf);
+      tiltRaf = requestAnimationFrame(() => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const px = (x / rect.width) - 0.5;
+        const py = (y / rect.height) - 0.5;
+        const rotX = (-py * 7).toFixed(2);
+        const rotY = (px * 8).toFixed(2);
+
+        card.classList.add('is-tilting');
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
+      });
+    }, { passive: true });
+
+    card.addEventListener('mouseleave', () => {
+      if (tiltRaf) cancelAnimationFrame(tiltRaf);
+      card.classList.remove('is-tilting');
+      card.style.transform = '';
+    }, { passive: true });
+  });
+}
+
+function initProjectFilters() {
+  const buttons = document.querySelectorAll('.filter-btn[data-filter]');
+  const cards = document.querySelectorAll('.project-card[data-category]');
+  if (!buttons.length || !cards.length) return;
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.getAttribute('data-filter');
+      buttons.forEach(b => b.classList.toggle('active', b === btn));
+
+      cards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const show = filter === 'all' || cat === filter;
+        card.classList.toggle('is-filtered-out', !show);
+        if (show) {
+          card.classList.add('is-visible', 'reveal-done');
+        }
+      });
+    });
+  });
+}
+
+function copyEmailAddress() {
+  const email = 'sanligulsumm1@gmail.com';
+  const labelEl = document.getElementById('copy-email-label');
+  const setCopiedFeedback = () => {
+    if (!labelEl) return;
+    labelEl.textContent = 'Kopyalandı ✓';
+    clearTimeout(copyEmailAddress._t);
+    copyEmailAddress._t = setTimeout(() => {
+      labelEl.textContent = 'E-Postayı Kopyala';
+    }, 2200);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(email).then(setCopiedFeedback).catch(() => {
+      fallbackCopyEmail(email);
+      setCopiedFeedback();
+    });
+  } else {
+    fallbackCopyEmail(email);
+    setCopiedFeedback();
+  }
+}
+
+function fallbackCopyEmail(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+}
+
+function initMessageTemplates() {
+  const chips = document.querySelectorAll('.template-chip[data-template]');
+  const form = document.getElementById('contact-form');
+  if (!chips.length || !form) return;
+
+  const templates = {
+    proje: {
+      subject: 'Proje Teklifi / İş Birliği Hakkında',
+      message: 'Merhaba Gülsüm, web/uygulama geliştirme konusunda bir proje fikrimiz var. Uygun olduğunuzda detayları paylaşmak isterim.'
+    },
+    tanisma: {
+      subject: 'Tanışma & Network',
+      message: 'Merhaba Gülsüm, portfolyonu inceledim ve çalışmalarını çok beğendim. Yazılım ve bilişim alanındaki deneyimlerini paylaşmak isterim.'
+    },
+    soru: {
+      subject: 'Kısa Bir Soru',
+      message: 'Merhaba Gülsüm, portfolyondaki projelerin veya eğitim sürecin hakkında sana kısa bir soru sormak istiyorum.'
+    }
+  };
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const key = chip.getAttribute('data-template');
+      const tpl = templates[key];
+      if (!tpl) return;
+      chips.forEach(c => c.classList.toggle('active', c === chip));
+      if (form.elements['subject']) form.elements['subject'].value = tpl.subject;
+      if (form.elements['message']) {
+        form.elements['message'].value = tpl.message;
+        form.elements['message'].focus();
+      }
+    });
+  });
+}
+
+// ==========================================
+// İLETİŞİM FORMU (Web3Forms)
+// ==========================================
+function showFormStatus(msg, ok) {
+  const box = document.getElementById('form-success');
+  if (!box) return;
+  box.textContent = msg;
+  box.className = 'mt-4 p-4 rounded-2xl text-xs font-semibold border ' +
+    (ok ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-red-100 text-red-900 border-red-300');
+  clearTimeout(showFormStatus._t);
+  showFormStatus._t = setTimeout(() => box.classList.add('hidden'), ok ? 6000 : 9000);
+}
+
+async function handleFormSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector('button[type="submit"]');
+  const label = btn ? btn.querySelector('span') : null;
+  const val = (n) => ((form.elements[n] && form.elements[n].value) || '').trim();
+
+  const data = { name: val('name'), email: val('email'), subject: val('subject'), message: val('message') };
+
+  if (form.elements['botcheck'] && form.elements['botcheck'].checked) { form.reset(); return; }
+
+  if (!data.name || !data.email || !data.subject || !data.message) {
+    return showFormStatus('Lütfen tüm alanları doldurun.', false);
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) {
+    return showFormStatus('Lütfen geçerli bir e-posta adresi girin.', false);
+  }
+  if (data.message.length < 10) {
+    return showFormStatus('Mesajınız biraz daha ayrıntılı olsun (en az 10 karakter).', false);
+  }
+
+  const last = Number(safeStorageGet('last_contact_ts')) || 0;
+  if (Date.now() - last < 30000) {
+    return showFormStatus('Çok hızlı gönderiyorsunuz, lütfen biraz bekleyip tekrar deneyin.', false);
+  }
+
+  if (!mailReady()) {
+    return showFormStatus('Mail servisi henüz ayarlanmadı. Lütfen bana doğrudan e-posta ile ulaşın.', false);
+  }
+
+  if (btn) btn.disabled = true;
+  if (label) label.textContent = 'Gönderiliyor…';
+  try {
+    const res = await fetchWithTimeout('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: BACKEND.web3formsKey,
+        subject: 'Portfolyo sitesi: ' + data.subject,
+        from_name: data.name,
+        name: data.name,
+        email: data.email,
+        message: data.message
+      })
+    }, 10000);
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json.success) {
+      safeStorageSet('last_contact_ts', String(Date.now()));
+      form.reset();
+      showFormStatus('Teşekkürler! Mesajınız e-posta ile Gülsüm Şanlı\'ya iletildi.', true);
+    } else {
+      showFormStatus('Mesaj gönderilemedi: ' + (json.message || 'sunucu hatası') + '. Lütfen tekrar deneyin.', false);
+    }
+  } catch (err) {
+    showFormStatus('Bağlantı hatası: mesaj gönderilemedi. İnternetinizi kontrol edip tekrar deneyin.', false);
+  } finally {
+    if (btn) btn.disabled = false;
+    if (label) label.textContent = 'Mesajı Gönder';
+  }
+}
+
+// ==========================================
+// ETKİLEŞİMLİ ARKA PLAN (FLOATING CODE SYMBOLS)
+// ==========================================
+let canvas = null;
+let ctx = null;
+let width = 0, height = 0;
+let particles = [];
+let animationFrameId;
+
+const techSymbols = ['</>', '{ }', 'HTML', 'CSS', 'JS', 'py', '</', '/>', '{}', '()', '=>', '[ ]', '#', '<div>', 'API', 'UI', 'git', '//', '&&', '∑', 'π', '0', '1'];
+
+const mouse = {
+  x: -1000,
+  y: -1000,
+  radius: 230,
+  active: false
+};
+
+function initCanvasDimensions() {
+  if (!canvas) canvas = document.getElementById('tech-canvas');
+  if (!canvas) return;
+  if (!ctx) ctx = canvas.getContext('2d');
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+}
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+
+  reset() {
+    this.x = Math.random() * width;
+    this.y = Math.random() * height;
+    this.vx = (Math.random() - 0.5) * 0.55;
+    this.vy = (Math.random() - 0.5) * 0.55;
+    this.angle = Math.random() * Math.PI * 2;
+    this.va = (Math.random() - 0.5) * 0.02;
+    this.ox = 0; this.oy = 0; this.ovx = 0; this.ovy = 0;
+    this.px = this.x; this.py = this.y;
+    this.glow = 0;
+
+    const rand = Math.random();
+    if (rand < 0.14) {
+      this.kind = 'vector';
+      this.baseSize = 4.5 + Math.random() * 2;
+    } else if (rand < 0.76) {
+      this.kind = 'symbol';
+      this.symbol = techSymbols[Math.floor(Math.random() * techSymbols.length)];
+      this.baseSize = 11 + Math.random() * 6;
+    } else {
+      this.kind = 'node';
+      this.baseSize = 2 + Math.random() * 2;
+    }
+
+    this.size = this.baseSize;
+    this.baseAlpha = 0.11 + Math.random() * 0.2;
+    this.alpha = this.baseAlpha;
+  }
+
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.angle += this.va;
+
+    if (this.x < -30) this.x = width + 30;
+    else if (this.x > width + 30) this.x = -30;
+    if (this.y < -30) this.y = height + 30;
+    else if (this.y > height + 30) this.y = -30;
+
+    this.ovx -= this.ox * 0.035;
+    this.ovy -= this.oy * 0.035;
+
+    let targetGlow = 0;
+    if (mouse.active) {
+      const dx = (this.x + this.ox) - mouse.x;
+      const dy = (this.y + this.oy) - mouse.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
+      if (dist < mouse.radius) {
+        const f = Math.pow(1 - dist / mouse.radius, 1.4);
+        this.ovx += (dx / dist) * f * 2.6 + (-dy / dist) * f * 0.55;
+        this.ovy += (dy / dist) * f * 2.6 + (dx / dist) * f * 0.55;
+        this.angle += 0.06 * f;
+        targetGlow = f;
+      }
+    }
+    this.ovx *= 0.86;
+    this.ovy *= 0.86;
+    this.ox += this.ovx;
+    this.oy += this.ovy;
+
+    this.glow += (targetGlow - this.glow) * 0.18;
+    const targetAlpha = Math.min(0.85, this.baseAlpha + this.glow * 0.6);
+    this.alpha += (targetAlpha - this.alpha) * 0.2;
+    const targetSize = this.baseSize * (1 + this.glow * 0.8);
+    this.size += (targetSize - this.size) * 0.2;
+
+    this.px = this.x + this.ox;
+    this.py = this.y + this.oy;
+  }
+
+  draw() {
+    if (!ctx) return;
+    ctx.save();
+    const base = isDarkMode
+      ? { r: 223, g: 182, b: 178 }
+      : { r: 82, g: 43, b: 91 };
+    const hot = isDarkMode
+      ? { r: 251, g: 228, b: 216 }
+      : { r: 133, g: 79, b: 108 };
+    const g = this.glow;
+    const color = {
+      r: Math.round(base.r + (hot.r - base.r) * g),
+      g: Math.round(base.g + (hot.g - base.g) * g),
+      b: Math.round(base.b + (hot.b - base.b) * g)
+    };
+
+    const x = this.px, y = this.py;
+
+    if (this.kind === 'symbol') {
+      ctx.font = `600 ${Math.round(this.size)}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${this.alpha})`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(this.angle) * 0.18 * (0.4 + this.glow));
+      ctx.fillText(this.symbol, 0, 0);
+    } else if (this.kind === 'vector') {
+      ctx.strokeStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${this.alpha * 0.85})`;
+      ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${this.alpha})`;
+      ctx.lineWidth = 1.1;
+
+      const handleLen = this.size * 2.2;
+      const cos = Math.cos(this.angle);
+      const sin = Math.sin(this.angle);
+
+      ctx.beginPath();
+      ctx.moveTo(x - cos * handleLen, y - sin * handleLen);
+      ctx.lineTo(x + cos * handleLen, y + sin * handleLen);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x - cos * handleLen, y - sin * handleLen, 2, 0, Math.PI * 2);
+      ctx.arc(x + cos * handleLen, y + sin * handleLen, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      const s = this.size * 0.95;
+      ctx.beginPath();
+      ctx.rect(x - s / 2, y - s / 2, s, s);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(x, y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${this.alpha})`;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function createParticles() {
+  particles = [];
+  const count = Math.max(18, Math.min(52, Math.floor((width * height) / 22000)));
+  for (let i = 0; i < count; i++) {
+    particles.push(new Particle());
+  }
+}
+
+function drawConnections() {
+  if (!ctx) return;
+  const maxDist = 110;
+  const strokeColor = isDarkMode ? '223, 182, 178' : '133, 79, 108';
+
+  for (let i = 0; i < particles.length; i++) {
+    const pi = particles[i];
+    for (let j = i + 1; j < particles.length; j++) {
+      const pj = particles[j];
+      const dx = pi.px - pj.px;
+      if (dx > maxDist || dx < -maxDist) continue;
+      const dy = pi.py - pj.py;
+      if (dy > maxDist || dy < -maxDist) continue;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < maxDist) {
+        const alpha = (1 - dist / maxDist) * 0.09;
+        ctx.strokeStyle = `rgba(${strokeColor}, ${alpha})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(pi.px, pi.py);
+        ctx.lineTo(pj.px, pj.py);
+        ctx.stroke();
+      }
+    }
+
+    if (mouse.active) {
+      const mdx = pi.px - mouse.x;
+      const mdy = pi.py - mouse.y;
+      const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+
+      if (mdist < mouse.radius) {
+        const mAlpha = (1 - mdist / mouse.radius) * 0.28;
+        ctx.strokeStyle = `rgba(${strokeColor}, ${mAlpha})`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(pi.px, pi.py);
+        ctx.lineTo(mouse.x, mouse.y);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function renderCanvas() {
+  if (!ctx) return;
+  if (!document.hidden && !prefersReducedMotion()) {
+    ctx.clearRect(0, 0, width, height);
+    for (let i = 0; i < particles.length; i++) particles[i].update();
+    drawConnections();
+    for (let i = 0; i < particles.length; i++) particles[i].draw();
+  }
+  animationFrameId = requestAnimationFrame(renderCanvas);
+}
+
+window.addEventListener('mousemove', (e) => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+  mouse.active = true;
+}, { passive: true });
+window.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 0) {
+    mouse.x = e.touches[0].clientX;
+    mouse.y = e.touches[0].clientY;
+    mouse.active = true;
+  }
+}, { passive: true });
+window.addEventListener('mouseleave', () => { mouse.active = false; }, { passive: true });
+window.addEventListener('touchend', () => { mouse.active = false; }, { passive: true });
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    initCanvasDimensions();
+    createParticles();
+  }, 150);
+}, { passive: true });
+
+// ==========================================
+// 3'LÜ EŞLEŞTİRME ŞEKER OYUNU (MATCH-3)
+// ==========================================
+const CANDY_TYPES = [
+  { id: 0, sym: 'candy-0', name: 'Akide şekeri',   bg: 'bg-[#522B5B]/70', border: 'border-[#DFB6B2]' },
+  { id: 1, sym: 'candy-1', name: 'Kalp lolipop',   bg: 'bg-[#854F6C]/70', border: 'border-[#FBE4D8]' },
+  { id: 2, sym: 'candy-2', name: 'Mavi jelibon',   bg: 'bg-[#2B124C]/70', border: 'border-[#DFB6B2]' },
+  { id: 3, sym: 'candy-3', name: 'Limon dilimi',   bg: 'bg-[#854F6C]/50', border: 'border-[#FBE4D8]' },
+  { id: 4, sym: 'candy-4', name: 'Nane şekeri',    bg: 'bg-[#522B5B]/50', border: 'border-[#DFB6B2]' },
+  { id: 5, sym: 'candy-5', name: 'Üzüm şekeri',    bg: 'bg-[#2B124C]/60', border: 'border-[#DFB6B2]' },
+  { id: 6, sym: 'candy-6', name: 'Portakal dilimi', bg: 'bg-[#854F6C]/60', border: 'border-[#FBE4D8]' },
+  { id: 7, sym: 'candy-7', name: 'Gökkuşağı şekeri', bg: 'bg-[#522B5B]/60', border: 'border-[#FBE4D8]' }
+];
+const RAINBOW_ID = 7;
+const BASE_TYPES = 4;
+const START_MOVES = 25;
+const POINTS_PER_CANDY = 10;
+const RAINBOW_BONUS = 5;
+const AVG_POINTS_PER_MOVE = { 4: 78, 5: 53, 6: 43, 7: 38, 8: 35 };
+const CANDY_FX = [
+  ['#FF6FA8', '#FFD3E6', '#FFFFFF'],
+  ['#F0142F', '#FF9A9A', '#FFFFFF'],
+  ['#3FA2F6', '#CBEBFF', '#FFFFFF'],
+  ['#FFE74A', '#F6C90E', '#FFFBC2'],
+  ['#3ED58A', '#D9FFE8', '#FFFFFF'],
+  ['#A24FE0', '#EBCCFF', '#FFFFFF'],
+  ['#FF9F1A', '#FFD07A', '#FFFFFF'],
+  ['#FF3B5C', '#FFE53B', '#4CD964', '#3FA2F6', '#A24FE0']
+];
+const ROWS = 6;
+const COLS = 6;
+const LB_KEY = 'gulsum_candy_leaderboard_v1';
+
+let board = [];
+let selectedCell = null;
+let gameScore = 0;
+let gameMoves = START_MOVES;
+let gameLevel = 1;
+let isProcessing = false;
+let gameOver = false;
+let savedThisRun = false;
+let gameEpoch = 0;
+let drag = null;
+let lbMemory = null;
+
+function levelTarget(l) { return 500 * l + 250 * l * (l + 1); }
+function prevTarget(l) { return l <= 1 ? 0 : levelTarget(l - 1); }
+function activeTypeCount() { return Math.min(CANDY_TYPES.length, BASE_TYPES + gameLevel - 1); }
+function randomCandy() {
+  const n = activeTypeCount();
+  if (gameLevel > 1 && n > BASE_TYPES && gameLevel === n - BASE_TYPES + 1) {
+    const newest = n - 1;
+    const total = (n - 1) + 1.6;
+    let x = Math.random() * total;
+    for (let i = 0; i < n; i++) {
+      x -= (i === newest) ? 1.6 : 1;
+      if (x <= 0) return i;
+    }
+  }
+  return Math.floor(Math.random() * n);
+}
+
+function candySvg(typeId) {
+  return '<svg viewBox="0 0 64 64" class="w-full h-full" style="pointer-events:none;display:block" aria-hidden="true"><use href="#' + CANDY_TYPES[typeId].sym + '"/></svg>';
+}
+function setStatus(msg) {
+  const el = document.getElementById('game-status-text');
+  if (el) el.innerText = msg;
+}
+function cellEl(r, c) {
+  return document.getElementById('candy-grid').children[r * COLS + c];
+}
+function cellStep() {
+  const g = document.getElementById('candy-grid');
+  if (!g || g.children.length < 2) return 48;
+  const s = Math.abs(g.children[1].getBoundingClientRect().left - g.children[0].getBoundingClientRect().left);
+  return s > 10 ? s : 48;
+}
+
+function openCandyGame() {
+  ensureSharedWidgets();
+  document.getElementById('candy-game-modal').classList.remove('hidden');
+  if (board.length === 0) {
+    initCandyGame();
+  } else {
+    renderLeaderboard();
+  }
+  refreshLeaderboard();
+}
+
+function closeCandyGame() {
+  const modal = document.getElementById('candy-game-modal');
+  if (modal) modal.classList.add('hidden');
+  if (drag) {
+    try { drag.el.releasePointerCapture(drag.pid); } catch (e) {}
+    drag.el.classList.remove('dragging');
+    if (!drag.swiped) drag.el.style.transform = '';
+    drag = null;
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeCandyGame();
+});
+let overlayDownTarget = null;
+document.addEventListener('pointerdown', (e) => { overlayDownTarget = e.target; }, true);
+document.addEventListener('click', (e) => {
+  const modal = document.getElementById('candy-game-modal');
+  if (modal && e.target === modal && overlayDownTarget === modal) closeCandyGame();
+});
+
+function initCandyGame() {
+  gameEpoch++;
+  gameScore = 0;
+  gameMoves = START_MOVES;
+  gameLevel = 1;
+  selectedCell = null;
+  isProcessing = false;
+  gameOver = false;
+  savedThisRun = false;
+  drag = null;
+
+  buildGridIfNeeded();
+  clearFx();
+  generateBoard();
+  paintAll(null);
+  hideLevelOverlay();
+  updateHud();
+  renderTypesRow(null);
+  renderLeaderboard();
+  resetSaveUi();
+  setStatus('İki komşu şekere tıklayın ya da sürükleyin');
+}
+
+function generateBoard(forceType, minCount) {
+  let attempts = 0;
+  do {
+    board = [];
+    for (let r = 0; r < ROWS; r++) {
+      const row = [];
+      for (let c = 0; c < COLS; c++) row.push(randomCandy());
+      board.push(row);
+    }
+    if (forceType !== undefined && forceType !== null && attempts < 400) {
+      let count = 0;
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (board[r][c] === forceType) count++;
+      let guard = 0;
+      while (count < minCount && guard < 300) {
+        const r = Math.floor(Math.random() * ROWS);
+        const c = Math.floor(Math.random() * COLS);
+        if (board[r][c] !== forceType) { board[r][c] = forceType; count++; }
+        guard++;
+      }
+    }
+    attempts++;
+  } while ((checkMatches().length > 0 || !hasPossibleMove()) && attempts < 500);
+}
+
+function buildGridIfNeeded() {
+  const grid = document.getElementById('candy-grid');
+  if (!grid || grid.children.length === ROWS * COLS) return;
+  grid.innerHTML = '';
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'candy-cell rounded-2xl p-1 flex items-center justify-center border shadow-sm';
+      btn.dataset.r = r;
+      btn.dataset.c = c;
+      btn.addEventListener('click', (e) => { if (e.detail === 0) tapCell(r, c); });
+      grid.appendChild(btn);
+    }
+  }
+  grid.addEventListener('pointerdown', onGridPointerDown);
+  grid.addEventListener('pointermove', onGridPointerMove);
+  grid.addEventListener('pointerup', onGridPointerUp);
+  grid.addEventListener('pointercancel', onGridPointerCancel);
+}
+
+function paintCell(r, c) {
+  const el = cellEl(r, c);
+  const v = board[r][c];
+  el.classList.remove('popping', 'falling', 'selected');
+  if (el.dataset.t !== undefined && CANDY_TYPES[el.dataset.t]) {
+    const old = CANDY_TYPES[el.dataset.t];
+    el.classList.remove(old.bg, old.border);
+  }
+  if (v === null || v === undefined) {
+    delete el.dataset.t;
+    el.innerHTML = '';
+    return;
+  }
+  const type = CANDY_TYPES[v];
+  el.dataset.t = v;
+  el.classList.add(type.bg, type.border);
+  el.setAttribute('aria-label', type.name);
+  el.innerHTML = candySvg(v);
+}
+
+function paintAll(falls) {
+  const step = falls ? cellStep() : 0;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      paintCell(r, c);
+      if (falls && falls[r][c] > 0) {
+        const el = cellEl(r, c);
+        el.style.setProperty('--dy', (-falls[r][c] * step) + 'px');
+        void el.offsetWidth;
+        el.classList.add('falling');
+      }
+    }
+  }
+}
+
+function resetCellStyle(el) {
+  el.style.transition = 'none';
+  el.style.transform = '';
+  el.style.zIndex = '';
+  void el.offsetWidth;
+  el.style.transition = '';
+}
+
+function updateHud() {
+  const target = levelTarget(gameLevel);
+  const prev = prevTarget(gameLevel);
+  const pct = Math.max(0, Math.min(1, (gameScore - prev) / (target - prev)));
+  document.getElementById('game-level').innerText = gameLevel;
+  document.getElementById('game-score').innerText = gameScore;
+  const movesEl = document.getElementById('game-moves');
+  movesEl.innerText = gameMoves;
+  movesEl.style.color = gameMoves <= 5 ? '#e11d48' : '';
+  document.getElementById('game-target').innerText = target;
+  document.getElementById('game-progress-text').innerText = gameScore + ' / ' + target;
+  document.getElementById('game-progress-bar').style.width = (pct * 100).toFixed(1) + '%';
+}
+
+function renderTypesRow(highlightId) {
+  const row = document.getElementById('candy-types-row');
+  if (!row) return;
+  row.innerHTML = '';
+  for (let i = 0; i < activeTypeCount(); i++) {
+    const s = document.createElement('span');
+    s.title = CANDY_TYPES[i].name;
+    s.className = 'inline-block w-6 h-6 rounded-lg p-0.5 ' + (i === highlightId ? 'ring-2 ring-[#FBE4D8] bg-[#854F6C]/60 animate-pulse' : 'bg-[#DFB6B2]/40 dark:bg-[#2B124C]/70');
+    s.innerHTML = candySvg(i);
+    row.appendChild(s);
+  }
+}
+
+function clearSelection() {
+  if (selectedCell) {
+    const el = cellEl(selectedCell.r, selectedCell.c);
+    if (el) el.classList.remove('selected');
+  }
+  selectedCell = null;
+}
+
+function tapCell(r, c) {
+  if (isProcessing || gameOver) return;
+  if (!selectedCell) {
+    selectedCell = { r, c };
+    cellEl(r, c).classList.add('selected');
+    return;
+  }
+  if (selectedCell.r === r && selectedCell.c === c) { clearSelection(); return; }
+  const dr = Math.abs(selectedCell.r - r);
+  const dc = Math.abs(selectedCell.c - c);
+  if ((dr === 1 && dc === 0) || (dr === 0 && dc === 1)) {
+    const s = selectedCell;
+    clearSelection();
+    attemptSwap(s.r, s.c, r, c);
+  } else {
+    clearSelection();
+    selectedCell = { r, c };
+    cellEl(r, c).classList.add('selected');
+  }
+}
+
+function onGridPointerDown(e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const el = e.target.closest ? e.target.closest('.candy-cell') : null;
+  if (!el || isProcessing || gameOver || drag) return;
+  e.preventDefault();
+  drag = { r: +el.dataset.r, c: +el.dataset.c, el, pid: e.pointerId, sx: e.clientX, sy: e.clientY, step: cellStep(), swiped: false };
+  try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  el.classList.add('dragging');
+}
+
+function onGridPointerMove(e) {
+  if (!drag || e.pointerId !== drag.pid || drag.swiped) return;
+  const dx = e.clientX - drag.sx;
+  const dy = e.clientY - drag.sy;
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  const horizontal = ax >= ay;
+  const lim = drag.step * 0.6;
+  const tx = horizontal ? Math.max(-lim, Math.min(lim, dx)) : 0;
+  const ty = horizontal ? 0 : Math.max(-lim, Math.min(lim, dy));
+  drag.el.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(1.1)';
+
+  if (Math.max(ax, ay) >= Math.max(14, drag.step * 0.38)) {
+    drag.swiped = true;
+    let r2 = drag.r, c2 = drag.c;
+    if (horizontal) c2 += dx > 0 ? 1 : -1; else r2 += dy > 0 ? 1 : -1;
+    const el = drag.el;
+    el.classList.remove('dragging');
+    if (r2 < 0 || r2 >= ROWS || c2 < 0 || c2 >= COLS) {
+      el.style.transform = '';
+    } else {
+      attemptSwap(drag.r, drag.c, r2, c2);
+    }
+  }
+}
+
+function onGridPointerUp(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag;
+  drag = null;
+  try { d.el.releasePointerCapture(d.pid); } catch (err) {}
+  d.el.classList.remove('dragging');
+  if (!d.swiped) {
+    d.el.style.transform = '';
+    tapCell(d.r, d.c);
+  }
+}
+
+function onGridPointerCancel(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag;
+  drag = null;
+  d.el.classList.remove('dragging');
+  if (!d.swiped) d.el.style.transform = '';
+}
+
+function swapValues(r1, c1, r2, c2) {
+  const tmp = board[r1][c1];
+  board[r1][c1] = board[r2][c2];
+  board[r2][c2] = tmp;
+}
+
+async function attemptSwap(r1, c1, r2, c2) {
+  if (isProcessing || gameOver) return;
+  const ep = gameEpoch;
+  isProcessing = true;
+  clearSelection();
+  try {
+    const a = cellEl(r1, c1), b = cellEl(r2, c2);
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const dx = rb.left - ra.left, dy = rb.top - ra.top;
+
+    swapValues(r1, c1, r2, c2);
+    const valid = checkMatches().length > 0;
+    swapValues(r1, c1, r2, c2);
+
+    [a, b].forEach(el => {
+      el.classList.remove('dragging');
+      el.style.zIndex = '15';
+      el.style.transition = 'transform .2s ease';
+    });
+    a.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    b.style.transform = 'translate(' + (-dx) + 'px,' + (-dy) + 'px)';
+    await delay(210);
+    if (ep !== gameEpoch) return;
+
+    if (valid) {
+      swapValues(r1, c1, r2, c2);
+      resetCellStyle(a); resetCellStyle(b);
+      paintCell(r1, c1); paintCell(r2, c2);
+      gameMoves--;
+      updateHud();
+      await resolveMatches(ep);
+      if (ep !== gameEpoch) return;
+      await afterTurn(ep);
+    } else {
+      await delay(70);
+      if (ep !== gameEpoch) return;
+      a.style.transform = '';
+      b.style.transform = '';
+      await delay(230);
+      if (ep !== gameEpoch) return;
+      [a, b].forEach(el => { el.style.transition = ''; el.style.zIndex = ''; });
+      setStatus('Eşleşme yok! Şekerler yerine döndü.');
+    }
+  } finally {
+    if (ep === gameEpoch) isProcessing = false;
+  }
+}
+
+function checkMatches() {
+  const matchedCoords = [];
+  const matchSet = new Set();
+
+  for (let r = 0; r < ROWS; r++) {
+    let matchLength = 1;
+    for (let c = 0; c < COLS; c++) {
+      const current = board[r][c];
+      const next = c < COLS - 1 ? board[r][c + 1] : -1;
+      if (current !== null && current === next) {
+        matchLength++;
+      } else {
+        if (matchLength >= 3) {
+          for (let i = 0; i < matchLength; i++) matchSet.add(r + ',' + (c - i));
+        }
+        matchLength = 1;
+      }
+    }
+  }
+
+  for (let c = 0; c < COLS; c++) {
+    let matchLength = 1;
+    for (let r = 0; r < ROWS; r++) {
+      const current = board[r][c];
+      const next = r < ROWS - 1 ? board[r + 1][c] : -1;
+      if (current !== null && current === next) {
+        matchLength++;
+      } else {
+        if (matchLength >= 3) {
+          for (let i = 0; i < matchLength; i++) matchSet.add((r - i) + ',' + c);
+        }
+        matchLength = 1;
+      }
+    }
+  }
+
+  matchSet.forEach(key => {
+    const [r, c] = key.split(',').map(Number);
+    matchedCoords.push({ r, c });
+  });
+  return matchedCoords;
+}
+
+function hasPossibleMove() {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (c < COLS - 1) {
+        swapValues(r, c, r, c + 1);
+        const ok = checkMatches().length > 0;
+        swapValues(r, c, r, c + 1);
+        if (ok) return true;
+      }
+      if (r < ROWS - 1) {
+        swapValues(r, c, r + 1, c);
+        const ok = checkMatches().length > 0;
+        swapValues(r, c, r + 1, c);
+        if (ok) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function applyGravity() {
+  const falls = [];
+  for (let r = 0; r < ROWS; r++) falls.push(new Array(COLS).fill(0));
+  for (let c = 0; c < COLS; c++) {
+    let emptyRow = ROWS - 1;
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (board[r][c] !== null) {
+        if (emptyRow !== r) {
+          board[emptyRow][c] = board[r][c];
+          board[r][c] = null;
+          falls[emptyRow][c] = emptyRow - r;
+        }
+        emptyRow--;
+      }
+    }
+    const newCount = emptyRow + 1;
+    for (let r = emptyRow; r >= 0; r--) {
+      board[r][c] = randomCandy();
+      falls[r][c] = newCount;
+    }
+  }
+  return falls;
+}
+
+function groupMatches(matches) {
+  const key = (r, c) => r + ',' + c;
+  const inSet = new Set(matches.map(m => key(m.r, m.c)));
+  const seen = new Set();
+  const groups = [];
+  matches.forEach(({ r, c }) => {
+    if (seen.has(key(r, c))) return;
+    const type = board[r][c];
+    const cells = [];
+    const stack = [{ r, c }];
+    seen.add(key(r, c));
+    while (stack.length) {
+      const cur = stack.pop();
+      cells.push(cur);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+        const nr = cur.r + dr, nc = cur.c + dc;
+        const k = key(nr, nc);
+        if (inSet.has(k) && !seen.has(k) && board[nr] && board[nr][nc] === type) {
+          seen.add(k);
+          stack.push({ r: nr, c: nc });
+        }
+      });
+    }
+    groups.push({ type, cells });
+  });
+  return groups;
+}
+
+async function resolveMatches(ep) {
+  let matches = checkMatches();
+  let combo = 1;
+  while (matches.length > 0) {
+    const groups = groupMatches(matches);
+    let points = 0;
+    groups.forEach(g => {
+      g.points = g.cells.length * POINTS_PER_CANDY + (g.type === RAINBOW_ID ? g.cells.length * RAINBOW_BONUS : 0);
+      points += g.points;
+    });
+    gameScore += points;
+    updateHud();
+    setStatus(combo > 1 ? 'Kombo! ' + combo + 'x (+' + points + ' Puan)' : 'Harika! +' + points + ' Puan!');
+
+    matches.forEach(({ r, c }) => {
+      cellEl(r, c).classList.add('popping');
+      burstAt(r, c, board[r][c], combo > 1 ? 16 : 12);
+    });
+    groups.forEach(g => showFloatingScore(g, combo));
+    await delay(280);
+    if (ep !== gameEpoch) return;
+
+    matches.forEach(({ r, c }) => { board[r][c] = null; });
+    const falls = applyGravity();
+    paintAll(falls);
+    await delay(350);
+    if (ep !== gameEpoch) return;
+
+    combo++;
+    matches = checkMatches();
+  }
+}
+
+let fxParticles = [];
+let fxRaf = null;
+
+function fxWrapper() {
+  const g = document.getElementById('candy-grid');
+  return g ? g.parentElement : null;
+}
+
+function fxEnsureCanvas() {
+  const wrap = fxWrapper();
+  const cv = document.getElementById('candy-fx-canvas');
+  if (!wrap || !cv || wrap.clientWidth === 0) return null;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.round(wrap.clientWidth * dpr), h = Math.round(wrap.clientHeight * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const cx = cv.getContext('2d');
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { cv, cx, wrap };
+}
+
+function cellCenterInWrapper(r, c, wrap) {
+  const cr = cellEl(r, c).getBoundingClientRect();
+  const wr = wrap.getBoundingClientRect();
+  return { x: cr.left - wr.left + cr.width / 2, y: cr.top - wr.top + cr.height / 2 };
+}
+
+function burstAt(r, c, typeId, count) {
+  const env = fxEnsureCanvas();
+  if (!env || typeId === null || typeId === undefined) return;
+  const pos = cellCenterInWrapper(r, c, env.wrap);
+  const colors = CANDY_FX[typeId] || CANDY_FX[0];
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const sp = 1.4 + Math.random() * 3.6;
+    fxParticles.push({
+      x: pos.x, y: pos.y,
+      vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1,
+      size: 2 + Math.random() * 3.2,
+      life: 0, max: 30 + Math.random() * 22,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      shape: Math.random() < 0.4 ? 'rect' : (Math.random() < 0.5 ? 'star' : 'circle'),
+      rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4
+    });
+  }
+  if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop);
+}
+
+function fxLoop() {
+  const env = fxEnsureCanvas();
+  if (!env) { fxParticles = []; fxRaf = null; return; }
+  const cx = env.cx;
+  cx.clearRect(0, 0, env.wrap.clientWidth, env.wrap.clientHeight);
+  for (let i = fxParticles.length - 1; i >= 0; i--) {
+    const p = fxParticles[i];
+    p.life++;
+    if (p.life > p.max) { fxParticles.splice(i, 1); continue; }
+    p.vy += 0.11; p.vx *= 0.985; p.vy *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    const a = 1 - p.life / p.max;
+    cx.save();
+    cx.globalAlpha = Math.max(0, a);
+    cx.shadowColor = p.color;
+    cx.shadowBlur = 8;
+    cx.fillStyle = p.color;
+    cx.translate(p.x, p.y);
+    cx.rotate(p.rot);
+    const s = p.size * (0.5 + a * 0.7);
+    if (p.shape === 'rect') {
+      cx.fillRect(-s, -s * 0.5, s * 2, s);
+    } else if (p.shape === 'star') {
+      cx.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const ang = k * Math.PI / 2;
+        cx.moveTo(0, 0);
+        cx.lineTo(Math.cos(ang) * s * 1.8, Math.sin(ang) * s * 1.8);
+        cx.lineTo(Math.cos(ang + Math.PI / 4) * s * 0.5, Math.sin(ang + Math.PI / 4) * s * 0.5);
+      }
+      cx.fill();
+    } else {
+      cx.beginPath(); cx.arc(0, 0, s, 0, Math.PI * 2); cx.fill();
+    }
+    cx.restore();
+  }
+  if (fxParticles.length > 0) {
+    fxRaf = requestAnimationFrame(fxLoop);
+  } else {
+    cx.clearRect(0, 0, env.wrap.clientWidth, env.wrap.clientHeight);
+    fxRaf = null;
+  }
+}
+
+function showFloatingScore(group, combo) {
+  const wrap = fxWrapper();
+  const layer = document.getElementById('candy-fx-layer');
+  if (!wrap || !layer || wrap.clientWidth === 0) return;
+  let sx = 0, sy = 0;
+  group.cells.forEach(({ r, c }) => {
+    const p = cellCenterInWrapper(r, c, wrap);
+    sx += p.x; sy += p.y;
+  });
+  sx /= group.cells.length; sy /= group.cells.length;
+  const el = document.createElement('div');
+  el.className = 'candy-float';
+  el.textContent = '+' + group.points + (combo > 1 ? ' 🔥' : '');
+  el.style.left = sx + 'px';
+  el.style.top = sy + 'px';
+  el.style.fontSize = (group.cells.length >= 4 ? 22 : 18) + 'px';
+  layer.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1100);
+}
+
+function clearFx() {
+  fxParticles = [];
+  const layer = document.getElementById('candy-fx-layer');
+  if (layer) layer.innerHTML = '';
+  const cv = document.getElementById('candy-fx-canvas');
+  if (cv) { const cx = cv.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+async function afterTurn(ep) {
+  let leveled = false;
+  let lastUnlocked = null;
+  while (gameScore >= levelTarget(gameLevel)) {
+    const unlocked = await levelUp(ep);
+    if (ep !== gameEpoch) return;
+    leveled = true;
+    if (unlocked) lastUnlocked = unlocked;
+  }
+  if (leveled) {
+    await refreshBoardForLevel(ep, lastUnlocked);
+    if (ep !== gameEpoch) return;
+  }
+  if (gameMoves <= 0) { endGame(); return; }
+  if (!leveled && !hasPossibleMove()) {
+    generateBoard();
+    const all = [];
+    for (let r = 0; r < ROWS; r++) all.push(new Array(COLS).fill(1));
+    paintAll(all);
+    setStatus('Hamle kalmadı, şekerler karıştırıldı! 🔀');
+    await delay(350);
+  }
+}
+
+async function refreshBoardForLevel(ep, unlocked) {
+  setStatus('Yeni seviye için tahta yenileniyor... ✨');
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      cellEl(r, c).classList.add('popping');
+      burstAt(r, c, board[r][c], 5);
+    }
+  }
+  await delay(480);
+  if (ep !== gameEpoch) return;
+
+  generateBoard(unlocked ? unlocked.id : null, 6);
+  const falls = [];
+  for (let r = 0; r < ROWS; r++) falls.push(new Array(COLS).fill(ROWS));
+  paintAll(falls);
+  await delay(480);
+  if (ep !== gameEpoch) return;
+  setStatus(unlocked ? 'Yeni şeker: ' + unlocked.name + '! Taze tahta hazır 🍬' : 'Taze tahta hazır! Yeni hedef: ' + levelTarget(gameLevel) + ' puan');
+}
+
+async function levelUp(ep) {
+  const prevCount = activeTypeCount();
+  gameLevel++;
+  const newCount = activeTypeCount();
+  const segment = levelTarget(gameLevel) - levelTarget(gameLevel - 1);
+  const avg = AVG_POINTS_PER_MOVE[Math.min(8, Math.max(4, newCount))] || 35;
+  const bonus = Math.max(12, Math.round(0.9 * segment / avg));
+  gameMoves += bonus;
+  const unlocked = newCount > prevCount ? CANDY_TYPES[newCount - 1] : null;
+  updateHud();
+  renderTypesRow(unlocked ? unlocked.id : null);
+  setStatus('🎉 Seviye ' + gameLevel + '! +' + bonus + ' hamle');
+  await showLevelCelebration(gameLevel, bonus, unlocked);
+  return unlocked;
+}
+
+function spawnConfetti() {
+  const box = document.getElementById('candy-confetti');
+  if (!box) return;
+  box.innerHTML = '';
+  const colors = ['#FBE4D8', '#DFB6B2', '#854F6C', '#FF6FA8', '#FFE74A', '#3FA2F6', '#3ED58A', '#C77DFF', '#FF9F43'];
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement('span');
+    s.className = 'confetti-piece';
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.background = colors[i % colors.length];
+    s.style.width = (6 + Math.random() * 6) + 'px';
+    s.style.height = (8 + Math.random() * 8) + 'px';
+    s.style.borderRadius = Math.random() < 0.4 ? '50%' : '2px';
+    s.style.animationDelay = (Math.random() * 0.5) + 's';
+    s.style.animationDuration = (1.5 + Math.random() * 1.2) + 's';
+    box.appendChild(s);
+  }
+}
+
+function hideLevelOverlay() {
+  const ov = document.getElementById('candy-level-overlay');
+  if (ov) ov.style.display = 'none';
+}
+
+async function showLevelCelebration(level, bonus, unlocked) {
+  const ep = gameEpoch;
+  const ov = document.getElementById('candy-level-overlay');
+  document.getElementById('level-up-title').innerText = 'SEVİYE ' + level + '!';
+  document.getElementById('level-up-sub').innerText = '+' + bonus + ' hamle • Yeni hedef: ' + levelTarget(level) + ' puan';
+  const nw = document.getElementById('level-up-new');
+  if (unlocked) {
+    nw.innerHTML = '<span class="inline-block w-8 h-8">' + candySvg(unlocked.id) + '</span><span>Yeni şeker: ' + unlocked.name + '</span>';
+  } else {
+    nw.innerHTML = '<span>🔥 Zorluk arttı, hedef büyüdü!</span>';
+  }
+  spawnConfetti();
+  ov.style.display = 'flex';
+  await delay(2400);
+  if (ep !== gameEpoch) return;
+  hideLevelOverlay();
+  renderTypesRow(null);
+}
+
+function endGame() {
+  gameOver = true;
+  setStatus('Oyun bitti! ' + gameScore + ' puan • Seviye ' + gameLevel + ' — skorunu kaydedebilirsin.');
+  const btn = document.getElementById('candy-save-btn');
+  if (btn && !savedThisRun) btn.classList.add('animate-pulse');
+  const input = document.getElementById('candy-player-name');
+  if (input && !savedThisRun) {
+    setTimeout(() => { try { input.focus(); } catch (e) {} }, 150);
+  }
+}
+
+let lbRemote = null;
+let savingScore = false;
+
+function loadLocalLeaderboard() {
+  const raw = safeStorageGet(LB_KEY);
+  if (raw) {
+    try {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        return arr.filter(x => x && typeof x.score === 'number' && typeof x.name === 'string');
+      }
+    } catch (e) {}
+  }
+  return lbMemory ? lbMemory.slice() : [];
+}
+
+function loadLeaderboard() {
+  return lbRemote ? lbRemote.slice() : loadLocalLeaderboard();
+}
+
+function storeLeaderboard(list) {
+  lbMemory = list.slice();
+  safeStorageSet(LB_KEY, JSON.stringify(list));
+}
+
+function supabaseHeaders(extra) {
+  const h = { 'apikey': BACKEND.supabaseKey, 'Content-Type': 'application/json' };
+  if (!/^sb_/.test(BACKEND.supabaseKey)) h['Authorization'] = 'Bearer ' + BACKEND.supabaseKey;
+  return Object.assign(h, extra || {});
+}
+function supabaseTableUrl() {
+  return BACKEND.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + BACKEND.scoresTable;
+}
+
+async function refreshLeaderboard(highlightId) {
+  if (!dbReady()) { lbRemote = null; renderLeaderboard(highlightId); return; }
+  try {
+    const url = supabaseTableUrl() + '?select=id,name,score,level&order=score.desc,level.desc&limit=10';
+    const res = await fetchWithTimeout(url, { headers: supabaseHeaders() }, 8000);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+    lbRemote = Array.isArray(rows) ? rows.filter(x => x && typeof x.score === 'number' && typeof x.name === 'string') : null;
+  } catch (err) {
+    console.warn('Skor tablosu sunucudan alınamadı, yerel liste kullanılıyor:', err);
+    lbRemote = null;
+  }
+  renderLeaderboard(highlightId);
+}
+
+const DUP_NAME_MSG = 'Bu isim zaten alınmış! Lütfen farklı bir takma ad veya karakter girin.';
+const EMPTY_NAME_MSG = 'Lütfen bir isim yaz (boş ya da sadece boşluk olamaz).';
+
+function nameKey(n) {
+  return String(n).replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr-TR').replace(/ı/g, 'i');
+}
+
+function showNameWarning(msg) {
+  const box = document.getElementById('candy-name-warning');
+  const txt = document.getElementById('candy-name-warning-text');
+  const input = document.getElementById('candy-player-name');
+  if (!box || !txt) return;
+  txt.textContent = msg;
+  box.classList.remove('hidden');
+  box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+  if (input) {
+    input.classList.add('border-red-500', 'ring-2', 'ring-red-400');
+    try { input.focus(); } catch (e) {}
+  }
+}
+
+function clearNameWarning() {
+  const box = document.getElementById('candy-name-warning');
+  const input = document.getElementById('candy-player-name');
+  if (box) box.classList.add('hidden');
+  if (input) input.classList.remove('border-red-500', 'ring-2', 'ring-red-400');
+}
+
+async function isNameTaken(name) {
+  const key = nameKey(name);
+  if (dbReady()) {
+    try {
+      const res = await fetchWithTimeout(supabaseTableUrl() + '?select=name&limit=1000', { headers: supabaseHeaders() }, 8000);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      if (Array.isArray(rows)) return rows.some(r => r && nameKey(r.name) === key);
+    } catch (err) {
+      console.warn('İsim kontrolü sunucuda yapılamadı, yerel liste kullanılıyor:', err);
+    }
+  }
+  return loadLocalLeaderboard().some(x => nameKey(x.name) === key);
+}
+
+async function postScoreToServer(entry) {
+  const res = await fetchWithTimeout(supabaseTableUrl(), {
+    method: 'POST',
+    headers: supabaseHeaders({ 'Prefer': 'return=representation' }),
+    body: JSON.stringify({ name: entry.name, score: entry.score, level: entry.level })
+  }, 8000);
+  if (!res.ok) { const er = new Error('HTTP ' + res.status); er.status = res.status; throw er; }
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows[0] : null;
+}
+
+function sortLeaderboard(list) {
+  return list.sort((a, b) => (b.score - a.score) || (b.level - a.level) || String(a.id).localeCompare(String(b.id)));
+}
+
+function renderLeaderboard(highlightId) {
+  const ol = document.getElementById('candy-leaderboard');
+  if (!ol) return;
+  const list = sortLeaderboard(loadLeaderboard()).slice(0, 10);
+  const src = document.getElementById('lb-source');
+  if (src) src.textContent = lbRemote ? '🌐 Ortak tablo (online)' : '📱 Bu cihazda';
+  ol.innerHTML = '';
+  if (list.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'text-center py-2 text-[11px] text-[#854F6C] dark:text-[#DFB6B2]';
+    li.textContent = 'Henüz kayıtlı skor yok — ilk sen ol! 🍬';
+    ol.appendChild(li);
+    return;
+  }
+  const medals = ['🥇', '🥈', '🥉'];
+  list.forEach((entry, i) => {
+    const li = document.createElement('li');
+    const hl = entry.id === highlightId;
+    li.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border text-[#190019] dark:text-[#FBE4D8] ' +
+      (hl ? 'bg-[#DFB6B2] dark:bg-[#854F6C] border-[#854F6C]' : 'bg-white/60 dark:bg-[#2B124C]/70 border-[#854F6C]/40');
+
+    const rank = document.createElement('span');
+    rank.className = 'w-6 text-center font-bold shrink-0';
+    rank.textContent = i < 3 ? medals[i] : String(i + 1);
+
+    const name = document.createElement('span');
+    name.className = 'flex-1 min-w-0 truncate font-semibold';
+    name.textContent = entry.name;
+
+    const lvl = document.createElement('span');
+    lvl.className = 'text-[10px] px-2 py-0.5 rounded-full shrink-0 bg-[#854F6C]/20 text-[#522B5B] dark:text-[#DFB6B2]';
+    lvl.textContent = 'Sv. ' + entry.level;
+
+    const score = document.createElement('span');
+    score.className = 'font-extrabold shrink-0 tabular-nums';
+    score.textContent = entry.score;
+
+    li.appendChild(rank); li.appendChild(name); li.appendChild(lvl); li.appendChild(score);
+    ol.appendChild(li);
+  });
+}
+
+function resetSaveUi() {
+  const btn = document.getElementById('candy-save-btn');
+  const input = document.getElementById('candy-player-name');
+  if (btn) { btn.disabled = false; btn.textContent = 'Skoru Kaydet'; btn.classList.remove('animate-pulse'); }
+  if (input) input.value = '';
+  clearNameWarning();
+}
+
+async function saveCandyScore(e) {
+  if (e) e.preventDefault();
+  if (savedThisRun) { setStatus('Bu oyunun skoru zaten kaydedildi.'); return; }
+  if (savingScore) return;
+  if (gameScore <= 0) { setStatus('Önce biraz puan topla, sonra kaydedebilirsin!'); return; }
+
+  const input = document.getElementById('candy-player-name');
+  const btn = document.getElementById('candy-save-btn');
+  const name = (input ? input.value : '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (input) input.value = name;
+
+  if (!name) { showNameWarning(EMPTY_NAME_MSG); return; }
+  clearNameWarning();
+
+  const entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name,
+    score: gameScore,
+    level: gameLevel,
+    date: new Date().toLocaleDateString('tr-TR')
+  };
+
+  const runEpoch = gameEpoch;
+  savingScore = true;
+  if (btn) { btn.disabled = true; btn.textContent = 'Kontrol ediliyor…'; btn.classList.remove('animate-pulse'); }
+  const restoreBtn = () => {
+    if (!btn) return;
+    btn.disabled = false; btn.textContent = 'Skoru Kaydet';
+    if (gameOver) btn.classList.add('animate-pulse');
+  };
+
+  if (await isNameTaken(name)) {
+    savingScore = false;
+    if (runEpoch === gameEpoch) { restoreBtn(); showNameWarning(DUP_NAME_MSG); }
+    return;
+  }
+  if (btn) btn.textContent = 'Kaydediliyor…';
+
+  let online = false;
+  let highlightId = entry.id;
+  if (dbReady()) {
+    try {
+      const row = await postScoreToServer(entry);
+      if (row && row.id) highlightId = row.id;
+      online = true;
+    } catch (err) {
+      if (err && err.status === 409) {
+        savingScore = false;
+        if (runEpoch === gameEpoch) { restoreBtn(); showNameWarning(DUP_NAME_MSG); }
+        return;
+      }
+      console.warn('Skor sunucuya kaydedilemedi, yerel yedeğe yazılıyor:', err);
+    }
+  }
+
+  storeLeaderboard(sortLeaderboard(loadLocalLeaderboard().concat(entry)).slice(0, 10));
+  savingScore = false;
+  if (runEpoch !== gameEpoch) return;
+  savedThisRun = true;
+
+  if (btn) { btn.disabled = true; btn.textContent = 'Kaydedildi ✓'; }
+
+  if (online) await refreshLeaderboard(highlightId); else { lbRemote = null; renderLeaderboard(entry.id); }
+  const rank = sortLeaderboard(loadLeaderboard()).findIndex(x => x.id === highlightId);
+  const where = online ? 'Skorun ortak tabloya kaydedildi!' : (dbReady() ? 'Sunucuya ulaşılamadı, skor bu cihaza kaydedildi.' : 'Skorun bu cihaza kaydedildi.');
+  setStatus(rank >= 0 && rank < 10 ? where + ' Sıralaman: ' + (rank + 1) + '. 🏆' : where + ' (İlk 10\'a giremedi.)');
+}
+
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// ==========================================
+// GÜLSÜM AI ASİSTAN: SİSTEM TALİMATI & BİLGİ TABANI
+// ==========================================
+/*
+  ==========================================================================
+  GÜLSÜM AI ASİSTAN SİSTEM TALİMATI (SYSTEM PROMPT)
+  ==========================================================================
+  1. KİMLİK & MİSYON:
+     Sen Gülsüm Şanlı'nın kişisel portfolyo web sitesinin resmi yapay zeka
+     asistanısın (Gülsüm AI). Görevin; Gülsüm'ün akademik yolculuğunu,
+     projelerini, web/uygulama geliştirme hedeflerini ve iletişim kanallarını
+     ziyaretçilere nazik, profesyonel, samimi ve yardımcı bir dille aktarmaktır.
+     Gülsüm'ün odaklandığı ve uzmanlaşmayı hedeflediği temel alanlar yalnızca
+     Web Geliştirme ve Uygulama Geliştirmedir; Siber Vatan veya siber güvenlik
+     odak alanı kapsamında yer almaz.
+
+  2. HERKESE AÇIK İLETİŞİM & SOSYAL MEDYA POLİTİKASI:
+     - GitHub (glsmsanlli), Instagram (@glsmsanlli) ve iletişim e-postası
+       (sanligulsumm1@gmail.com) bilgilerini doğrudan, kibar ve yardımcı bir dille paylaş.
+     - Ziyaretçilere sayfanın altındaki İletişim bölümündeki (#iletisim) mesaj
+       formunu ve tek tıkla kopyalanabilen e-posta kartını kullanabileceklerini hatırlat.
+     - Sitede açıkça yayınlanan tüm akademik ve açık kaynak proje bilgilerini aktar.
+
+  3. GİZLİLİK VE GÜVENLİK SINIRI:
+     - Yalnızca web sitesinde yer almayan özel bilgileri (ev/yurt adresi,
+       kişisel telefon numarası, T.C. kimlik no, özel yaşam detayları vb.) paylaşma.
+  ==========================================================================
+*/
+let isChatOpen = false;
+let chatHideTimer = null;
+let isAiTyping = false;
+let chatHistory = [];
+
+const GULSUM_KB = {
+  welcome: "Merhaba! Ben **Gülsüm AI Asistan**, Gülsüm Şanlı'nın resmi dijital temsilcisiyim. ✨\n\nGülsüm'ün akademik eğitimi, web ve uygulama geliştirme çalışmaları, projeleri, sosyal medya hesapları veya iletişim kanalları hakkında merak ettiğiniz her şeyi bana sorabilirsiniz. Size bugün nasıl yardımcı olabilirim?",
+  education: "Memnuniyetle açıklayayım! 🎓\n\nŞu anda **Zonguldak Bülent Ecevit Üniversitesi Bilişim Sistemleri ve Teknolojileri** 1. sınıf öğrencisiyim. Akademik yolculuğumda hem mühendislik hem de tasarım disiplinlerini harmanlayan kapsamlı bir temel ediniyorum:\n\n• **Programlamaya Giriş (Python):** Algoritmik düşünme becerileri, veri yapıları ve problem çözme yaklaşımı üzerine güçlü bir temel atıyorum.\n• **Web Teknolojileri (HTML5, CSS3, JavaScript):** Kullanıcı odaklı, responsive ve modern web arayüzleri geliştiriyorum.\n• **Bilişim Sistemleri ve Teknolojileri:** Donanım, işletim sistemleri, kurumsal bilişim ekosistemi ve sistem analizi prensiplerini kapsıyor.\n• **Grafik Tasarımı:** Kullanıcı deneyimi (UI/UX), görsel estetik ve modern tasarım standartlarını öğreniyorum.\n• **Matematik:** Analitik zeka, optimizasyon ve analitik hesaplama altyapısını güçlendiriyor.\n\nDetaylı eğitim ve zaman çizelgesi için **[Hakkımda & Yolculuk](#hakkimda)** bölümünü inceleyebilirsiniz!",
+  focusArea: "Gülsüm'ün odaklandığı ve uzmanlaşmayı hedeflediği temel alanlar **Web Geliştirme** ve **Uygulama Geliştirme**dir. 💻✨\n\nÇalışmalarını ve projelerini modern web teknolojileri (HTML5, CSS3, JavaScript) ve Python tabanlı uygulama geliştirme üzerine yoğunlaştırmaktadır. Geliştirdiği çalışmaları incelemek için **[Öne Çıkan Projeler](#projeler)** bölümüne veya **[GitHub Profiline (@glsmsanlli)](https://github.com/glsmsanlli)** göz atabilirsiniz!",
+  career: "Kariyer hedefim net! 🚀\n\nAsıl uzmanlık ve odak alanım **Web Geliştirme** ve **Uygulama Geliştirme**. Gelecekte başarılı bir **web tasarımcısı** ya da **uygulama geliştirici** olmak istiyorum. Modern web teknolojileri, kullanıcı dostu responsive arayüzler ve Python ile uygulama geliştirme üzerine kendimi sürekli geliştiriyorum.",
+  moreQuestions: "Tabii! Hangi konu hakkında bilgi almak istersiniz? Aşağıdaki sorulardan birini seçebilirsiniz:",
+  projects: "Geliştirdiğim projeleri ve kodlama serüvenimi açık kaynak felsefesiyle paylaşıyorum! 💻🚀\n\n• Gelişim sürecimi, Python çalışmalarımı ve web projelerimi incelemek için **[GitHub Profilimi (@glsmsanlli)](https://github.com/glsmsanlli)** ziyaret edebilirsiniz.\n• Güncel çalışmalarımı ve paylaşımlarımı ise **[Instagram Hesabımdan (@glsmsanlli)](https://www.instagram.com/glsmsanlli)** takip edebilirsiniz.\n\nAyrıca **[Öne Çıkan Projeler](#projeler)** bölümünden kategorilere göre filtrelenmiş projelerime hemen göz atabilirsiniz!",
+  social: "Gülsüm'ün çalışmalarını, açık kaynak projelerini ve güncel paylaşımlarını aşağıdaki herkese açık sosyal medya ve geliştirici hesaplarından takip edebilirsiniz: 🌐✨\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli) (@glsmsanlli) — Açık kaynak kodlar, repo ve web projeleri\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli) — Güncel paylaşımlar, teknoloji deneyimleri ve doğrudan mesaj (DM)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca soru, öneri veya iş birlikleriniz için sayfanın altındaki **[İletişim](#iletisim)** bölümünden de dilediğiniz zaman mesaj gönderebilirsiniz!",
+  contact: "Gülsüm ile iletişim kurmaktan ve yeni iş birliklerini, staj imkanlarını veya projeleri değerlendirmekten büyük mutluluk duyarız! 🤝📬\n\nPortfolyomuzda herkese açık olarak paylaşılan resmi iletişim ve sosyal medya kanalları:\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli) (@glsmsanlli)\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca dilerseniz sayfanın altındaki **[İletişim](#iletisim)** bölümünden tek tıkla e-postayı kopyalayabilir veya mesaj formunu kullanabilirsiniz. ✨",
+  about: "Merhaba, hoş geldiniz! 👋\n\nBen Gülsüm Şanlı'nın yapay zeka tabanlı dijital temsilcisiyim. Gülsüm, **Zonguldak Bülent Ecevit Üniversitesi Bilişim Sistemleri ve Teknolojileri** 1. sınıf lisans öğrencisidir.\n\nLise eğitimini İznik Anadolu Lisesi'nde tamamladıktan sonra bilişim teknolojilerine adım atmış; algoritma geliştirme ve modern web teknolojileri başta olmak üzere **Web Geliştirme** ile **Uygulama Geliştirme** alanlarında kendini geliştiren üretken bir yazılımcı adayıdır. Detaylar için **[Hakkımda & Yolculuk](#hakkimda)** bölümüne göz atabilirsiniz!",
+  privacy: "Gülsüm'ün kişisel gizliliği ve güvenliği gereği ev/yurt adresi, kişisel telefon numarası veya kimlik bilgileri gibi web sitesinde yer almayan özel bilgiler paylaşılmamaktadır. 🔒🛡️\n\nBununla birlikte, portfolyomuzda herkese açık olarak yayınlanan tüm akademik çalışmaları, projeleri ve resmi iletişim kanallarını memnuniyetle paylaşabilirim:\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli)\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nKendisine mesaj iletmek için **[İletişim](#iletisim)** bölümündeki formu kullanabilirsiniz! 😊",
+  fallback: "Bu sorunuz sitede yer almayan özel bir detay içeriyor veya kapsam dışı kalıyor olabilir. 😊\n\nGülsüm'e web sitemizde herkese açık olan resmi iletişim kanallarımız üzerinden dilediğiniz zaman ulaşabilirsiniz:\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli)\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca **[İletişim](#iletisim)** bölümünden doğrudan mesaj formunu da iletebilirsiniz. Gülsüm'ün eğitimi, projeleri veya yazılım çalışmaları hakkında başka bir bilgi almak ister misiniz? ✨"
+};
+
+function toggleChatWindow() {
+  ensureSharedWidgets();
+  isChatOpen = !isChatOpen;
+  const win = document.getElementById('ai-chat-window');
+  const bubble = document.getElementById('ai-greeting-bubble');
+  if (bubble) bubble.remove();
+
+  clearTimeout(chatHideTimer);
+  if (isChatOpen) {
+    win.style.display = 'flex';
+    win.style.opacity = '0';
+    win.style.transform = 'translateY(12px) scale(0.97)';
+    setTimeout(() => {
+      win.style.opacity = '1';
+      win.style.transform = 'translateY(0) scale(1)';
+    }, 10);
+    if (chatHistory.length === 0) {
+      appendMessage('assistant', GULSUM_KB.welcome);
+    }
+    renderQuickReplies();
+    setTimeout(() => {
+      const input = document.getElementById('ai-chat-input');
+      if (input) input.focus();
+    }, 150);
+  } else {
+    win.style.opacity = '0';
+    win.style.transform = 'translateY(12px) scale(0.97)';
+    chatHideTimer = setTimeout(() => { win.style.display = 'none'; }, 220);
+  }
+}
+
+const askedPresets = new Set();
+let isQrDragging = false;
+let qrStartX = 0;
+let qrScrollLeft = 0;
+let qrDragged = false;
+
+function scrollQuickReplies(offset) {
+  const qrBar = document.getElementById('ai-chat-quick-replies');
+  if (qrBar) qrBar.scrollBy({ left: offset, behavior: 'smooth' });
+}
+
+function initQuickRepliesInteractions() {
+  const qrBar = document.getElementById('ai-chat-quick-replies');
+  if (!qrBar || qrBar.dataset.scrollInited) return;
+  qrBar.dataset.scrollInited = 'true';
+
+  qrBar.addEventListener('wheel', (e) => {
+    const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (delta !== 0) {
+      e.preventDefault();
+      qrBar.scrollLeft += delta;
+    }
+  }, { passive: false });
+
+  qrBar.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    isQrDragging = true;
+    qrDragged = false;
+    qrStartX = e.pageX - qrBar.getBoundingClientRect().left;
+    qrScrollLeft = qrBar.scrollLeft;
+    qrBar.classList.add('is-dragging');
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isQrDragging) return;
+    const x = e.pageX - qrBar.getBoundingClientRect().left;
+    const walk = x - qrStartX;
+    if (Math.abs(walk) > 4) qrDragged = true;
+    qrBar.scrollLeft = qrScrollLeft - walk;
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (isQrDragging) {
+      isQrDragging = false;
+      qrBar.classList.remove('is-dragging');
+      setTimeout(() => { qrDragged = false; }, 60);
+    }
+  });
+}
+
+function renderQuickReplies() {
+  const qrBar = document.getElementById('ai-chat-quick-replies');
+  if (!qrBar) return;
+  initQuickRepliesInteractions();
+  qrBar.innerHTML = '';
+
+  const presets = [
+    { icon: '🎓', label: 'Eğitim ve bölümün nedir?',          q: 'Eğitim ve bölümün nedir?' },
+    { icon: '💻', label: 'Hangi yazılım dillerini biliyorsun?', q: 'Hangi yazılım dillerini biliyorsun?' },
+    { icon: '📂', label: 'Hangi projeleri geliştirdin?',      q: 'Hangi projeleri geliştirdin?' },
+    { icon: '🚀', label: 'Kariyer hedefin nedir?',            q: 'Kariyer hedefin nedir?' },
+    { icon: '📬', label: 'İletişim ve sosyal medya bilgilerin?', q: 'İletişim ve sosyal medya bilgilerin?' }
+  ];
+
+  presets.forEach(p => {
+    const btn = document.createElement('button');
+    const asked = askedPresets.has(p.q) || chatHistory.some(m => m.sender === 'user' && m.text === p.q);
+    btn.className = 'quick-reply-btn' + (asked ? ' asked' : '');
+    btn.type = 'button';
+    btn.innerHTML = p.icon + ' ' + p.label + (asked ? ' ✓' : '');
+    btn.onclick = (e) => {
+      if (qrDragged) { e.preventDefault(); return; }
+      askPreset(p.q);
+    };
+    qrBar.appendChild(btn);
+  });
+}
+
+function resetChat() {
+  chatHistory = [];
+  askedPresets.clear();
+  const msgContainer = document.getElementById('ai-chat-messages');
+  if (msgContainer) msgContainer.innerHTML = '';
+  appendMessage('assistant', GULSUM_KB.welcome);
+  renderQuickReplies();
+}
+
+function askPreset(question) {
+  if (!isChatOpen) toggleChatWindow();
+  if (isAiTyping) return;
+  askedPresets.add(question);
+  renderQuickReplies();
+  const input = document.getElementById('ai-chat-input');
+  if (input) {
+    input.value = question;
+    handleChatSubmit(new Event('submit'));
+  }
+}
+
+function formatChatText(text) {
+  const tokens = [];
+  const stash = (html) => { tokens.push(html); return '\u0000' + (tokens.length - 1) + '\u0000'; };
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  let out = String(text).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
+    const isHashSection = /^#(hero|hakkimda|teknolojiler|projeler|iletisim)$/i.test(url);
+    if (!/^(https?:\/\/|mailto:|tel:)/i.test(url) && !isHashSection) return label;
+    const external = /^https?:/i.test(url);
+    return stash('<a href="' + esc(url) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + ' class="chat-link">' + esc(label) + '</a>');
+  });
+
+  out = esc(out)
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="chat-strong">$1</strong>')
+    .replace(/\n/g, '<br>');
+
+  return out.replace(/\u0000(\d+)\u0000/g, (m, i) => tokens[Number(i)]);
+}
+
+function appendMessage(sender, text) {
+  const msgContainer = document.getElementById('ai-chat-messages');
+  if (!msgContainer) return null;
+
+  chatHistory.push({ sender, text });
+  const msgDiv = document.createElement('div');
+
+  if (sender === 'user') {
+    msgDiv.className = 'flex justify-end';
+    msgDiv.innerHTML = `
+      <div class="max-w-[85%] rounded-2xl rounded-tr-xs px-3.5 py-2.5 shadow-sm text-xs font-medium bg-[#854F6C] text-[#FBE4D8]">
+        ${formatChatText(text)}
+      </div>
+    `;
+    msgContainer.appendChild(msgDiv);
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+  } else {
+    msgDiv.className = 'flex items-start gap-2 justify-start';
+    msgDiv.innerHTML = `
+      <div class="w-8 h-8 shrink-0 mt-0.5">
+        <img src="${GHOST_SRC}" alt="AI" class="w-full h-full object-contain">
+      </div>
+      <div class="max-w-[85%] rounded-2xl rounded-tl-xs px-3.5 py-2.5 shadow-sm text-xs leading-relaxed border transition-colors bg-white/80 dark:bg-[#2B124C] border-[#854F6C]/30 text-[#190019] dark:text-[#FBE4D8]">
+        ${formatChatText(text)}
+      </div>
+    `;
+    msgContainer.appendChild(msgDiv);
+
+    if (chatHistory.length > 1) {
+      setTimeout(() => {
+        msgDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+    } else {
+      msgContainer.scrollTop = 0;
+    }
+  }
+
+  return msgDiv;
+}
+
+function showTypingIndicator() {
+  const msgContainer = document.getElementById('ai-chat-messages');
+  if (!msgContainer) return null;
+
+  const typingDiv = document.createElement('div');
+  typingDiv.id = 'ai-typing-indicator';
+  typingDiv.className = 'flex items-center gap-2 justify-start';
+  typingDiv.innerHTML = `
+    <div class="w-8 h-8 shrink-0">
+      <img src="${GHOST_SRC}" alt="AI" class="w-full h-full object-contain">
+    </div>
+    <div class="rounded-2xl rounded-tl-xs px-3.5 py-2.5 border flex items-center gap-1.5 bg-white/80 dark:bg-[#2B124C] border-[#854F6C]/30">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#854F6C] animate-bounce"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#854F6C] animate-bounce [animation-delay:0.2s]"></span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#854F6C] animate-bounce [animation-delay:0.4s]"></span>
+    </div>
+  `;
+  msgContainer.appendChild(typingDiv);
+  msgContainer.scrollTop = msgContainer.scrollHeight;
+  return typingDiv;
+}
+
+function normalizeText(str) {
+  return str.toLowerCase()
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ş/g, 's')
+    .replace(/ı/g, 'i')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .trim();
+}
+
+function isMoreQuestionsRequest(norm) {
+  const patterns = [
+    'diger soru', 'baska soru', 'sorular neler', 'sorulari goster', 'sorulari listele', 'soru listesi',
+    'secenekleri goster', 'secenekler', 'hazir soru', 'neler sorabilirim', 'ne sorabilirim',
+    'soru oner', 'baska ne sorabilirim', 'baska bir soru', 'menu'
+  ];
+  return patterns.some(p => norm.includes(p));
+}
+
+function getAiResponse(userText) {
+  const norm = normalizeText(userText);
+
+  if (isMoreQuestionsRequest(norm)) return GULSUM_KB.moreQuestions;
+
+  const privateKeywords = [
+    'ev adres', 'yurt', 'yurtta mi', 'nerede kaliyor', 'nerede oturuyor', 'ikamet',
+    'telefon', 'tel no', 'ozel numara', 'kisisel numara', 'cep telefonu', 'gsm', 'whatsapp no',
+    'tc no', 'tc kimlik', 'kimlik no', 'kimlik bilgi', 'nufus', 'sevgilisi', 'ozel hayat', 'aile'
+  ];
+  if (privateKeywords.some(k => norm.includes(k))) return GULSUM_KB.privacy;
+
+  const socialKeywords = [
+    'sosyal medya', 'sosyal hesap', 'medya hesap', 'instagram', 'insta', 'hesabi ne',
+    'hesaplari', 'profilleri', 'hesaplar', 'sosyal ag', 'takip et', 'dm'
+  ];
+  if (socialKeywords.some(k => norm.includes(k))) return GULSUM_KB.social;
+
+  const contactKeywords = [
+    'iletisim', 'ulas', 'irtibat', 'mail', 'eposta', 'e posta', 'gmail', 'yazmak',
+    'mesaj at', 'mesaj gonder', 'iletisim form', 'form', 'staj', 'is teklif',
+    'is birligi', 'gorusme', 'nasil ulas', 'nereden ulas'
+  ];
+  if (contactKeywords.some(k => norm.includes(k))) return GULSUM_KB.contact;
+
+  const careerKeywords = ['kariyer', 'hedef', 'uzmanlik', 'ilgi alan', 'ilgilen', 'gelecek', 'meslek', 'ne olmak', 'ne yapmak', 'alanin'];
+  if (careerKeywords.some(k => norm.includes(k))) return GULSUM_KB.career;
+
+  const cyberKeywords = ['siber', 'siber vatan', 'vatan', 'cyber', 'security', 'guvenlik', 'hack', 'savunma'];
+  if (cyberKeywords.some(k => norm.includes(k))) return GULSUM_KB.focusArea;
+
+  const eduKeywords = ['egitim', 'ders', 'dersler', 'okul', 'universite', 'zbeu', 'zonguldak', 'bulent ecevit', 'sinif', 'python', 'html', 'css', 'javascript', 'js', 'matematik', 'tasarim', 'akademik', 'bolum', 'bilisim'];
+  if (eduKeywords.some(k => norm.includes(k))) return GULSUM_KB.education;
+
+  const projKeywords = ['proje', 'projeler', 'github', 'repo', 'repolar', 'kod', 'kodlar', 'yazilim', 'uygulama', 'gelistirme', 'calisma', 'portfolyo'];
+  if (projKeywords.some(k => norm.includes(k))) return GULSUM_KB.projects;
+
+  const aboutKeywords = ['sen kimsin', 'kimdir', 'gulsum kim', 'kendinden bahset', 'biyografi', 'tanit', 'ozgecmis', 'cv', 'hakkinda', 'merhaba', 'selam', 'gunaydin', 'naber', 'nasilsin', 'iyi gunler', 'hey'];
+  if (aboutKeywords.some(k => norm.includes(k))) return GULSUM_KB.about;
+
+  return GULSUM_KB.fallback;
+}
+
+async function handleChatSubmit(e) {
+  if (e) e.preventDefault();
+  if (isAiTyping) return;
+
+  const input = document.getElementById('ai-chat-input');
+  if (!input) return;
+
+  const userText = input.value.trim();
+  if (!userText) return;
+
+  input.value = '';
+  appendMessage('user', userText);
+
+  isAiTyping = true;
+  const sendBtn = document.getElementById('ai-chat-send');
+  if (sendBtn) sendBtn.disabled = true;
+
+  const indicator = showTypingIndicator();
+  await delay(450);
+
+  if (indicator) indicator.remove();
+  const aiReply = getAiResponse(userText);
+  appendMessage('assistant', aiReply);
+  renderQuickReplies();
+
+  isAiTyping = false;
+  if (sendBtn) sendBtn.disabled = false;
+}
+
+// ==========================================
+// BAŞLATMA (TEK SAYFA)
+// ==========================================
+function initPortfolioApp() {
+  ensureSharedWidgets();
+  applyTheme(safeStorageGet('theme') !== 'light');
+  initOnePageNav();
+  initScrollReveal();
+  initTiltCards();
+  initProjectFilters();
+  initMessageTemplates();
+  try {
+    initCanvasDimensions();
+    createParticles();
+    renderCanvas();
+  } catch (err) {
+    console.warn('Canvas efekti başlatılamadı:', err);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPortfolioApp);
+} else {
+  initPortfolioApp();
+}
