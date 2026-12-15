@@ -172,6 +172,7 @@ function ensureSharedWidgets() {
               <div id="level-up-new" class="relative flex items-center gap-2 mt-3 px-3 py-1.5 rounded-full border border-[#854F6C] bg-[#2B124C]/80 text-[#FBE4D8] text-xs font-bold"></div>
             </div>
           </div>
+          <div id="candy-welcome" class="hidden mt-3 px-3 py-1.5 rounded-full text-[11px] font-bold text-center truncate border border-[#854F6C]/40 bg-white/60 dark:bg-[#2B124C]/70 text-[#190019] dark:text-[#FBE4D8]"></div>
           <div class="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-[#854F6C]/40">
             <div class="text-[11px] flex items-center gap-1.5 text-[#2B124C] dark:text-[#DFB6B2]">
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
@@ -1010,6 +1011,10 @@ function openCandyGame() {
   } else {
     renderLeaderboard();
   }
+  const nameInput = document.getElementById('candy-player-name');
+  const savedMe = getSavedPlayer();
+  if (nameInput && !nameInput.value && savedMe) nameInput.value = savedMe.name;
+  updateWelcome();
   refreshLeaderboard();
 }
 
@@ -1702,6 +1707,32 @@ function nameKey(n) {
   return String(n).replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr-TR').replace(/ı/g, 'i');
 }
 
+// ---- Oyuncu hafızası (localStorage): ad + kişisel rekor ----
+const PLAYER_KEY = 'candyPlayer';
+
+function getSavedPlayer() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PLAYER_KEY) || 'null');
+    if (p && typeof p.name === 'string' && p.name.trim() && typeof p.best === 'number' && isFinite(p.best)) {
+      return { name: p.name.slice(0, 16), best: p.best, id: p.id != null ? p.id : null };
+    }
+  } catch (e) {}
+  return null;
+}
+
+function savePlayer(name, best, id) {
+  try { localStorage.setItem(PLAYER_KEY, JSON.stringify({ name, best, id })); } catch (e) {}
+}
+
+function updateWelcome() {
+  const el = document.getElementById('candy-welcome');
+  if (!el) return;
+  const me = getSavedPlayer();
+  if (!me) { el.classList.add('hidden'); el.textContent = ''; return; }
+  el.textContent = 'Hoş geldin ' + me.name + ' | En Yüksek Skorun: ' + me.best;
+  el.classList.remove('hidden');
+}
+
 function showNameWarning(msg) {
   const box = document.getElementById('candy-name-warning');
   const txt = document.getElementById('candy-name-warning-text');
@@ -1763,6 +1794,16 @@ async function postScoreToServer(entry) {
   return data;
 }
 
+async function updateScoreOnServer(id, entry) {
+  const { data, error } = await sb
+    .from(BACKEND.scoresTable)
+    .update({ score: entry.score, level: entry.level })
+    .eq('id', id)
+    .select('id');
+  if (error) throw error;
+  return Array.isArray(data) && data.length ? data[0] : null;
+}
+
 function renderLeaderboard(highlightId) {
   const ol = document.getElementById('candy-leaderboard');
   if (!ol) return;
@@ -1810,8 +1851,9 @@ function resetSaveUi() {
   const btn = document.getElementById('candy-save-btn');
   const input = document.getElementById('candy-player-name');
   if (btn) { btn.disabled = false; btn.textContent = 'Skoru Kaydet'; btn.classList.remove('animate-pulse'); }
-  if (input) input.value = '';
+  if (input) { const me = getSavedPlayer(); input.value = me ? me.name : ''; }
   clearNameWarning();
+  updateWelcome();
 }
 
 async function saveCandyScore(e) {
@@ -1831,6 +1873,14 @@ async function saveCandyScore(e) {
 
   const entry = { name, score: gameScore, level: gameLevel };
 
+  // Bu cihazın kayıtlı oyuncusu mu? (aynı isim = kendi kaydı, "isim alınmış" sayılmaz)
+  const me = getSavedPlayer();
+  const isMe = !!(me && nameKey(me.name) === nameKey(name));
+  if (isMe && gameScore <= me.best) {
+    setStatus('Kişisel rekorun ' + me.best + ' puan — bu skor onu geçmedi, kaydedilmedi.');
+    return;
+  }
+
   const runEpoch = gameEpoch;
   savingScore = true;
   if (btn) { btn.disabled = true; btn.textContent = 'Kontrol ediliyor…'; btn.classList.remove('animate-pulse'); }
@@ -1842,7 +1892,7 @@ async function saveCandyScore(e) {
 
   let taken = false;
   try {
-    taken = await isNameTaken(name);
+    taken = isMe ? false : await isNameTaken(name);
   } catch (err) {
     console.warn('İsim kontrolü yapılamadı:', err);
     savingScore = false;
@@ -1857,9 +1907,18 @@ async function saveCandyScore(e) {
   if (btn) btn.textContent = 'Kaydediliyor…';
 
   let highlightId = null;
+  let localOnly = false;
+  let savedId = null;
   try {
-    const row = await postScoreToServer(entry);
+    let row = null;
+    if (isMe) {
+      // Kendi mevcut satırını güncelle; olmazsa (silinmiş ya da güncelleme izni yok) sırayla dene
+      if (me.id != null) { try { row = await updateScoreOnServer(me.id, entry); } catch (e) { console.warn('Skor güncellenemedi:', e); } }
+      if (!row && await isNameTaken(name)) localOnly = true;
+    }
+    if (!row && !localOnly) row = await postScoreToServer(entry);
     highlightId = row ? row.id : null;
+    savedId = row ? row.id : (isMe ? me.id : null);
   } catch (err) {
     savingScore = false;
     if (err && (err.code === '23505' || err.status === 409)) {
@@ -1872,6 +1931,8 @@ async function saveCandyScore(e) {
   }
 
   savingScore = false;
+  savePlayer(name, gameScore, savedId);
+  updateWelcome();
   if (runEpoch !== gameEpoch) { refreshLeaderboard(); return; }
   savedThisRun = true;
   if (btn) { btn.disabled = true; btn.textContent = 'Kaydedildi ✓'; }
@@ -1880,6 +1941,7 @@ async function saveCandyScore(e) {
   if (isAdminOpen() && adminUnlocked) loadAdminRows();
   const rank = lbRemote ? lbRemote.findIndex(x => x.id === highlightId) : -1;
   const where = 'Skorun ortak tabloya kaydedildi!';
+  if (localOnly) { setStatus('Yeni rekorun bu cihazda kaydedildi, ancak ortak tabloda güncellenemedi.'); return; }
   setStatus(rank >= 0 ? where + ' Sıralaman: ' + (rank + 1) + '. 🏆' : where + ' (İlk 10\'a giremedi.)');
 }
 
