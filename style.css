@@ -969,3 +969,22 @@ footer {
 .quick-reply-btn:hover { transform: translateY(-1px); background: #a855f7; color: #ffffff; }
 .quick-reply-btn.asked { opacity: .65; border-style: dashed; }
 .quick-reply-btn.asked:hover { opacity: 1; }
+
+
+/* AI asistan başlığı: karanlık mod okunabilirlik düzeltmesi */
+.dark #ai-chat-window .ai-chat-subtitle {
+  color: #e2e8f0 !important;
+  transition: color .15s;
+}
+.dark #ai-chat-window .ai-chat-subtitle:hover { color: #ffffff !important; }
+.dark #ai-chat-window .ai-chat-hdr-btn {
+  color: #f8fafc !important;
+  opacity: .9;
+  transition: background .15s, color .15s, opacity .15s, transform .15s;
+}
+.dark #ai-chat-window .ai-chat-hdr-btn:hover {
+  color: #ffffff !important;
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.2) !important;
+  transform: scale(1.08);
+}

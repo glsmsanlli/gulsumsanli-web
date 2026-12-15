@@ -243,14 +243,14 @@ function ensureSharedWidgets() {
                 <span style="font-size:12px; font-weight:700; color:#190019;" class="dark-text-cream">Gülsüm AI Asistan</span>
                 <span style="font-size:9px; padding:2px 7px; border-radius:999px; font-weight:700; background:#854F6C; color:#FBE4D8;">PRO</span>
               </div>
-              <span style="font-size:10px; color:#854F6C;">Gülsüm Şanlı&rsquo;nın Dijital Temsilcisi</span>
+              <span class="ai-chat-subtitle" style="font-size:10px; color:#854F6C;">Gülsüm Şanlı&rsquo;nın Dijital Temsilcisi</span>
             </div>
           </div>
           <div style="display:flex; gap:2px;">
-            <button onclick="resetChat()" title="Sohbeti Temizle" style="width:28px; height:28px; border-radius:50%; border:none; cursor:pointer; background:transparent; display:flex; align-items:center; justify-content:center; color:#854F6C; transition:background .15s;" onmouseover="this.style.background='rgba(0,0,0,.08)'" onmouseout="this.style.background='transparent'">
+            <button class="ai-chat-hdr-btn" onclick="resetChat()" title="Sohbeti Temizle" style="width:28px; height:28px; border-radius:50%; border:none; cursor:pointer; background:transparent; display:flex; align-items:center; justify-content:center; color:#854F6C; transition:background .15s;" onmouseover="this.style.background='rgba(0,0,0,.08)'" onmouseout="this.style.background='transparent'">
               <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </button>
-            <button onclick="toggleChatWindow()" title="Kapat" style="width:28px; height:28px; border-radius:50%; border:none; cursor:pointer; background:transparent; display:flex; align-items:center; justify-content:center; color:#854F6C; transition:background .15s;" onmouseover="this.style.background='rgba(0,0,0,.08)'" onmouseout="this.style.background='transparent'">
+            <button class="ai-chat-hdr-btn" onclick="toggleChatWindow()" title="Kapat" style="width:28px; height:28px; border-radius:50%; border:none; cursor:pointer; background:transparent; display:flex; align-items:center; justify-content:center; color:#854F6C; transition:background .15s;" onmouseover="this.style.background='rgba(0,0,0,.08)'" onmouseout="this.style.background='transparent'">
               <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
