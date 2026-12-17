@@ -3059,6 +3059,7 @@ const GULSUM_KB = {
   education: "Memnuniyetle açıklayayım! 🎓\n\nŞu anda **Zonguldak Bülent Ecevit Üniversitesi Bilişim Sistemleri ve Teknolojileri** 1. sınıf öğrencisiyim. Akademik yolculuğumda hem mühendislik hem de tasarım disiplinlerini harmanlayan kapsamlı bir temel ediniyorum:\n\n• **Programlamaya Giriş (Python):** Algoritmik düşünme becerileri, veri yapıları ve problem çözme yaklaşımı üzerine güçlü bir temel atıyorum.\n• **Web Teknolojileri (HTML5, CSS3, JavaScript):** Kullanıcı odaklı, responsive ve modern web arayüzleri geliştiriyorum.\n• **Bilişim Sistemleri ve Teknolojileri:** Donanım, işletim sistemleri, kurumsal bilişim ekosistemi ve sistem analizi prensiplerini kapsıyor.\n• **Grafik Tasarımı:** Kullanıcı deneyimi (UI/UX), görsel estetik ve modern tasarım standartlarını öğreniyorum.\n• **Matematik:** Analitik zeka, optimizasyon ve analitik hesaplama altyapısını güçlendiriyor.\n\nDetaylı eğitim ve zaman çizelgesi için **[Ben Kimim?](hakkimda.html)** bölümünü inceleyebilirsiniz!",
   focusArea: "Gülsüm'ün odaklandığı ve uzmanlaşmayı hedeflediği temel alanlar **Web Geliştirme** ve **Uygulama Geliştirme**dir. 💻✨\n\nÇalışmalarını ve projelerini modern web teknolojileri (HTML5, CSS3, JavaScript) ve Python tabanlı uygulama geliştirme üzerine yoğunlaştırmaktadır. Geliştirdiği çalışmaları incelemek için **[Çalışmalarım](projeler.html)** bölümüne veya **[GitHub Profiline (@glsmsanlli)](https://github.com/glsmsanlli)** göz atabilirsiniz!",
   career: "Kariyer hedefim net! 🚀\n\nAsıl uzmanlık ve odak alanım **Web Geliştirme** ve **Uygulama Geliştirme**. Gelecekte başarılı bir **web tasarımcısı** ya da **uygulama geliştirici** olmak istiyorum. Modern web teknolojileri, kullanıcı dostu responsive arayüzler ve Python ile uygulama geliştirme üzerine kendimi sürekli geliştiriyorum.",
+  watching: "Dizi ve film deyince favorilerim belli! 🎬\n\n• **Genel Tarz:** Gerilim, bilim kurgu ve aksiyon\n• **Favori Dizilerim:** Supernatural, Dark, Breaking Bad, Stranger Things\n• **Favori Film Serilerim:** The Dark Knight, Spider-Man serisi\n\nDaha fazlası için **[Ben Kimim?](hakkimda.html)** sayfasına bakabilirsiniz!",
   moreQuestions: "Tabii! Hangi konu hakkında bilgi almak istersiniz? Aşağıdaki sorulardan birini seçebilirsiniz:",
   projects: "Geliştirdiğim projeleri ve kodlama serüvenimi açık kaynak felsefesiyle paylaşıyorum! 💻🚀\n\n• Gelişim sürecimi, Python çalışmalarımı ve web projelerimi incelemek için **[GitHub Profilimi (@glsmsanlli)](https://github.com/glsmsanlli)** ziyaret edebilirsiniz.\n• Güncel çalışmalarımı ve paylaşımlarımı ise **[Instagram Hesabımdan (@glsmsanlli)](https://www.instagram.com/glsmsanlli)** takip edebilirsiniz.\n\nAyrıca **[Çalışmalarım](projeler.html)** bölümünden kategorilere göre filtrelenmiş projelerime hemen göz atabilirsiniz!",
   social: "Gülsüm'ün çalışmalarını, açık kaynak projelerini ve güncel paylaşımlarını aşağıdaki herkese açık sosyal medya ve geliştirici hesaplarından takip edebilirsiniz: 🌐✨\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli) (@glsmsanlli) — Açık kaynak kodlar, repo ve web projeleri\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli) — Güncel paylaşımlar, teknoloji deneyimleri ve doğrudan mesaj (DM)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca soru, öneri veya iş birlikleriniz için sayfanın altındaki **[İletişim](iletisim.html)** bölümünden de dilediğiniz zaman mesaj gönderebilirsiniz!",
@@ -3159,6 +3160,7 @@ function renderQuickReplies() {
     { icon: '🎓', label: 'Eğitim ve bölümün nedir?',          q: 'Eğitim ve bölümün nedir?' },
     { icon: '💻', label: 'Hangi yazılım dillerini biliyorsun?', q: 'Hangi yazılım dillerini biliyorsun?' },
     { icon: '📂', label: 'Hangi projeleri geliştirdin?',      q: 'Hangi projeleri geliştirdin?' },
+    { icon: '🎬', label: 'Hangi dizi ve filmleri seversin?',   q: 'Hangi dizi ve filmleri seversin?' },
     { icon: '🚀', label: 'Kariyer hedefin nedir?',            q: 'Kariyer hedefin nedir?' },
     { icon: '📬', label: 'İletişim ve sosyal medya bilgilerin?', q: 'İletişim ve sosyal medya bilgilerin?' }
   ];
@@ -3311,6 +3313,9 @@ function getAiResponse(userText) {
     'tc no', 'tc kimlik', 'kimlik no', 'kimlik bilgi', 'nufus', 'sevgilisi', 'ozel hayat', 'aile'
   ];
   if (privateKeywords.some(k => norm.includes(k))) return GULSUM_KB.privacy;
+
+  const watchKeywords = ['dizi', 'film', 'sinema', 'izle', 'supernatural', 'dark', 'breaking bad', 'stranger things', 'batman', 'spider', 'gerilim', 'bilim kurgu', 'aksiyon'];
+  if (watchKeywords.some(k => norm.includes(k))) return GULSUM_KB.watching;
 
   const socialKeywords = [
     'sosyal medya', 'sosyal hesap', 'medya hesap', 'instagram', 'insta', 'hesabi ne',
