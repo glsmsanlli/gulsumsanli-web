@@ -136,6 +136,11 @@ function ensureSharedWidgets() {
             </button>
             </div>
           </div>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button type="button" onclick="confirmNewGame()" class="flex-1 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#854F6C] hover:bg-[#522B5B] text-[#FBE4D8]">🔄 Skoru Sıfırla / Yeni Oyun</button>
+            <button type="button" onclick="showNameGate()" class="px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[#854F6C] bg-white/70 dark:bg-[#2B124C]">✏️ İsim Değiştir</button>
+          </div>
+          <div id="candy-resume-banner" role="status" class="hidden mb-3 px-3 py-2 rounded-xl text-xs font-bold text-center border border-[#854F6C]/50 bg-white/70 dark:bg-[#2B124C]"></div>
           <div class="grid grid-cols-3 gap-2 mb-3 text-center">
             <div class="p-2.5 rounded-2xl border bg-white/70 dark:bg-[#2B124C] border-[#854F6C]">
               <span class="text-[10px] uppercase font-bold text-[#854F6C] dark:text-[#DFB6B2] block">Seviye</span>
@@ -179,6 +184,15 @@ function ensureSharedWidgets() {
               </button>
               <p class="candy-mode-tip">4'lü eşleşme → ⚡ Çizgili Şeker<br>5'li eşleşme → 🌈 Gökkuşağı Bombası</p>
             </div>
+            <div id="candy-name-gate" style="display:none; z-index:40;" class="absolute inset-0 flex-col items-center justify-center text-center rounded-2xl bg-[#190019]/95 px-5 text-[#FBE4D8]">
+              <form onsubmit="submitPlayerName(event)" class="w-full flex flex-col items-center gap-3">
+                <label for="candy-gate-name" class="text-sm font-bold">👤 Oyuncu adını yaz</label>
+                <input id="candy-gate-name" type="text" maxlength="16" placeholder="Adın" autocomplete="off" class="w-full px-4 py-2 rounded-full text-sm text-center outline-none bg-[#FBE4D8] text-[#190019]">
+                <p id="candy-gate-error" role="alert" class="text-[11px] font-semibold text-rose-300"></p>
+                <button type="submit" id="candy-gate-btn" class="px-5 py-2 rounded-full text-xs font-bold bg-[#854F6C] hover:bg-[#522B5B]">Devam Et</button>
+                <button type="button" id="candy-gate-cancel" onclick="hideNameGate()" class="text-[11px] underline opacity-80">Vazgeç</button>
+              </form>
+            </div>
             <div id="candy-level-overlay" style="display:none; z-index:30;" class="absolute inset-0 flex-col items-center justify-center text-center rounded-2xl bg-[#190019]/88 backdrop-blur-sm pointer-events-none overflow-hidden px-4">
               <div id="candy-confetti" class="absolute inset-0 overflow-hidden"></div>
               <div class="relative text-4xl mb-1">🎉</div>
@@ -193,7 +207,7 @@ function ensureSharedWidgets() {
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
               <span id="game-status-text">İki komşu şekere tıklayın ya da sürükleyin</span>
             </div>
-            <button onclick="initCandyGame()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 bg-[#854F6C] hover:bg-[#522B5B] text-[#FBE4D8]">
+            <button onclick="confirmNewGame()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 bg-[#854F6C] hover:bg-[#522B5B] text-[#FBE4D8]">
               Yeniden Başlat
             </button>
           </div>
@@ -1173,10 +1187,15 @@ function tickGameTimer() {
   const now = performance.now();
   const dt = Math.min(0.25, (now - timerLast) / 1000);
   timerLast = now;
-  if (gameMode !== 'speed' || !gameStarted || gameOver || timerPaused) return;
+  if (gameMode !== 'speed' || !gameStarted || gameOver || timerPaused || isNameGateOpen()) return;
   const modal = document.getElementById('candy-game-modal');
   if (!modal || modal.classList.contains('hidden')) return;   // oyun penceresi kapalıyken süre akmaz
+  const before = Math.ceil(timeLeft);
   timeLeft = Math.max(0, timeLeft - dt);
+  if (Math.ceil(timeLeft) !== before) {
+    const g = readGame();
+    if (g) { g.time = timeLeft; writeGame(g); }
+  }
   renderMovesOrTime();
   if (timeLeft <= 0) {
     if (isProcessing) pendingTimeUp = true;   // süren kombo zinciri bitsin, sonra oyun biter
@@ -1504,6 +1523,7 @@ function hideModeOverlay() {
 
 function startCandyMode(mode) {
   if (gameStarted) return;
+  if (!getCurrentName()) { showNameGate(); return; }
   SFX.unlock();
   gameMode = mode === 'speed' ? 'speed' : 'classic';
   gameStarted = true;
@@ -1523,6 +1543,7 @@ function startCandyMode(mode) {
     setStatus('Klasik Mod: ' + START_MOVES + ' hamlede en yüksek skoru yap! 🎯');
   }
   SFX.special();
+  saveGame();
 }
 
 function renderMovesOrTime() {
@@ -1577,17 +1598,163 @@ function cellStep() {
   return s > 10 ? s : 48;
 }
 
+// ---------- İsim girişi ve otomatik kayıt (localStorage) ----------
+const NAME_KEY = 'candyName';
+const GAME_KEY = 'candyActiveGame';
+
+function getCurrentName() {
+  try {
+    const n = (localStorage.getItem(NAME_KEY) || '').trim();
+    if (n) return n.slice(0, 16);
+  } catch (e) {}
+  const me = getSavedPlayer();
+  return me ? me.name : '';
+}
+
+function setCurrentName(name) {
+  try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
+}
+
+function readGame() {
+  try {
+    const g = JSON.parse(localStorage.getItem(GAME_KEY) || 'null');
+    const grid = (a, ok) => Array.isArray(a) && a.length === ROWS && a.every(r => Array.isArray(r) && r.length === COLS && r.every(ok));
+    if (g && (g.mode === 'classic' || g.mode === 'speed') &&
+        [g.score, g.moves, g.time, g.level].every(Number.isFinite) &&
+        grid(g.board, v => v === BOMB_ID || !!CANDY_TYPES[v]) &&
+        grid(g.special, v => v === null || typeof v === 'string')) return g;
+  } catch (e) {}
+  return null;
+}
+
+function writeGame(g) {
+  try { localStorage.setItem(GAME_KEY, JSON.stringify(g)); } catch (e) {}
+}
+
+// Yalnızca tahta durağanken (patlama animasyonu yokken) tam kayıt alınır
+function saveGame() {
+  if (!gameStarted || isProcessing || gameOver) return;
+  writeGame({ name: getCurrentName(), mode: gameMode, score: gameScore, moves: gameMoves,
+    time: timeLeft, level: gameLevel, board: board, special: special, over: gameOver });
+}
+
+function clearSavedGame() {
+  try { localStorage.removeItem(GAME_KEY); } catch (e) {}
+}
+
+function restoreGame() {
+  const g = readGame();
+  if (!g || g.name !== getCurrentName()) return false;
+  gameMode = g.mode;
+  gameScore = g.score;
+  gameMoves = g.moves;
+  timeLeft = g.time;
+  gameLevel = g.level;
+  board = g.board;
+  special = g.special;
+  gameStarted = true;
+  gameOver = !!g.over || (g.mode === 'classic' ? g.moves <= 0 : g.time <= 0);
+  lastActionTs = performance.now();
+  hideModeOverlay();
+  paintAll(null);
+  updateHud();
+  renderTypesRow(null);
+  if (gameOver) {
+    setStatus('Biten oyunun: ' + gameScore + ' puan.');
+    autoSaveFinalScore();
+  } else {
+    startHintWatcher();
+    if (gameMode === 'speed') startGameTimer();
+    setStatus('Kaldığın yerden devam!');
+  }
+  return true;
+}
+
+function showResumeBanner(text) {
+  const el = document.getElementById('candy-resume-banner');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('hidden', !text);
+}
+
+function isNameGateOpen() {
+  const g = document.getElementById('candy-name-gate');
+  return !!g && g.style.display !== 'none';
+}
+
+function showNameGate() {
+  if (isProcessing) return;
+  const gate = document.getElementById('candy-name-gate');
+  const input = document.getElementById('candy-gate-name');
+  input.value = getCurrentName();
+  document.getElementById('candy-gate-error').textContent = '';
+  document.getElementById('candy-gate-cancel').style.display = getCurrentName() ? '' : 'none';
+  gate.style.display = 'flex';
+  setTimeout(() => input.focus(), 50);
+}
+
+function hideNameGate() {
+  document.getElementById('candy-name-gate').style.display = 'none';
+}
+
+async function submitPlayerName(e) {
+  e.preventDefault();
+  const btn = document.getElementById('candy-gate-btn');
+  const error = document.getElementById('candy-gate-error');
+  const name = document.getElementById('candy-gate-name').value.replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (!name) { error.textContent = EMPTY_NAME_MSG; return; }
+  const old = getCurrentName();
+  if (name === old) { setCurrentName(name); hideNameGate(); return; }
+  const me = getSavedPlayer();
+  if (!me || nameKey(me.name) !== nameKey(name)) {
+    btn.disabled = true;
+    let taken = false;
+    try { taken = await isNameTaken(name); } catch (err) { console.warn('İsim kontrolü yapılamadı:', err); }
+    btn.disabled = false;
+    if (taken) { error.textContent = DUP_NAME_MSG; return; }
+  }
+  if (old && readGame() && !window.confirm('İsim değişirse devam eden oyun sıfırlanır. Devam edilsin mi?')) return;
+  setCurrentName(name);
+  hideNameGate();
+  showResumeBanner('');
+  newCandyGame();
+}
+
+function newCandyGame() {
+  clearSavedGame();
+  showResumeBanner('');
+  initCandyGame();
+}
+
+function confirmNewGame() {
+  if (isNameGateOpen()) return;
+  if (gameStarted && !gameOver && gameScore > 0 && !window.confirm('Mevcut skor sıfırlanıp yeni oyun başlasın mı?')) return;
+  newCandyGame();
+}
+
+function autoSaveFinalScore() {
+  if (gameScore <= 0) { clearSavedGame(); return; }
+  const input = document.getElementById('candy-player-name');
+  if (input) input.value = getCurrentName();
+  saveCandyScore();
+}
+
+window.addEventListener('pagehide', () => saveGame());
+
 function openCandyGame() {
   ensureSharedWidgets();
   document.getElementById('candy-game-modal').classList.remove('hidden');
   if (board.length === 0) {
     initCandyGame();
+    const name = getCurrentName();
+    if (!name) showNameGate();
+    else if (restoreGame()) showResumeBanner('Tekrar hoş geldin ' + name + '! Kaldığın yerden devam et');
   } else {
     renderLeaderboard();
   }
   const nameInput = document.getElementById('candy-player-name');
   const savedMe = getSavedPlayer();
-  if (nameInput && !nameInput.value && savedMe) nameInput.value = savedMe.name;
+  if (nameInput && !nameInput.value) nameInput.value = getCurrentName() || (savedMe ? savedMe.name : '');
   updateWelcome();
   updateSoundBtn();
   lastActionTs = performance.now();
@@ -1595,6 +1762,7 @@ function openCandyGame() {
 }
 
 function closeCandyGame() {
+  saveGame();
   const modal = document.getElementById('candy-game-modal');
   if (modal) modal.classList.add('hidden');
   clearHint();
@@ -1927,6 +2095,7 @@ async function attemptSwap(r1, c1, r2, c2) {
         pendingTimeUp = false;
         if (gameMode === 'speed' && timeLeft <= 0 && !gameOver) endGame();
       }
+      saveGame();
     }
   }
 }
@@ -2357,12 +2526,10 @@ function endGame() {
   renderMovesOrTime();
   SFX.gameOver();
   setStatus((gameMode === 'speed' ? 'Süre doldu! ' : 'Oyun bitti! ') + gameScore + ' puan • Seviye ' + gameLevel + ' — skorunu kaydedebilirsin.');
-  const btn = document.getElementById('candy-save-btn');
-  if (btn && !savedThisRun) btn.classList.add('animate-pulse');
-  const input = document.getElementById('candy-player-name');
-  if (input && !savedThisRun) {
-    setTimeout(() => { try { input.focus(); } catch (e) {} }, 150);
-  }
+  // endGame hamle işlenirken de çağrılabildiği için "bitti" kaydı doğrudan yazılır
+  writeGame({ name: getCurrentName(), mode: gameMode, score: gameScore, moves: gameMoves,
+    time: timeLeft, level: gameLevel, board: board.map(r => r.map(v => v === null ? 0 : v)), special: special, over: true });
+  autoSaveFinalScore();
 }
 
 let lbRemote = null;      // null: sunucuya ulaşılamadı / henüz yüklenmedi
@@ -2520,7 +2687,7 @@ function resetSaveUi() {
   const btn = document.getElementById('candy-save-btn');
   const input = document.getElementById('candy-player-name');
   if (btn) { btn.disabled = false; btn.textContent = 'Skoru Kaydet'; btn.classList.remove('animate-pulse'); }
-  if (input) { const me = getSavedPlayer(); input.value = me ? me.name : ''; }
+  if (input) input.value = getCurrentName();
   clearNameWarning();
   updateWelcome();
 }
@@ -2546,6 +2713,7 @@ async function saveCandyScore(e) {
   const me = getSavedPlayer();
   const isMe = !!(me && nameKey(me.name) === nameKey(name));
   if (isMe && gameScore <= me.best) {
+    clearSavedGame();
     setStatus('Kişisel rekorun ' + me.best + ' puan — bu skor onu geçmedi, kaydedilmedi.');
     return;
   }
@@ -2604,6 +2772,8 @@ async function saveCandyScore(e) {
   updateWelcome();
   if (runEpoch !== gameEpoch) { refreshLeaderboard(); return; }
   savedThisRun = true;
+  setCurrentName(name);
+  clearSavedGame();
   if (btn) { btn.disabled = true; btn.textContent = 'Kaydedildi ✓'; }
 
   await refreshLeaderboard(highlightId);
