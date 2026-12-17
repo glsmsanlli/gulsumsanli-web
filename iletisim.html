@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>try { if (localStorage.getItem('siteTheme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gülsüm ŞANLI | İletişim</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
+  <link rel="shortcut icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            theme: {
+              deep: '#140c24',
+              navy: '#1e1236',
+              neon: '#a855f7',
+              murdum: '#190019',
+              gece: '#2B124C',
+              duman: '#522B5B',
+              gul: '#854F6C',
+              pudra: '#DFB6B2',
+              sampanya: '#FBE4D8'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- MOBİL ÜST MENÜ (≤768px) — masaüstü görünümü etkilenmez -->
+  <style id="mobile-nav-style">
+    /* Masaüstü: sarmalayıcı layout'u etkilemez, hamburger ve ek öğeler gizli */
+    .nav-menu-wrap { display: contents; }
+    .menu-toggle { display: none; }
+    .drawer-extras { display: none; }
+
+    @media (max-width: 768px) {
+      #main-nav {
+        flex-wrap: nowrap;
+        gap: .75rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+        max-width: 100%;
+        overflow: visible;
+      }
+
+      /* Sol: logo / isim (taşarsa üç nokta ile kısalır, üst üste binmez) */
+      #main-nav .nav-brand { flex: 1 1 auto; min-width: 0; }
+      #main-nav .nav-brand-text { min-width: 0; }
+      #main-nav .nav-brand-text h1,
+      #main-nav .nav-brand-sub {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Sağ: tema butonu + hamburger */
+      #main-nav .nav-right {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: .625rem;
+        margin-left: auto;
+      }
+      #main-nav .nav-desktop-only { display: none !important; }
+      #main-nav #theme-toggle-btn { order: 1; width: 40px; height: 40px; padding: 0; }
+      #main-nav .nav-menu-wrap { display: flex; order: 2; position: relative; }
+
+      /* Hamburger */
+      #main-nav .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: 9999px;
+        border: 1px solid rgba(216, 180, 254, .6);
+        background: rgba(255, 255, 255, .85);
+        color: #140c24;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform .2s ease, border-color .2s ease;
+      }
+      html.dark #main-nav .menu-toggle {
+        background: #140c24;
+        border-color: rgba(168, 85, 247, .4);
+        color: #f8f5ff;
+      }
+      #main-nav .menu-toggle:active { transform: scale(.94); }
+      #main-nav .menu-toggle:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
+
+      .menu-toggle-bars { position: relative; display: block; width: 18px; height: 14px; }
+      .menu-toggle-bars span {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        transition: top .25s ease, transform .25s ease, opacity .2s ease;
+      }
+      .menu-toggle-bars span:nth-child(1) { top: 0; }
+      .menu-toggle-bars span:nth-child(2) { top: 6px; }
+      .menu-toggle-bars span:nth-child(3) { top: 12px; }
+      .menu-toggle.is-open .menu-toggle-bars span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+      .menu-toggle.is-open .menu-toggle-bars span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+      .menu-toggle.is-open .menu-toggle-bars span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+
+      /* Açılır menü paneli */
+      #main-nav #nav-links {
+        position: absolute;
+        top: calc(100% + 14px);
+        right: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .25rem;
+        box-sizing: border-box;
+        width: min(280px, calc(100vw - 2rem)) !important;
+        min-width: 240px;
+        max-height: calc(100vh - 110px);
+        max-height: calc(100dvh - 110px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: .5rem;
+        border-radius: 1.25rem;
+        border: 1px solid rgba(216, 180, 254, .7);
+        background: #ffffff !important;
+        background-image: none !important;
+        box-shadow: 0 20px 40px -12px rgba(20, 12, 36, .35);
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-8px) scale(.98);
+        transform-origin: top right;
+        transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
+      }
+      html.dark #main-nav #nav-links {
+        background: #130d26 !important;
+        background-image: none !important;
+        border-color: rgba(168, 85, 247, .35);
+        box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .6);
+      }
+      #main-nav #nav-links.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+        transition-delay: 0s;
+      }
+
+      /* Menü linkleri: rahat dokunma alanı */
+      #main-nav #nav-links .nav-pill-btn {
+        display: block !important;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 14px 20px !important;
+        font-size: .95rem;
+        font-weight: 600;
+        text-align: left;
+        white-space: nowrap !important;
+        border-radius: .9rem;
+      }
+
+      /* Yatay taşma önleme */
+      html { overflow-x: hidden; max-width: 100%; }
+      body { overflow-x: clip; max-width: 100%; }
+      #hero .hero-grid > * { min-width: 0; }
+
+      /* Hero rozetleri sığmazsa alt satıra geçsin */
+      #hero .hero-badges { display: flex; flex-wrap: wrap !important; max-width: 100%; }
+      #hero .hero-badges > span { max-width: 100%; white-space: normal; }
+
+      /* Menü altındaki ek aksiyonlar (AI, oyun, sosyal) */
+      #main-nav .drawer-extras {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        margin-top: .25rem;
+        padding-top: .75rem;
+        border-top: 1px solid rgba(168, 85, 247, .25);
+      }
+      .drawer-action,
+      .drawer-social {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        min-height: 48px;
+        padding: .75rem 1rem;
+        white-space: nowrap;
+        border-radius: .9rem;
+        border: 1px solid rgba(192, 160, 253, .4);
+        color: #fff;
+        font-size: .9rem;
+        font-weight: 700;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .drawer-action { width: 100%; }
+      .drawer-action--ai { background: #1e1236; }
+      .drawer-action--game { background: linear-gradient(to right, #7e22ce, #a855f7); }
+      .drawer-socials { display: flex; gap: .5rem; }
+      .drawer-social { flex: 1 1 0; justify-content: center; gap: .4rem; padding: .75rem .5rem; font-size: .85rem; }
+      .drawer-social--github { background: #1e1236; }
+      .drawer-social--instagram { background: #7e22ce; }
+    }
+
+    @media (max-width: 380px) {
+      #main-nav .nav-brand-sub { font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #main-nav #nav-links,
+      .menu-toggle-bars span { transition: none !important; }
+    }
+  </style>
+</head>
+<body data-page="iletisim" class="antialiased min-h-screen relative">
+  <!-- ETKİLEŞİMLİ ARKA PLAN -->
+  <canvas id="tech-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <div class="app-shell px-3 sm:px-6">
+    <!-- SABİT CAM ÜST MENÜ -->
+    <nav id="main-nav" class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <a href="index.html" class="nav-brand flex items-center gap-3 text-left">
+        <div class="nav-brand-text">
+          <h1 class="text-sm font-bold leading-tight text-[#140c24] dark:text-[#f8f5ff]">Gülsüm ŞANLI</h1>
+          <p class="nav-brand-sub text-[11px] font-semibold text-[#7e22ce] dark:text-[#d8b4fe]">Bilişim Sistemleri ve Teknolojileri</p>
+        </div>
+      </a>
+
+      <div class="nav-right flex items-center gap-2 ml-auto flex-wrap">
+        <div id="nav-menu-wrap" class="nav-menu-wrap">
+        <div id="nav-links" class="capsule-nav p-1 flex items-center gap-1 text-xs font-semibold shadow-sm border bg-white/80 dark:bg-[#140c24]/85 border-purple-300/60 dark:border-purple-500/30">
+          <a href="index.html" data-section="hero" class="nav-pill-btn">Ana Sayfa</a>
+          <a href="hakkimda.html" data-section="hakkimda" class="nav-pill-btn">Ben Kimim?</a>
+          <a href="etkinlikler.html" data-section="etkinlikler" class="nav-pill-btn">Etkinlikler</a>
+          <a href="projeler.html" data-section="projeler" class="nav-pill-btn">Çalışmalarım</a>
+          <a href="iletisim.html" data-section="iletisim" class="nav-pill-btn">İletişim</a>
+
+          <!-- Yalnızca mobil açılır menüde görünür (masaüstünde gizli) -->
+          <div class="drawer-extras">
+            <button type="button" onclick="toggleChatWindow()" class="drawer-action drawer-action--ai">
+              <span aria-hidden="true">✨</span><span>Gülsüm AI ile Sohbet Et</span>
+            </button>
+            <button type="button" onclick="openCandyGame()" class="drawer-action drawer-action--game">
+              <span aria-hidden="true">🍬</span><span>Sıkıldıysan Oyna</span>
+            </button>
+            <div class="drawer-socials">
+              <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="drawer-social drawer-social--github">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg><span>GitHub</span>
+              </a>
+              <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="drawer-social drawer-social--instagram">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg><span>Instagram</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hamburger butonu (yalnızca mobilde görünür) -->
+        <button id="menu-toggle" type="button" class="menu-toggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="nav-links">
+          <span class="menu-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+
+        <button type="button" onclick="toggleChatWindow()" title="Gülsüm AI Asistan ile Sohbet Et"
+                class="nav-desktop-only flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 bg-[#1e1236] hover:bg-[#7e22ce] text-[#f8f5ff] border border-purple-400/40">
+          <span class="text-sm">✨</span>
+          <span class="hidden sm:inline">Gülsüm AI</span>
+        </button>
+
+        <button type="button" onclick="openCandyGame()" title="3'lü Şeker Eşleştirme Mini Oyununu Başlat"
+                class="nav-desktop-only flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 bg-gradient-to-r from-[#7e22ce] to-[#a855f7] hover:brightness-110 text-white border border-purple-300/40">
+          <span class="text-sm">🍬</span>
+          <span class="hidden md:inline">Sıkıldıysan Oyna</span>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" title="Açık / Koyu Mod Değiştir"
+                class="p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-white/85 dark:bg-[#140c24] border-purple-300/60 dark:border-purple-500/40 text-[#140c24] dark:text-[#f8f5ff] hover:scale-110">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-[#f8f5ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-[#140c24]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </button>
+
+        <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" title="GitHub Profilim"
+           class="nav-desktop-only p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-[#1e1236] dark:bg-[#140c24] text-[#f8f5ff] border-purple-500/40 hover:border-purple-400 hover:scale-110">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </a>
+
+        <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer" title="Instagram Profilim"
+           class="nav-desktop-only p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-[#7e22ce] hover:bg-[#a855f7] text-white border-purple-300/40 hover:scale-110">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </a>
+      </div>
+    </nav>
+
+    <main>
+<section id="iletisim" class="portfolio-section">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Bağlantı Kurun</span>
+            <h2 class="section-title">İletişim</h2>
+            <p class="section-subtitle">
+              Tanışmak, soru sormak veya birlikte bir şeyler öğrenmek için doğrudan e-posta kopyalayabilir ya da formu kullanabilirsiniz.
+            </p>
+          </div>
+        </div>
+
+        <div class="contact-layout">
+          <!-- Sol Taraf: Tek Tıkla E-posta Kopyala & Sosyal Medya Kartları -->
+          <div class="flex flex-col gap-4">
+            <!-- Tek Tıkla Kopyalanabilen E-posta Kartı -->
+            <div class="glass-card tilt-card p-6 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-br from-[#7e22ce] to-[#a855f7] text-white shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                  </div>
+                  <div>
+                    <span class="text-xs font-bold block text-[#7e22ce] dark:text-[#d8b4fe]">E-Posta Adresi</span>
+                    <a href="mailto:sanligulsumm1@gmail.com" class="text-sm font-bold text-[#140c24] dark:text-[#f8f5ff] hover:underline break-all">
+                      sanligulsumm1@gmail.com
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-purple-500/20">
+                <span class="text-[11px] text-[#4b3869] dark:text-[#cbbbe6]">Tek tıkla panoya kopyala</span>
+                <button type="button" id="copy-email-btn" onclick="copyEmailAddress()" class="copy-email-btn">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                  <span id="copy-email-label">E-Postayı Kopyala</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- GitHub Kartı -->
+            <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer"
+               class="glass-card tilt-card p-5 flex items-center gap-4 group">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 bg-[#1e1236] text-[#f8f5ff] border border-purple-500/40 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-bold block text-[#7e22ce] dark:text-[#d8b4fe]">GitHub</span>
+                <span class="text-sm font-bold block text-[#140c24] dark:text-[#f8f5ff]">github.com/glsmsanlli</span>
+                <p class="text-xs text-[#4b3869] dark:text-[#cbbbe6]">Açık kaynak kodlarım ve proje repolarım</p>
+              </div>
+            </a>
+
+            <!-- Instagram Kartı -->
+            <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer"
+               class="glass-card tilt-card p-5 flex items-center gap-4 group">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-[#7e22ce] to-[#ec4899] text-white group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-bold block text-[#7e22ce] dark:text-[#d8b4fe]">Instagram</span>
+                <span class="text-sm font-bold block text-[#140c24] dark:text-[#f8f5ff]">@glsmsanlli</span>
+                <p class="text-xs text-[#4b3869] dark:text-[#cbbbe6]">Güncel paylaşımlar ve doğrudan iletişim</p>
+              </div>
+            </a>
+          </div>
+
+          <!-- Sağ Taraf: Hazır Şablon Etiketli Sade İletişim Formu -->
+          <div class="glass-card p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div>
+              <h3 class="text-lg font-bold text-[#140c24] dark:text-[#f8f5ff]">Hızlı Mesaj Gönderin</h3>
+              <p class="text-xs text-[#4b3869] dark:text-[#cbbbe6] mt-1">
+                Konu seçimi için hazır mesaj şablonlarından birine tıklayabilirsiniz:
+              </p>
+
+              <!-- Hazır Mesaj Şablonu Etiketleri -->
+              <div class="flex flex-wrap gap-2 mt-3" aria-label="Hazır mesaj şablonları">
+                <button type="button" class="template-chip" data-template="proje">Proje Fikri</button>
+                <button type="button" class="template-chip" data-template="tanisma">Tanışma</button>
+                <button type="button" class="template-chip" data-template="soru">Soru</button>
+              </div>
+            </div>
+
+            <form id="contact-form" onsubmit="handleFormSubmit(event)" class="space-y-4" novalidate>
+              <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold mb-1.5 text-[#4b3869] dark:text-[#cbbbe6]">Adınız Soyadınız *</label>
+                  <input type="text" name="name" maxlength="80" required placeholder="Örn: Gülsüm Şanlı"
+                         class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-[#a855f7] bg-white/85 dark:bg-[#140c24]/80 text-[#140c24] dark:text-[#f8f5ff] border-purple-400/40">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1.5 text-[#4b3869] dark:text-[#cbbbe6]">E-Posta Adresiniz *</label>
+                  <input type="email" name="email" maxlength="120" required placeholder="ornek@alanadi.com"
+                         class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-[#a855f7] bg-white/85 dark:bg-[#140c24]/80 text-[#140c24] dark:text-[#f8f5ff] border-purple-400/40">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1.5 text-[#4b3869] dark:text-[#cbbbe6]">Konu *</label>
+                <input type="text" name="subject" maxlength="120" required placeholder="Örn: Web Geliştirme / Proje İş Birliği"
+                       class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-[#a855f7] bg-white/85 dark:bg-[#140c24]/80 text-[#140c24] dark:text-[#f8f5ff] border-purple-400/40">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1.5 text-[#4b3869] dark:text-[#cbbbe6]">Mesajınız *</label>
+                <textarea name="message" maxlength="2000" rows="4" required placeholder="Mesajınızı detaylı şekilde yazınız..."
+                          class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-[#a855f7] bg-white/85 dark:bg-[#140c24]/80 text-[#140c24] dark:text-[#f8f5ff] border-purple-400/40"></textarea>
+              </div>
+
+              <button type="submit" class="cta-primary">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                <span>Mesajı Gönder</span>
+              </button>
+            </form>
+
+            <div id="form-success" role="status" aria-live="polite" class="hidden mt-2 p-4 rounded-2xl text-xs font-semibold border"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center text-xs transition-colors text-[#4b3869] dark:text-[#cbbbe6]">
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <span id="footer-owner-name" class="font-bold text-[#140c24] dark:text-[#f8f5ff] select-none">Gülsüm ŞANLI</span>
+        <span>•</span>
+        <span>ZBEÜ Bilişim Sistemleri ve Teknolojileri</span>
+        <span>•</span>
+        <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="font-semibold hover:text-[#a855f7] hover:underline">GitHub: glsmsanlli</a>
+        <span>•</span>
+        <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="font-semibold hover:text-[#a855f7] hover:underline">Instagram: @glsmsanlli</a>
+        <span>•</span>
+        <a href="#" class="font-semibold text-[#7e22ce] dark:text-[#d8b4fe] hover:underline">Yukarı Çık ↑</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="script.js"></script>
+
+  <!-- Mobil hamburger menü davranışı -->
+  <script>
+    (function () {
+      var btn  = document.getElementById('menu-toggle');
+      var menu = document.getElementById('nav-links');
+      var wrap = document.getElementById('nav-menu-wrap');
+      if (!btn || !menu || !wrap) return;
+
+      function isOpen() { return menu.classList.contains('is-open'); }
+
+      function setOpen(open) {
+        menu.classList.toggle('is-open', open);
+        btn.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+      }
+
+      // Hamburger ↔ çarpı
+      btn.addEventListener('click', function () { setOpen(!isOpen()); });
+
+      // Menüdeki bir link/butona tıklanınca kapat
+      menu.addEventListener('click', function (e) {
+        if (e.target.closest('a, button')) setOpen(false);
+      });
+
+      // Menü dışına dokunulunca kapat
+      document.addEventListener('pointerdown', function (e) {
+        if (isOpen() && !wrap.contains(e.target)) setOpen(false);
+      });
+
+      // Esc ile kapat
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isOpen()) { setOpen(false); btn.focus(); }
+      });
+
+      // Ekran masaüstü genişliğine çıkarsa menüyü sıfırla
+      var mq = window.matchMedia('(max-width: 768px)');
+      var onChange = function (e) { if (!e.matches) setOpen(false); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    })();
+  </script>
+</body>
+</html>

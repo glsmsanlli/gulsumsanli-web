@@ -336,6 +336,7 @@ let lastContactTs = 0;
 
 function applyTheme(isDark) {
   isDarkMode = isDark;
+  try { localStorage.setItem('siteTheme', isDark ? 'dark' : 'light'); } catch (e) {}
   const htmlEl = document.documentElement;
   if (isDark) {
     htmlEl.classList.add('dark');
@@ -471,15 +472,6 @@ function initOnePageNav() {
   }, { passive: true });
   updateNavShrink();
 
-  const sections = Array.from(document.querySelectorAll('.portfolio-section[id]'));
-  if (sections.length && 'IntersectionObserver' in window) {
-    const spy = new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        if (en.isIntersecting) setActiveNavPill(en.target.id);
-      });
-    }, { rootMargin: '-32% 0px -52% 0px', threshold: 0 });
-    sections.forEach(sec => spy.observe(sec));
-  }
 
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', (e) => {
@@ -493,7 +485,7 @@ function initOnePageNav() {
     });
   });
 
-  setActiveNavPill(window.location.hash ? window.location.hash.slice(1) : 'hero');
+  setActiveNavPill(document.body.dataset.page || 'hero');
 }
 
 function initTiltCards() {
@@ -598,16 +590,16 @@ function initMessageTemplates() {
 
   const templates = {
     proje: {
-      subject: 'Proje Teklifi / İş Birliği Hakkında',
+      subject: 'Proje Fikri Hakkında',
       message: 'Merhaba Gülsüm, web/uygulama geliştirme konusunda bir proje fikrimiz var. Uygun olduğunuzda detayları paylaşmak isterim.'
     },
     tanisma: {
       subject: 'Tanışma & Network',
-      message: 'Merhaba Gülsüm, portfolyonu inceledim ve çalışmalarını çok beğendim. Yazılım ve bilişim alanındaki deneyimlerini paylaşmak isterim.'
+      message: 'Merhaba Gülsüm, web siteni inceledim ve çalışmalarını çok beğendim. Yazılım ve bilişim alanındaki deneyimlerini paylaşmak isterim.'
     },
     soru: {
       subject: 'Kısa Bir Soru',
-      message: 'Merhaba Gülsüm, portfolyondaki projelerin veya eğitim sürecin hakkında sana kısa bir soru sormak istiyorum.'
+      message: 'Merhaba Gülsüm, sitendeki çalışmaların veya eğitim sürecin hakkında sana kısa bir soru sormak istiyorum.'
     }
   };
 
@@ -677,7 +669,7 @@ async function handleFormSubmit(e) {
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({
         access_key: BACKEND.web3formsKey,
-        subject: 'Portfolyo sitesi: ' + data.subject,
+        subject: 'Kişisel web sitesi: ' + data.subject,
         from_name: data.name,
         name: data.name,
         email: data.email,
@@ -3022,7 +3014,7 @@ function delay(ms) {
   GÜLSÜM AI ASİSTAN SİSTEM TALİMATI (SYSTEM PROMPT)
   ==========================================================================
   1. KİMLİK & MİSYON:
-     Sen Gülsüm Şanlı'nın kişisel portfolyo web sitesinin resmi yapay zeka
+     Sen Gülsüm Şanlı'nın kişisel web sitesinin resmi yapay zeka
      asistanısın (Gülsüm AI). Görevin; Gülsüm'ün akademik yolculuğunu,
      projelerini, web/uygulama geliştirme hedeflerini ve iletişim kanallarını
      ziyaretçilere nazik, profesyonel, samimi ve yardımcı bir dille aktarmaktır.
@@ -3049,16 +3041,16 @@ let chatHistory = [];
 
 const GULSUM_KB = {
   welcome: "Merhaba! Ben **Gülsüm AI Asistan**, Gülsüm Şanlı'nın resmi dijital temsilcisiyim. ✨\n\nGülsüm'ün akademik eğitimi, web ve uygulama geliştirme çalışmaları, projeleri, sosyal medya hesapları veya iletişim kanalları hakkında merak ettiğiniz her şeyi bana sorabilirsiniz. Size bugün nasıl yardımcı olabilirim?",
-  education: "Memnuniyetle açıklayayım! 🎓\n\nŞu anda **Zonguldak Bülent Ecevit Üniversitesi Bilişim Sistemleri ve Teknolojileri** 1. sınıf öğrencisiyim. Akademik yolculuğumda hem mühendislik hem de tasarım disiplinlerini harmanlayan kapsamlı bir temel ediniyorum:\n\n• **Programlamaya Giriş (Python):** Algoritmik düşünme becerileri, veri yapıları ve problem çözme yaklaşımı üzerine güçlü bir temel atıyorum.\n• **Web Teknolojileri (HTML5, CSS3, JavaScript):** Kullanıcı odaklı, responsive ve modern web arayüzleri geliştiriyorum.\n• **Bilişim Sistemleri ve Teknolojileri:** Donanım, işletim sistemleri, kurumsal bilişim ekosistemi ve sistem analizi prensiplerini kapsıyor.\n• **Grafik Tasarımı:** Kullanıcı deneyimi (UI/UX), görsel estetik ve modern tasarım standartlarını öğreniyorum.\n• **Matematik:** Analitik zeka, optimizasyon ve analitik hesaplama altyapısını güçlendiriyor.\n\nDetaylı eğitim ve zaman çizelgesi için **[Hakkımda & Yolculuk](#hakkimda)** bölümünü inceleyebilirsiniz!",
-  focusArea: "Gülsüm'ün odaklandığı ve uzmanlaşmayı hedeflediği temel alanlar **Web Geliştirme** ve **Uygulama Geliştirme**dir. 💻✨\n\nÇalışmalarını ve projelerini modern web teknolojileri (HTML5, CSS3, JavaScript) ve Python tabanlı uygulama geliştirme üzerine yoğunlaştırmaktadır. Geliştirdiği çalışmaları incelemek için **[Öne Çıkan Projeler](#projeler)** bölümüne veya **[GitHub Profiline (@glsmsanlli)](https://github.com/glsmsanlli)** göz atabilirsiniz!",
+  education: "Memnuniyetle açıklayayım! 🎓\n\nŞu anda **Zonguldak Bülent Ecevit Üniversitesi Bilişim Sistemleri ve Teknolojileri** 1. sınıf öğrencisiyim. Akademik yolculuğumda hem mühendislik hem de tasarım disiplinlerini harmanlayan kapsamlı bir temel ediniyorum:\n\n• **Programlamaya Giriş (Python):** Algoritmik düşünme becerileri, veri yapıları ve problem çözme yaklaşımı üzerine güçlü bir temel atıyorum.\n• **Web Teknolojileri (HTML5, CSS3, JavaScript):** Kullanıcı odaklı, responsive ve modern web arayüzleri geliştiriyorum.\n• **Bilişim Sistemleri ve Teknolojileri:** Donanım, işletim sistemleri, kurumsal bilişim ekosistemi ve sistem analizi prensiplerini kapsıyor.\n• **Grafik Tasarımı:** Kullanıcı deneyimi (UI/UX), görsel estetik ve modern tasarım standartlarını öğreniyorum.\n• **Matematik:** Analitik zeka, optimizasyon ve analitik hesaplama altyapısını güçlendiriyor.\n\nDetaylı eğitim ve zaman çizelgesi için **[Ben Kimim?](hakkimda.html)** bölümünü inceleyebilirsiniz!",
+  focusArea: "Gülsüm'ün odaklandığı ve uzmanlaşmayı hedeflediği temel alanlar **Web Geliştirme** ve **Uygulama Geliştirme**dir. 💻✨\n\nÇalışmalarını ve projelerini modern web teknolojileri (HTML5, CSS3, JavaScript) ve Python tabanlı uygulama geliştirme üzerine yoğunlaştırmaktadır. Geliştirdiği çalışmaları incelemek için **[Çalışmalarım](projeler.html)** bölümüne veya **[GitHub Profiline (@glsmsanlli)](https://github.com/glsmsanlli)** göz atabilirsiniz!",
   career: "Kariyer hedefim net! 🚀\n\nAsıl uzmanlık ve odak alanım **Web Geliştirme** ve **Uygulama Geliştirme**. Gelecekte başarılı bir **web tasarımcısı** ya da **uygulama geliştirici** olmak istiyorum. Modern web teknolojileri, kullanıcı dostu responsive arayüzler ve Python ile uygulama geliştirme üzerine kendimi sürekli geliştiriyorum.",
   moreQuestions: "Tabii! Hangi konu hakkında bilgi almak istersiniz? Aşağıdaki sorulardan birini seçebilirsiniz:",
-  projects: "Geliştirdiğim projeleri ve kodlama serüvenimi açık kaynak felsefesiyle paylaşıyorum! 💻🚀\n\n• Gelişim sürecimi, Python çalışmalarımı ve web projelerimi incelemek için **[GitHub Profilimi (@glsmsanlli)](https://github.com/glsmsanlli)** ziyaret edebilirsiniz.\n• Güncel çalışmalarımı ve paylaşımlarımı ise **[Instagram Hesabımdan (@glsmsanlli)](https://www.instagram.com/glsmsanlli)** takip edebilirsiniz.\n\nAyrıca **[Öne Çıkan Projeler](#projeler)** bölümünden kategorilere göre filtrelenmiş projelerime hemen göz atabilirsiniz!",
-  social: "Gülsüm'ün çalışmalarını, açık kaynak projelerini ve güncel paylaşımlarını aşağıdaki herkese açık sosyal medya ve geliştirici hesaplarından takip edebilirsiniz: 🌐✨\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli) (@glsmsanlli) — Açık kaynak kodlar, repo ve web projeleri\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli) — Güncel paylaşımlar, teknoloji deneyimleri ve doğrudan mesaj (DM)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca soru, öneri veya iş birlikleriniz için sayfanın altındaki **[İletişim](#iletisim)** bölümünden de dilediğiniz zaman mesaj gönderebilirsiniz!",
-  contact: "Gülsüm ile iletişim kurmaktan ve yeni iş birliklerini, staj imkanlarını veya projeleri değerlendirmekten büyük mutluluk duyarız! 🤝📬\n\nPortfolyomuzda herkese açık olarak paylaşılan resmi iletişim ve sosyal medya kanalları:\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli) (@glsmsanlli)\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca dilerseniz sayfanın altındaki **[İletişim](#iletisim)** bölümünden tek tıkla e-postayı kopyalayabilir veya mesaj formunu kullanabilirsiniz. ✨",
-  about: "Merhaba, hoş geldiniz! 👋\n\nBen Gülsüm Şanlı'nın yapay zeka tabanlı dijital temsilcisiyim. Gülsüm, **Zonguldak Bülent Ecevit Üniversitesi Bilişim Sistemleri ve Teknolojileri** 1. sınıf lisans öğrencisidir.\n\nLise eğitimini İznik Anadolu Lisesi'nde tamamladıktan sonra bilişim teknolojilerine adım atmış; algoritma geliştirme ve modern web teknolojileri başta olmak üzere **Web Geliştirme** ile **Uygulama Geliştirme** alanlarında kendini geliştiren üretken bir yazılımcı adayıdır. Detaylar için **[Hakkımda & Yolculuk](#hakkimda)** bölümüne göz atabilirsiniz!",
-  privacy: "Gülsüm'ün kişisel gizliliği ve güvenliği gereği ev/yurt adresi, kişisel telefon numarası veya kimlik bilgileri gibi web sitesinde yer almayan özel bilgiler paylaşılmamaktadır. 🔒🛡️\n\nBununla birlikte, portfolyomuzda herkese açık olarak yayınlanan tüm akademik çalışmaları, projeleri ve resmi iletişim kanallarını memnuniyetle paylaşabilirim:\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli)\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nKendisine mesaj iletmek için **[İletişim](#iletisim)** bölümündeki formu kullanabilirsiniz! 😊",
-  fallback: "Bu sorunuz sitede yer almayan özel bir detay içeriyor veya kapsam dışı kalıyor olabilir. 😊\n\nGülsüm'e web sitemizde herkese açık olan resmi iletişim kanallarımız üzerinden dilediğiniz zaman ulaşabilirsiniz:\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli)\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca **[İletişim](#iletisim)** bölümünden doğrudan mesaj formunu da iletebilirsiniz. Gülsüm'ün eğitimi, projeleri veya yazılım çalışmaları hakkında başka bir bilgi almak ister misiniz? ✨"
+  projects: "Geliştirdiğim projeleri ve kodlama serüvenimi açık kaynak felsefesiyle paylaşıyorum! 💻🚀\n\n• Gelişim sürecimi, Python çalışmalarımı ve web projelerimi incelemek için **[GitHub Profilimi (@glsmsanlli)](https://github.com/glsmsanlli)** ziyaret edebilirsiniz.\n• Güncel çalışmalarımı ve paylaşımlarımı ise **[Instagram Hesabımdan (@glsmsanlli)](https://www.instagram.com/glsmsanlli)** takip edebilirsiniz.\n\nAyrıca **[Çalışmalarım](projeler.html)** bölümünden kategorilere göre filtrelenmiş projelerime hemen göz atabilirsiniz!",
+  social: "Gülsüm'ün çalışmalarını, açık kaynak projelerini ve güncel paylaşımlarını aşağıdaki herkese açık sosyal medya ve geliştirici hesaplarından takip edebilirsiniz: 🌐✨\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli) (@glsmsanlli) — Açık kaynak kodlar, repo ve web projeleri\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli) — Güncel paylaşımlar, teknoloji deneyimleri ve doğrudan mesaj (DM)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca soru, öneri veya iş birlikleriniz için sayfanın altındaki **[İletişim](iletisim.html)** bölümünden de dilediğiniz zaman mesaj gönderebilirsiniz!",
+  contact: "Gülsüm ile iletişim kurmaktan ve sizinle tanışmaktan ve fikir alışverişinde bulunmaktan büyük mutluluk duyarız! 🤝📬\n\nKişisel web sitemizde herkese açık olarak paylaşılan resmi iletişim ve sosyal medya kanalları:\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli) (@glsmsanlli)\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca dilerseniz sayfanın altındaki **[İletişim](iletisim.html)** bölümünden tek tıkla e-postayı kopyalayabilir veya mesaj formunu kullanabilirsiniz. ✨",
+  about: "Merhaba, hoş geldiniz! 👋\n\nBen Gülsüm Şanlı'nın yapay zeka tabanlı dijital temsilcisiyim. Gülsüm, **Zonguldak Bülent Ecevit Üniversitesi Bilişim Sistemleri ve Teknolojileri** 1. sınıf lisans öğrencisidir.\n\nLise eğitimini İznik Anadolu Lisesi'nde tamamladıktan sonra bilişim teknolojilerine adım atmış; algoritma geliştirme ve modern web teknolojileri başta olmak üzere **Web Geliştirme** ile **Uygulama Geliştirme** alanlarında kendini geliştiren üretken bir yazılımcı adayıdır. Detaylar için **[Ben Kimim?](hakkimda.html)** bölümüne göz atabilirsiniz!",
+  privacy: "Gülsüm'ün kişisel gizliliği ve güvenliği gereği ev/yurt adresi, kişisel telefon numarası veya kimlik bilgileri gibi web sitesinde yer almayan özel bilgiler paylaşılmamaktadır. 🔒🛡️\n\nBununla birlikte, kişisel web sitemizde herkese açık olarak yayınlanan tüm akademik çalışmaları, projeleri ve resmi iletişim kanallarını memnuniyetle paylaşabilirim:\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli)\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nKendisine mesaj iletmek için **[İletişim](iletisim.html)** bölümündeki formu kullanabilirsiniz! 😊",
+  fallback: "Bu sorunuz sitede yer almayan özel bir detay içeriyor veya kapsam dışı kalıyor olabilir. 😊\n\nGülsüm'e web sitemizde herkese açık olan resmi iletişim kanallarımız üzerinden dilediğiniz zaman ulaşabilirsiniz:\n\n• **GitHub:** [github.com/glsmsanlli](https://github.com/glsmsanlli)\n• **Instagram:** [@glsmsanlli](https://www.instagram.com/glsmsanlli)\n• **E-posta:** [sanligulsumm1@gmail.com](mailto:sanligulsumm1@gmail.com)\n\nAyrıca **[İletişim](iletisim.html)** bölümünden doğrudan mesaj formunu da iletebilirsiniz. Gülsüm'ün eğitimi, projeleri veya yazılım çalışmaları hakkında başka bir bilgi almak ister misiniz? ✨"
 };
 
 function toggleChatWindow() {
@@ -3197,7 +3189,7 @@ function formatChatText(text) {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   let out = String(text).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
-    const isHashSection = /^#(hero|hakkimda|teknolojiler|projeler|iletisim)$/i.test(url);
+    const isHashSection = /^(index|hakkimda|etkinlikler|projeler|iletisim)\.html$/i.test(url);
     if (!/^(https?:\/\/|mailto:|tel:)/i.test(url) && !isHashSection) return label;
     const external = /^https?:/i.test(url);
     return stash('<a href="' + esc(url) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + ' class="chat-link">' + esc(label) + '</a>');
@@ -3373,7 +3365,9 @@ function initPortfolioApp() {
   ensureSharedWidgets();
   updateSoundBtn();
   initAdminTriggers();
-  applyTheme(true);
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('siteTheme'); } catch (e) {}
+  applyTheme(savedTheme !== 'light');
   initOnePageNav();
   initScrollReveal();
   initTiltCards();

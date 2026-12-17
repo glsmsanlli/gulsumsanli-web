@@ -1259,3 +1259,8 @@ footer {
   .candy-banner-shuffle::before { animation: none !important; }
   .candy-cell.hint { animation: none; box-shadow: 0 0 0 3px rgba(255, 231, 74, .9), 0 0 18px 4px rgba(255, 231, 74, .7); }
 }
+
+/* Çok sayfalı düzen */
+body[data-page="hero"] #hero { min-height: auto; padding-bottom: 48px; }
+body[data-page="hero"] #kesfet { padding-top: 40px; padding-bottom: 56px; }
+.app-shell > main { flex: 1; }
