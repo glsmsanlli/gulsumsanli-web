@@ -170,6 +170,7 @@ function ensureSharedWidgets() {
               <div id="candy-types-row" class="flex flex-wrap items-center gap-1"></div>
             </div>
           </div>
+          <div id="candy-task" class="candy-task" hidden></div>
           <div class="relative p-3 rounded-2xl border shadow-inner flex items-center justify-center bg-[#DFB6B2]/40 dark:bg-[#2B124C]/60 border-[#854F6C]">
             <div id="candy-grid" class="grid grid-cols-6 gap-2 w-full max-w-[320px] aspect-square"></div>
             <canvas id="candy-fx-canvas"></canvas>
@@ -203,6 +204,13 @@ function ensureSharedWidgets() {
               <div id="level-up-new" class="relative flex items-center gap-2 mt-3 px-3 py-1.5 rounded-full border border-[#854F6C] bg-[#2B124C]/80 text-[#FBE4D8] text-xs font-bold"></div>
             </div>
           </div>
+          <div id="candy-tools" class="candy-tools">
+            <button type="button" id="candy-undo-btn" class="candy-tool" onclick="useUndo()" hidden></button>
+            <button type="button" id="candy-hammer-btn" class="candy-tool" onclick="toggleHammer()" aria-pressed="false" hidden></button>
+            <button type="button" id="candy-extra-btn" class="candy-tool" onclick="useExtraMoves()" hidden></button>
+          </div>
+          <div id="candy-badges" class="candy-badges" hidden></div>
+          <div id="candy-unlock-toast" class="candy-unlock-toast" role="status" aria-live="polite"></div>
           <div id="candy-welcome" class="hidden mt-3 px-3 py-1.5 rounded-full text-[11px] font-bold text-center truncate border border-[#854F6C]/40 bg-white/60 dark:bg-[#2B124C]/70 text-[#190019] dark:text-[#FBE4D8]"></div>
           <div class="flex items-center justify-between gap-3 mt-3 pt-3 border-t border-[#854F6C]/40">
             <div class="text-[11px] flex items-center gap-1.5 text-[#2B124C] dark:text-[#DFB6B2]">
@@ -957,7 +965,7 @@ const BASE_TYPES = 4;
 const START_MOVES = 20;   // Klasik Mod hamle sayısı
 const POINTS_PER_CANDY = 10;
 const RAINBOW_BONUS = 5;
-const AVG_POINTS_PER_MOVE = { 4: 78, 5: 53, 6: 43, 7: 38, 8: 35 };
+const AVG_POINTS_PER_MOVE = { 4: 150, 5: 105, 6: 85, 7: 72, 8: 65 };
 const CANDY_FX = [
   ['#FF6FA8', '#FFD3E6', '#FFFFFF'],
   ['#F0142F', '#FF9A9A', '#FFFFFF'],
@@ -1548,7 +1556,222 @@ function renderMovesOrTime() {
   }
 }
 
-function levelTarget(l) { return 500 * l + 250 * l * (l + 1); }
+// Hedefler: 1500, 3500, 6000, sonra her seviyede +3000 (bonus puanlar hedefe sayılmaz)
+function levelTarget(l) { return l <= 3 ? [1500, 3500, 6000][l - 1] : 6000 + 3000 * (l - 3); }
+function progressScore() { return gameScore - bonusScore; }
+// Yeni seviyenin hamle hakkı: hedef farkı / (renk sayısına göre ortalama hamle puanı)
+function movesForLevel(l) {
+  const avg = AVG_POINTS_PER_MOVE[activeTypeCount()] || 65;
+  return Math.ceil((levelTarget(l) - prevTarget(l)) / avg * 1.2);
+}
+
+// ---------- Kademeli özellikler ----------
+const UNLOCKS = {
+  2: 'Geri Al ve Şeker Toplama Görevi',
+  3: 'Buzlu Kareler ve Mini Çekiç',
+  4: '+3 Ekstra Hamle ve Rozetler'
+};
+const UNDO_PER_LEVEL = 3;
+const HAMMER_PER_LEVEL = 2;
+const EXTRA_PER_LEVEL = 1;
+const MATCH_POINTS = { 3: 60, 4: 120, 5: 250 };
+const ICE_POINTS = 100;
+const TASK_POINTS = 300;
+const MOVE_BONUS = 150;
+const BADGES = [
+  { id: 'rainbow', icon: '🌈', name: 'İlk Gökkuşağı', how: 'Bir Gökkuşağı Bombası oluştur' },
+  { id: 'combo',   icon: '🔥', name: 'Kombo Ustası',  how: '4x kombo yap' },
+  { id: 'ice',     icon: '🧊', name: 'Buz Kırıcı',    how: 'Toplam 10 buz kır' }
+];
+
+let bonusScore = 0;
+let ice = emptyIce();
+let task = null;          // { type, need, have, done }
+let badges = [];
+let iceBroken = 0;
+let undoLeft = 0, hammerLeft = 0, extraLeft = 0;
+let undoSnap = null;
+let hammerArmed = false;
+
+function emptyIce() { return Array.from({ length: ROWS }, () => new Array(COLS).fill(false)); }
+
+// Seviyeye göre hakları, görevi ve buzları hazırlar
+function setupLevelFeatures() {
+  undoSnap = null;
+  hammerArmed = false;
+  undoLeft = gameLevel >= 2 ? UNDO_PER_LEVEL : 0;
+  hammerLeft = gameLevel >= 3 ? HAMMER_PER_LEVEL : 0;
+  extraLeft = gameLevel >= 4 ? EXTRA_PER_LEVEL : 0;
+  task = gameLevel >= 2
+    ? { type: Math.floor(Math.random() * activeTypeCount()), need: Math.min(20, 8 + gameLevel * 2), have: 0, done: false }
+    : null;
+  ice = emptyIce();
+  if (gameLevel >= 3) {
+    let n = Math.min(10, gameLevel + 1);
+    while (n > 0) {
+      const r = Math.floor(Math.random() * ROWS), c = Math.floor(Math.random() * COLS);
+      if (!ice[r][c]) { ice[r][c] = true; n--; }
+    }
+  }
+}
+
+function featureState() {
+  return { bonus: bonusScore, ice: ice, task: task, badges: badges, iceBroken: iceBroken,
+    undo: undoLeft, hammer: hammerLeft, extra: extraLeft };
+}
+
+function loadFeatureState(x) {
+  undoSnap = null;
+  hammerArmed = false;
+  if (!x) {                       // güncellemeden önce kaydedilmiş oyun
+    bonusScore = gameScore - Math.max(gameScore, prevTarget(gameLevel));
+    badges = [];
+    iceBroken = 0;
+    setupLevelFeatures();
+    return;
+  }
+  bonusScore = x.bonus || 0;
+  ice = x.ice || emptyIce();
+  task = x.task || null;
+  badges = x.badges || [];
+  iceBroken = x.iceBroken || 0;
+  undoLeft = x.undo || 0;
+  hammerLeft = x.hammer || 0;
+  extraLeft = x.extra || 0;
+}
+
+function awardBadge(id) {
+  if (gameLevel < 4 || badges.indexOf(id) !== -1) return;
+  badges.push(id);
+  const b = BADGES.find(x => x.id === id);
+  showToast(b.icon + ' Rozet kazandın: ' + b.name);
+}
+
+function showToast(text) {
+  const el = document.getElementById('candy-unlock-toast');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function hideToast() {
+  clearTimeout(showToast._t);
+  const el = document.getElementById('candy-unlock-toast');
+  if (el) el.classList.remove('show');
+}
+
+function setTool(id, show, label, enabled) {
+  const b = document.getElementById(id);
+  if (!b) return;
+  b.hidden = !show;
+  b.textContent = label;
+  b.disabled = !enabled;
+}
+
+function renderFeatures() {
+  const live = gameStarted && !gameOver && !isProcessing;
+  setTool('candy-undo-btn', gameLevel >= 2, '↩️ Geri Al (' + undoLeft + ')', live && undoLeft > 0 && !!undoSnap);
+  setTool('candy-hammer-btn', gameLevel >= 3, '🔨 Çekiç (' + hammerLeft + ')', live && hammerLeft > 0);
+  setTool('candy-extra-btn', gameLevel >= 4 && gameMode !== 'speed', '➕ 3 Hamle (' + extraLeft + ')', live && extraLeft > 0 && gameMoves <= 3);
+  const h = document.getElementById('candy-hammer-btn');
+  if (h) h.setAttribute('aria-pressed', hammerArmed ? 'true' : 'false');
+  const grid = document.getElementById('candy-grid');
+  if (grid) grid.classList.toggle('hammer-mode', hammerArmed);
+
+  const t = document.getElementById('candy-task');
+  if (t) {
+    t.hidden = !task;
+    if (task) {
+      t.innerHTML = '<span class="candy-task-ico">' + candySvg(task.type) + '</span><span>Görev: ' + CANDY_TYPES[task.type].name +
+        ' topla</span><strong>' + (task.done ? '✓ +' + TASK_POINTS : task.have + ' / ' + task.need) + '</strong>';
+    }
+  }
+  const bx = document.getElementById('candy-badges');
+  if (bx) {
+    bx.hidden = gameLevel < 4;
+    bx.innerHTML = BADGES.map(b => '<span class="candy-badge' + (badges.indexOf(b.id) !== -1 ? ' earned' : '') +
+      '" title="' + b.how + '">' + b.icon + ' ' + b.name + '</span>').join('');
+  }
+}
+
+function takeSnapshot() {
+  return JSON.stringify({ board: board, special: special, score: gameScore, moves: gameMoves, x: featureState() });
+}
+
+function useUndo() {
+  if (isProcessing || gameOver || !gameStarted || undoLeft <= 0 || !undoSnap) return;
+  const snap = JSON.parse(undoSnap);
+  const left = undoLeft - 1;
+  clearHint();
+  clearSelection();
+  board = snap.board;
+  special = snap.special;
+  gameScore = snap.score;
+  gameMoves = snap.moves;
+  loadFeatureState(snap.x);
+  undoLeft = left;
+  lastActionTs = performance.now();
+  paintAll(null);
+  updateHud();
+  setStatus('Son hamle geri alındı ↩️');
+  saveGame();
+}
+
+function toggleHammer() {
+  if (isProcessing || gameOver || !gameStarted || hammerLeft <= 0) return;
+  hammerArmed = !hammerArmed;
+  clearSelection();
+  renderFeatures();
+  setStatus(hammerArmed ? 'Kırmak istediğin şekere dokun 🔨' : 'Çekiç bırakıldı.');
+}
+
+async function useHammer(r, c) {
+  if (isProcessing || gameOver || !gameStarted || hammerLeft <= 0) return;
+  const ep = gameEpoch;
+  undoSnap = takeSnapshot();
+  isProcessing = true;
+  hammerArmed = false;
+  hammerLeft--;
+  clearHint();
+  clearSelection();
+  renderFeatures();
+  try {
+    await resolveMatches(ep, { seeds: [r + ',' + c], cells: [], bombTargets: null });
+    if (ep !== gameEpoch) return;
+    queueScore();
+    await afterTurn(ep);
+  } finally {
+    finishTurn(ep);
+  }
+}
+
+function finishTurn(ep) {
+  if (ep !== gameEpoch) return;
+  isProcessing = false;
+  lastActionTs = performance.now();
+  if (pendingTimeUp) {
+    pendingTimeUp = false;
+    if (gameMode === 'speed' && timeLeft <= 0 && !gameOver) endGame();
+  }
+  renderFeatures();
+  saveGame();
+}
+
+function grantExtraMoves() {
+  extraLeft--;
+  gameMoves += 3;
+  undoSnap = null;
+  updateHud();
+  setStatus('+3 ekstra hamle! 💪');
+}
+
+function useExtraMoves() {
+  if (isProcessing || gameOver || !gameStarted || gameMode === 'speed' || extraLeft <= 0 || gameMoves > 3) return;
+  grantExtraMoves();
+  saveGame();
+}
 function prevTarget(l) { return l <= 1 ? 0 : levelTarget(l - 1); }
 function activeTypeCount() { return Math.min(CANDY_TYPES.length, BASE_TYPES + gameLevel - 1); }
 function randomCandy() {
@@ -1619,7 +1842,7 @@ function writeGame(g) {
 function saveGame() {
   if (!gameStarted || isProcessing || gameOver) return;
   writeGame({ name: getCurrentName(), mode: gameMode, score: gameScore, moves: gameMoves,
-    time: timeLeft, level: gameLevel, board: board, special: special, over: gameOver });
+    time: timeLeft, level: gameLevel, board: board, special: special, over: gameOver, x: featureState() });
 }
 
 function clearSavedGame() {
@@ -1636,6 +1859,7 @@ function restoreGame() {
   gameLevel = g.level;
   board = g.board;
   special = g.special;
+  loadFeatureState(g.x);
   gameStarted = true;
   gameOver = !!g.over || (g.mode === 'classic' ? g.moves <= 0 : g.time <= 0);
   lastActionTs = performance.now();
@@ -1857,6 +2081,12 @@ function initCandyGame() {
   timerPaused = false;
   pendingTimeUp = false;
 
+  bonusScore = 0;
+  badges = [];
+  iceBroken = 0;
+  setupLevelFeatures();
+  hideToast();
+
   buildGridIfNeeded();
   clearFx();
   generateBoard();
@@ -1925,6 +2155,7 @@ function paintCell(r, c) {
   el.classList.remove('popping', 'falling', 'selected', 'hint', 'shuffling', 'shuffle-land', 'is-bomb');
   if (el._cls) { el.classList.remove.apply(el.classList, el._cls); el._cls = null; }
   delete el.dataset.sp;
+  el.classList.toggle('iced', !!ice[r][c]);
   if (v === null || v === undefined) {
     delete el.dataset.t;
     el.innerHTML = '';
@@ -1979,13 +2210,14 @@ function resetCellStyle(el) {
 function updateHud() {
   const target = levelTarget(gameLevel);
   const prev = prevTarget(gameLevel);
-  const pct = Math.max(0, Math.min(1, (gameScore - prev) / (target - prev)));
+  const pct = Math.max(0, Math.min(1, (progressScore() - prev) / (target - prev)));
   document.getElementById('game-level').innerText = gameLevel;
   document.getElementById('game-score').innerText = gameScore;
   renderMovesOrTime();
   document.getElementById('game-target').innerText = target;
-  document.getElementById('game-progress-text').innerText = gameScore + ' / ' + target;
+  document.getElementById('game-progress-text').innerText = progressScore() + ' / ' + target;
   document.getElementById('game-progress-bar').style.width = (pct * 100).toFixed(1) + '%';
+  renderFeatures();
 }
 
 function renderTypesRow(highlightId) {
@@ -2011,6 +2243,7 @@ function clearSelection() {
 
 function tapCell(r, c) {
   if (isProcessing || gameOver || !gameStarted) return;
+  if (hammerArmed) { useHammer(r, c); return; }
   if (!selectedCell) {
     selectedCell = { r, c };
     cellEl(r, c).classList.add('selected');
@@ -2038,6 +2271,7 @@ function onGridPointerDown(e) {
   SFX.unlock();
   clearHint();
   lastActionTs = performance.now();
+  if (hammerArmed) { useHammer(+el.dataset.r, +el.dataset.c); return; }
   drag = { r: +el.dataset.r, c: +el.dataset.c, el, pid: e.pointerId, sx: e.clientX, sy: e.clientY, step: cellStep(), swiped: false };
   try { el.setPointerCapture(e.pointerId); } catch (err) {}
   el.classList.add('dragging');
@@ -2123,6 +2357,8 @@ async function attemptSwap(r1, c1, r2, c2) {
     if (ep !== gameEpoch) return;
 
     if (plan.valid) {
+      undoSnap = takeSnapshot();      // takastan hemen önceki durum
+      hammerArmed = false;
       swapValues(r1, c1, r2, c2);
       resetCellStyle(a); resetCellStyle(b);
       paintCell(r1, c1); paintCell(r2, c2);
@@ -2144,15 +2380,7 @@ async function attemptSwap(r1, c1, r2, c2) {
       setStatus('Eşleşme yok! Şekerler yerine döndü.');
     }
   } finally {
-    if (ep === gameEpoch) {
-      isProcessing = false;
-      lastActionTs = performance.now();
-      if (pendingTimeUp) {
-        pendingTimeUp = false;
-        if (gameMode === 'speed' && timeLeft <= 0 && !gameOver) endGame();
-      }
-      saveGame();
-    }
+    finishTurn(ep);
   }
 }
 
@@ -2255,33 +2483,40 @@ async function resolveMatches(ep, swapInfo) {
     const clear = exp.clear;
     spawns.forEach((s, k) => clear.delete(k));
 
-    // Puan (kombo çarpanı = kaçıncı ardışık eşleşme olduğu)
-    const cellVal = (r, c) => {
-      const v = board[r][c];
-      return POINTS_PER_CANDY + (v === RAINBOW_ID ? RAINBOW_BONUS : 0) + (v === BOMB_ID ? 20 : 0);
-    };
-    const groups = groupMatches(runCells);
-    const grouped = new Set();
-    groups.forEach(g => {
-      let pts = 0;
-      g.cells.forEach(p => {
-        const k = p.r + ',' + p.c;
-        if (clear.has(k)) { pts += cellVal(p.r, p.c); grouped.add(k); }
-      });
-      g.points = pts * combo;
-    });
+    // Puan: 3'lü 60, 4'lü 120, 5'li 250; özel şekerin patlattığı diğer hücreler tek tek sayılır
+    const groups = runs.map(run => ({ cells: run.cells, points: MATCH_POINTS[Math.min(5, run.len)] * combo }));
+    const inRun = new Set(runCells.map(p => p.r + ',' + p.c));
     let extra = 0;
     const extraCells = [];
+    let iceHit = 0;
     clear.forEach(k => {
-      if (grouped.has(k)) return;
       const p = k.split(',');
       const r = +p[0], c = +p[1];
-      extra += cellVal(r, c);
+      if (task && !task.done && board[r][c] === task.type) task.have = Math.min(task.need, task.have + 1);
+      if (inRun.has(k)) return;
+      const v = board[r][c];
+      extra += POINTS_PER_CANDY + (v === RAINBOW_ID ? RAINBOW_BONUS : 0) + (v === BOMB_ID ? 20 : 0);
       extraCells.push({ r, c });
     });
-    let total = extra * combo;
+    // Buz: patlayan veya özel şeker oluşan karedeki buz kırılır
+    new Set([...clear, ...spawns.keys()]).forEach(k => {
+      const p = k.split(',');
+      if (ice[+p[0]][+p[1]]) { ice[+p[0]][+p[1]] = false; iceHit++; }
+    });
+    // Özel şekere dönüşen karedeki şeker de göreve sayılır
+    spawns.forEach(s => { if (task && !task.done && s.type === task.type) task.have = Math.min(task.need, task.have + 1); });
+    let total = extra * combo + iceHit * ICE_POINTS;
     groups.forEach(g => { total += g.points; });
+    iceBroken += iceHit;
+    if (task && !task.done && task.have >= task.need) {
+      task.done = true;
+      total += TASK_POINTS;
+      showToast('🎯 Görev tamamlandı: +' + TASK_POINTS);
+    }
     gameScore += total;
+    if (Array.from(spawns.values()).some(s => s.kind === 'bomb')) awardBadge('rainbow');
+    if (combo >= 4) awardBadge('combo');
+    if (iceBroken >= 10) awardBadge('ice');
 
     // Kombo yazısı + Hız Modu süre bonusu
     if (combo >= 2) {
@@ -2467,24 +2702,30 @@ function clearFx() {
 async function afterTurn(ep) {
   let leveled = false;
   let lastUnlocked = null;
-  if (gameScore >= levelTarget(gameLevel)) {
+  if (progressScore() >= levelTarget(gameLevel)) {
     timerPaused = true;   // kutlama sırasında Hız Modu süresi akmaz
     try {
-      while (gameScore >= levelTarget(gameLevel)) {
-        const unlocked = await levelUp(ep);
+      while (progressScore() >= levelTarget(gameLevel)) {
+        const unlocked = await levelUp(ep, !leveled);
         if (ep !== gameEpoch) return;
         leveled = true;
         if (unlocked) lastUnlocked = unlocked;
       }
-      if (leveled) {
-        await refreshBoardForLevel(ep, lastUnlocked);
-        if (ep !== gameEpoch) return;
-      }
+      setupLevelFeatures();
+      if (task && lastUnlocked) task.type = lastUnlocked.id;
+      await refreshBoardForLevel(ep, lastUnlocked);
+      if (ep !== gameEpoch) return;
+      updateHud();
+      if (UNLOCKS[gameLevel]) showToast('✨ Yeni Özellik Açıldı: ' + UNLOCKS[gameLevel]);
+      queueScore();
     } finally {
       if (ep === gameEpoch) timerPaused = false;
     }
   }
-  if (gameMode === 'classic' && gameMoves <= 0) { endGame(); return; }
+  if (gameMode === 'classic' && gameMoves <= 0) {
+    if (extraLeft > 0 && window.confirm('Hamlen bitti! +3 ekstra hamle kullanılsın mı?')) grantExtraMoves();
+    else { endGame(); return; }
+  }
   if (gameMode === 'speed' && timeLeft <= 0) { endGame(); return; }
   if (!leveled && !hasPossibleMove()) {
     await autoShuffle(ep);
@@ -2511,24 +2752,23 @@ async function refreshBoardForLevel(ep, unlocked) {
   setStatus(unlocked ? 'Yeni şeker: ' + unlocked.name + '! Taze tahta hazır 🍬' : 'Taze tahta hazır! Yeni hedef: ' + levelTarget(gameLevel) + ' puan');
 }
 
-async function levelUp(ep) {
+async function levelUp(ep, cashMoves) {
   const prevCount = activeTypeCount();
+  // Seviye bonusu + (yalnızca bir kez) kalan hamleler
+  const bonus = gameLevel * 500 + (cashMoves && gameMode !== 'speed' ? gameMoves * MOVE_BONUS : 0);
+  gameScore += bonus;
+  bonusScore += bonus;
   gameLevel++;
-  queueScore();
   const newCount = activeTypeCount();
-  let bonus = 0;
-  if (gameMode !== 'speed') {
-    const segment = levelTarget(gameLevel) - levelTarget(gameLevel - 1);
-    const avg = AVG_POINTS_PER_MOVE[Math.min(8, Math.max(4, newCount))] || 35;
-    bonus = Math.max(12, Math.round(0.9 * segment / avg));
-    gameMoves += bonus;
-  }
+  let moves = 0;
+  if (gameMode !== 'speed') { moves = movesForLevel(gameLevel); gameMoves = moves; }
+  queueScore();
   const unlocked = newCount > prevCount ? CANDY_TYPES[newCount - 1] : null;
   updateHud();
   renderTypesRow(unlocked ? unlocked.id : null);
-  setStatus('🎉 Seviye ' + gameLevel + '!' + (bonus ? ' +' + bonus + ' hamle' : ''));
+  setStatus('🎉 Seviye ' + gameLevel + '! +' + bonus + ' bonus puan');
   SFX.levelUp();
-  await showLevelCelebration(gameLevel, bonus, unlocked);
+  await showLevelCelebration(gameLevel, bonus, moves, unlocked);
   return unlocked;
 }
 
@@ -2556,11 +2796,11 @@ function hideLevelOverlay() {
   if (ov) ov.style.display = 'none';
 }
 
-async function showLevelCelebration(level, bonus, unlocked) {
+async function showLevelCelebration(level, bonus, moves, unlocked) {
   const ep = gameEpoch;
   const ov = document.getElementById('candy-level-overlay');
   document.getElementById('level-up-title').innerText = 'SEVİYE ' + level + '!';
-  document.getElementById('level-up-sub').innerText = (bonus > 0 ? '+' + bonus + ' hamle • ' : '') + 'Yeni hedef: ' + levelTarget(level) + ' puan';
+  document.getElementById('level-up-sub').innerText = '+' + bonus + ' puan • ' + (moves ? moves + ' hamle • ' : '') + 'Yeni hedef: ' + levelTarget(level);
   const nw = document.getElementById('level-up-new');
   if (unlocked) {
     nw.innerHTML = '<span class="inline-block w-8 h-8">' + candySvg(unlocked.id) + '</span><span>Yeni şeker: ' + unlocked.name + '</span>';
@@ -2585,7 +2825,7 @@ function endGame() {
   setStatus((gameMode === 'speed' ? 'Süre doldu! ' : 'Oyun bitti! ') + gameScore + ' puan • Seviye ' + gameLevel);
   // endGame hamle işlenirken de çağrılabildiği için "bitti" kaydı doğrudan yazılır
   writeGame({ name: getCurrentName(), mode: gameMode, score: gameScore, moves: gameMoves,
-    time: timeLeft, level: gameLevel, board: board.map(r => r.map(v => v === null ? 0 : v)), special: special, over: true });
+    time: timeLeft, level: gameLevel, board: board.map(r => r.map(v => v === null ? 0 : v)), special: special, over: true, x: featureState() });
   autoSaveFinalScore();
 }
 
