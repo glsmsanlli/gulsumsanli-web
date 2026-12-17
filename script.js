@@ -129,9 +129,12 @@ function ensureSharedWidgets() {
                 <p class="text-[11px] text-[#854F6C] dark:text-[#DFB6B2]">Tıkla ya da parmağınla/imleçle sürükleyerek yer değiştir!</p>
               </div>
             </div>
+            <div class="flex items-center gap-1.5">
+            <button type="button" id="candy-sound-btn" onclick="toggleCandySound()" class="candy-sound-btn" title="Sesi kapat" aria-label="Sesi kapat" aria-pressed="false">🔊</button>
             <button onclick="closeCandyGame()" class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-[#DFB6B2] hover:bg-rose-500 hover:text-white dark:bg-[#2B124C] text-[#190019] dark:text-[#FBE4D8]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
+            </div>
           </div>
           <div class="grid grid-cols-3 gap-2 mb-3 text-center">
             <div class="p-2.5 rounded-2xl border bg-white/70 dark:bg-[#2B124C] border-[#854F6C]">
@@ -143,7 +146,7 @@ function ensureSharedWidgets() {
               <span id="game-score" class="text-lg font-extrabold text-[#190019] dark:text-[#FBE4D8]">0</span>
             </div>
             <div class="p-2.5 rounded-2xl border bg-white/70 dark:bg-[#2B124C] border-[#854F6C]">
-              <span class="text-[10px] uppercase font-bold text-[#854F6C] dark:text-[#DFB6B2] block">Hamle</span>
+              <span class="text-[10px] uppercase font-bold text-[#854F6C] dark:text-[#DFB6B2] block" id="game-moves-label">Hamle</span>
               <span id="game-moves" class="text-lg font-extrabold text-[#854F6C] dark:text-[#DFB6B2]">25</span>
             </div>
           </div>
@@ -164,6 +167,18 @@ function ensureSharedWidgets() {
             <div id="candy-grid" class="grid grid-cols-6 gap-2 w-full max-w-[320px] aspect-square"></div>
             <canvas id="candy-fx-canvas"></canvas>
             <div id="candy-fx-layer"></div>
+            <div id="candy-mode-overlay" class="candy-mode-overlay">
+              <div class="candy-mode-title">🍬 Oyun Modu Seç</div>
+              <button type="button" class="candy-mode-btn" onclick="startCandyMode('classic')">
+                <span class="candy-mode-ico" aria-hidden="true">🎯</span>
+                <span class="candy-mode-txt"><strong>Klasik Mod</strong><small>20 Hamle</small></span>
+              </button>
+              <button type="button" class="candy-mode-btn" onclick="startCandyMode('speed')">
+                <span class="candy-mode-ico" aria-hidden="true">⏱️</span>
+                <span class="candy-mode-txt"><strong>Hız Modu</strong><small>60 Sn • her kombo +2 sn</small></span>
+              </button>
+              <p class="candy-mode-tip">4'lü eşleşme → ⚡ Çizgili Şeker<br>5'li eşleşme → 🌈 Gökkuşağı Bombası</p>
+            </div>
             <div id="candy-level-overlay" style="display:none; z-index:30;" class="absolute inset-0 flex-col items-center justify-center text-center rounded-2xl bg-[#190019]/88 backdrop-blur-sm pointer-events-none overflow-hidden px-4">
               <div id="candy-confetti" class="absolute inset-0 overflow-hidden"></div>
               <div class="relative text-4xl mb-1">🎉</div>
@@ -941,7 +956,7 @@ const CANDY_TYPES = [
 ];
 const RAINBOW_ID = 7;
 const BASE_TYPES = 4;
-const START_MOVES = 25;
+const START_MOVES = 20;   // Klasik Mod hamle sayısı
 const POINTS_PER_CANDY = 10;
 const RAINBOW_BONUS = 5;
 const AVG_POINTS_PER_MOVE = { 4: 78, 5: 53, 6: 43, 7: 38, 8: 35 };
@@ -968,6 +983,565 @@ let gameOver = false;
 let savedThisRun = false;
 let gameEpoch = 0;
 let drag = null;
+
+// ==========================================
+// ÖZEL ŞEKERLER • OYUN MODLARI • İPUCU • SES
+// ==========================================
+const BOMB_ID = 99;                 // Gökkuşağı Bombası'nın tahta değeri (hiçbir renkle eşleşmez)
+const SPEED_SECONDS = 60;           // Hız Modu süresi
+const COMBO_BONUS_SECONDS = 2;      // Hız Modu: her kombo için eklenen süre
+const HINT_DELAY_MS = 5000;         // İpucu için beklenecek süre
+const MAX_FX_PARTICLES = 320;
+const COMBO_COLORS = ['#FFE74A', '#FF9F1A', '#FF6FA8', '#C77DFF', '#3FA2F6', '#3ED58A'];
+
+let special = [];                   // special[r][c]: null | 'stripeH' | 'stripeV' | 'bomb'
+let gameMode = null;                // 'classic' | 'speed'
+let gameStarted = false;
+let timeLeft = SPEED_SECONDS;
+let timerHandle = null;
+let timerLast = 0;
+let timerPaused = false;
+let pendingTimeUp = false;
+let hintCells = [];
+let hintWatcher = null;
+let lastActionTs = 0;
+
+// ---------- Web Audio: harici dosya yok, sesler kodla üretilir ----------
+const SFX = (function () {
+  const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
+  let ac = null;
+  let master = null;
+  let muted = false;
+  try { muted = localStorage.getItem('candyMuted') === '1'; } catch (e) {}
+
+  function ctx() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        ac = new AC();
+        master = ac.createGain();
+        master.gain.value = muted ? 0 : 0.55;
+        const comp = ac.createDynamicsCompressor();
+        master.connect(comp);
+        comp.connect(ac.destination);
+      } catch (e) { ac = null; master = null; return null; }
+    }
+    if (ac.state === 'suspended') { try { ac.resume().catch(function () {}); } catch (e) {} }
+    return ac;
+  }
+
+  function tone(o) {
+    if (muted) return;
+    const a = ctx();
+    if (!a) return;
+    const t0 = a.currentTime + (o.at || 0);
+    const dur = o.dur || 0.15;
+    const vol = o.v === undefined ? 0.2 : o.v;
+    const osc = a.createOscillator();
+    const g = a.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(o.f, t0);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  }
+
+  function noise(o) {
+    if (muted) return;
+    const a = ctx();
+    if (!a) return;
+    const t0 = a.currentTime + (o.at || 0);
+    const dur = o.dur || 0.2;
+    const len = Math.max(1, Math.floor(a.sampleRate * dur));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const f = a.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.setValueAtTime(o.f0 || 1200, t0);
+    if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t0 + dur);
+    f.Q.value = o.q || 1.2;
+    const g = a.createGain();
+    g.gain.value = o.v === undefined ? 0.15 : o.v;
+    src.connect(f);
+    f.connect(g);
+    g.connect(master);
+    src.start(t0);
+  }
+
+  return {
+    unlock: function () { ctx(); },
+    isMuted: function () { return muted; },
+    setMuted: function (m) {
+      muted = !!m;
+      try { localStorage.setItem('candyMuted', muted ? '1' : '0'); } catch (e) {}
+      if (master) master.gain.value = muted ? 0 : 0.55;
+      if (!muted) ctx();
+    },
+    swap: function () { tone({ f: 420, to: 640, dur: 0.09, v: 0.12 }); },
+    invalid: function () { tone({ f: 250, to: 170, dur: 0.14, v: 0.12, type: 'triangle' }); },
+    pop: function (count, combo) {
+      const n = Math.min(5, Math.max(1, count - 2));
+      const lift = Math.min(combo - 1, 4);
+      for (let i = 0; i < n; i++) {
+        const at = i * 0.05;
+        tone({ f: 820 + Math.random() * 260 + lift * 60, to: 240, dur: 0.1, v: 0.2, at: at });
+        tone({ f: PENTA[Math.min(PENTA.length - 1, lift + i)] * 2, dur: 0.2, v: 0.06, at: at + 0.02, type: 'triangle' });
+      }
+    },
+    combo: function (n) {
+      const steps = Math.min(n + 2, 7);
+      const root = Math.min(n - 2, 3);
+      for (let i = 0; i < steps; i++) {
+        const f = PENTA[Math.min(PENTA.length - 1, root + i)];
+        tone({ f: f, dur: 0.28, v: 0.14, at: 0.04 + i * 0.065 });
+        tone({ f: f * 2, dur: 0.2, v: 0.05, at: 0.04 + i * 0.065, type: 'triangle' });
+      }
+    },
+    special: function () {
+      for (let i = 0; i < 6; i++) tone({ f: 900 * Math.pow(1.2, i), dur: 0.2, v: 0.1, at: i * 0.05, type: 'triangle' });
+    },
+    stripe: function () {
+      noise({ f0: 500, f1: 4200, dur: 0.3, v: 0.12 });
+      tone({ f: 1500, to: 220, dur: 0.25, v: 0.1, type: 'triangle' });
+    },
+    bomb: function () {
+      for (let i = 0; i < 8; i++) tone({ f: PENTA[i], dur: 0.3, v: 0.13, at: i * 0.05 });
+      tone({ f: 140, to: 55, dur: 0.5, v: 0.25 });
+      noise({ f0: 300, f1: 5000, dur: 0.5, v: 0.12 });
+    },
+    shuffle: function () {
+      noise({ f0: 400, f1: 3000, dur: 0.45, v: 0.1 });
+      for (let i = 0; i < 9; i++) {
+        tone({ f: PENTA[Math.floor(Math.random() * PENTA.length)], dur: 0.12, v: 0.1, at: i * 0.045, type: 'triangle' });
+      }
+    },
+    hint: function () {
+      tone({ f: 1318.5, dur: 0.18, v: 0.07 });
+      tone({ f: 1760, dur: 0.22, v: 0.06, at: 0.12 });
+    },
+    levelUp: function () {
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+        tone({ f: f, dur: 0.3, v: 0.15, at: i * 0.11 });
+        tone({ f: f * 2, dur: 0.22, v: 0.05, at: i * 0.11, type: 'triangle' });
+      });
+    },
+    gameOver: function () {
+      [523.25, 466.16, 392.0, 329.63].forEach(function (f, i) {
+        tone({ f: f, dur: 0.35, v: 0.15, at: i * 0.2 });
+      });
+    }
+  };
+})();
+
+function updateSoundBtn() {
+  const b = document.getElementById('candy-sound-btn');
+  if (!b) return;
+  const m = SFX.isMuted();
+  b.textContent = m ? '🔇' : '🔊';
+  b.setAttribute('aria-pressed', m ? 'true' : 'false');
+  b.setAttribute('aria-label', m ? 'Sesi aç' : 'Sesi kapat');
+  b.title = m ? 'Sesi aç' : 'Sesi kapat';
+}
+
+function toggleCandySound() {
+  SFX.setMuted(!SFX.isMuted());
+  updateSoundBtn();
+  if (!SFX.isMuted()) SFX.pop(3, 1);
+}
+
+// ---------- Hız Modu zamanlayıcısı ----------
+function startGameTimer() {
+  stopGameTimer();
+  timerLast = performance.now();
+  timerHandle = setInterval(tickGameTimer, 100);
+}
+
+function stopGameTimer() {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+}
+
+function tickGameTimer() {
+  const now = performance.now();
+  const dt = Math.min(0.25, (now - timerLast) / 1000);
+  timerLast = now;
+  if (gameMode !== 'speed' || !gameStarted || gameOver || timerPaused) return;
+  const modal = document.getElementById('candy-game-modal');
+  if (!modal || modal.classList.contains('hidden')) return;   // oyun penceresi kapalıyken süre akmaz
+  timeLeft = Math.max(0, timeLeft - dt);
+  renderMovesOrTime();
+  if (timeLeft <= 0) {
+    if (isProcessing) pendingTimeUp = true;   // süren kombo zinciri bitsin, sonra oyun biter
+    else endGame();
+  }
+}
+
+// ---------- İpucu ----------
+function startHintWatcher() {
+  if (hintWatcher) return;
+  hintWatcher = setInterval(hintWatch, 400);
+}
+
+function hintWatch() {
+  if (!gameStarted || gameOver) return;
+  const now = performance.now();
+  const modal = document.getElementById('candy-game-modal');
+  if (!modal || modal.classList.contains('hidden') || isProcessing || drag) { lastActionTs = now; return; }
+  if (hintCells.length) return;
+  if (now - lastActionTs < HINT_DELAY_MS) return;
+  showHint();
+}
+
+function showHint() {
+  const moves = listValidMoves();
+  if (!moves.length) return;
+  const m = moves[Math.floor(Math.random() * moves.length)];
+  hintCells = [m.a, m.b];
+  hintCells.forEach(function (p) { cellEl(p.r, p.c).classList.add('hint'); });
+  SFX.hint();
+}
+
+function clearHint() {
+  hintCells.forEach(function (p) {
+    const el = cellEl(p.r, p.c);
+    if (el) el.classList.remove('hint');
+  });
+  hintCells = [];
+}
+
+// ---------- Görsel efekt yardımcıları ----------
+function fxAddEl(cls, styles, ms) {
+  const layer = document.getElementById('candy-fx-layer');
+  if (!layer) return null;
+  const el = document.createElement('div');
+  el.className = cls;
+  if (styles) Object.keys(styles).forEach(function (k) { el.style[k] = styles[k]; });
+  layer.appendChild(el);
+  setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ms || 1000);
+  return el;
+}
+
+function showBeam(kind, r, c) {
+  const wrap = fxWrapper();
+  const g = document.getElementById('candy-grid');
+  if (!wrap || !g || !wrap.clientWidth) return;
+  const p = cellCenterInWrapper(r, c, wrap);
+  const gr = g.getBoundingClientRect();
+  const wr = wrap.getBoundingClientRect();
+  const thick = cellStep() * 0.55;
+  if (kind === 'stripeH') {
+    fxAddEl('candy-beam candy-beam-h', {
+      left: (gr.left - wr.left) + 'px', width: gr.width + 'px',
+      top: (p.y - thick / 2) + 'px', height: thick + 'px'
+    }, 650);
+  } else {
+    fxAddEl('candy-beam candy-beam-v', {
+      top: (gr.top - wr.top) + 'px', height: gr.height + 'px',
+      left: (p.x - thick / 2) + 'px', width: thick + 'px'
+    }, 650);
+  }
+}
+
+function showBombFlash() { fxAddEl('candy-bomb-flash', null, 800); }
+
+function showSpawnRing(r, c) {
+  const wrap = fxWrapper();
+  if (!wrap || !wrap.clientWidth) return;
+  const p = cellCenterInWrapper(r, c, wrap);
+  const s = cellStep();
+  fxAddEl('candy-spawn-ring', { left: p.x + 'px', top: p.y + 'px', width: s + 'px', height: s + 'px' }, 750);
+}
+
+function showComboText(combo, bonusSec) {
+  const layer = document.getElementById('candy-fx-layer');
+  if (layer) layer.querySelectorAll('.candy-combo-text').forEach(function (n) { n.remove(); });
+  const color = COMBO_COLORS[(combo - 2) % COMBO_COLORS.length];
+  const size = Math.min(46, 24 + combo * 4);
+  const el = fxAddEl('candy-combo-text', { fontSize: size + 'px', color: color }, 1200);
+  if (!el) return;
+  el.textContent = combo + 'x Kombo!';
+  if (bonusSec) {
+    const small = document.createElement('small');
+    small.textContent = '+' + bonusSec + ' sn ⏱️';
+    el.appendChild(small);
+  }
+}
+
+function showBanner(text, extraCls, ms) {
+  const el = fxAddEl('candy-banner ' + (extraCls || ''), null, ms || 1300);
+  if (el) el.textContent = text;
+}
+
+// ---------- Eşleşme tespiti, özel şekerler ----------
+function findRuns() {
+  const runs = [];
+  for (let r = 0; r < ROWS; r++) {
+    let c = 0;
+    while (c < COLS) {
+      const v = board[r][c];
+      if (v === null || v === BOMB_ID) { c++; continue; }
+      let e = c + 1;
+      while (e < COLS && board[r][e] === v) e++;
+      if (e - c >= 3) {
+        const cells = [];
+        for (let k = c; k < e; k++) cells.push({ r: r, c: k });
+        runs.push({ type: v, dir: 'h', len: e - c, cells: cells });
+      }
+      c = e;
+    }
+  }
+  for (let c = 0; c < COLS; c++) {
+    let r = 0;
+    while (r < ROWS) {
+      const v = board[r][c];
+      if (v === null || v === BOMB_ID) { r++; continue; }
+      let e = r + 1;
+      while (e < ROWS && board[e][c] === v) e++;
+      if (e - r >= 3) {
+        const cells = [];
+        for (let k = r; k < e; k++) cells.push({ r: k, c: c });
+        runs.push({ type: v, dir: 'v', len: e - r, cells: cells });
+      }
+      r = e;
+    }
+  }
+  return runs;
+}
+
+function dominantType() {
+  const cnt = {};
+  let best = 0, bc = -1;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const v = board[r][c];
+      if (v === null || v === BOMB_ID) continue;
+      cnt[v] = (cnt[v] || 0) + 1;
+      if (cnt[v] > bc) { bc = cnt[v]; best = v; }
+    }
+  }
+  return best;
+}
+
+// Patlayacak tüm hücreleri hesaplar: çizgili şeker satır/sütunu, bomba rengi temizler, zincirleme tetiklenir
+function expandClear(seeds, bombTargets) {
+  const clear = new Set(seeds);
+  const activated = [];
+  const done = new Set();
+  const queue = Array.from(seeds);
+  const addCell = function (r, c) {
+    if (board[r][c] === null) return;
+    const k = r + ',' + c;
+    clear.add(k);
+    queue.push(k);
+  };
+  while (queue.length) {
+    const k = queue.pop();
+    if (done.has(k)) continue;
+    done.add(k);
+    const parts = k.split(',');
+    const r = +parts[0], c = +parts[1];
+    const sp = special[r][c];
+    if (!sp || board[r][c] === null) continue;
+    activated.push({ r: r, c: c, kind: sp });
+    if (sp === 'stripeH') {
+      for (let cc = 0; cc < COLS; cc++) addCell(r, cc);
+    } else if (sp === 'stripeV') {
+      for (let rr = 0; rr < ROWS; rr++) addCell(rr, c);
+    } else if (sp === 'bomb') {
+      const t = (bombTargets && bombTargets[k] !== undefined) ? bombTargets[k] : dominantType();
+      for (let rr = 0; rr < ROWS; rr++) {
+        for (let cc = 0; cc < COLS; cc++) {
+          const v = board[rr][cc];
+          if (v === null) continue;
+          if (t === 'all' || v === t) addCell(rr, cc);
+        }
+      }
+      clear.add(k);
+    }
+  }
+  return { clear: clear, activated: activated };
+}
+
+// 4'lü → Çizgili Şeker, 5'li ve üstü → Gökkuşağı Bombası
+function planSpawns(runs, swapCells) {
+  const spawns = new Map();
+  runs.filter(function (run) { return run.len >= 4; })
+    .sort(function (a, b) { return b.len - a.len; })
+    .forEach(function (run) {
+      const cand = run.cells.filter(function (p) { return !special[p.r][p.c] && !spawns.has(p.r + ',' + p.c); });
+      if (!cand.length) return;
+      let pick = null;
+      if (swapCells) {
+        pick = cand.find(function (p) { return swapCells.some(function (s) { return s.r === p.r && s.c === p.c; }); });
+      }
+      if (!pick) pick = cand[Math.floor(cand.length / 2)];
+      const kind = run.len >= 5 ? 'bomb' : (run.dir === 'h' ? 'stripeH' : 'stripeV');
+      spawns.set(pick.r + ',' + pick.c, { r: pick.r, c: pick.c, kind: kind, type: run.type });
+    });
+  return spawns;
+}
+
+// Bir yer değiştirmenin geçerli olup olmadığını ve özel şeker tetiklerini hesaplar
+function analyzeSwap(r1, c1, r2, c2) {
+  const s1 = special[r1][c1], s2 = special[r2][c2];
+  const t1 = board[r1][c1], t2 = board[r2][c2];
+  const k1 = r1 + ',' + c1, k2 = r2 + ',' + c2;
+  const plan = { valid: false, cells: [{ r: r1, c: c1 }, { r: r2, c: c2 }], seeds: null, bombTargets: null };
+  if (s1 === 'bomb' || s2 === 'bomb') {
+    // Bomba herhangi bir komşu şekerle takas edilince o rengin tamamını patlatır
+    plan.valid = true;
+    plan.seeds = [];
+    plan.bombTargets = {};
+    if (s1 === 'bomb' && s2 === 'bomb') {
+      plan.seeds.push(k1, k2);
+      plan.bombTargets[k1] = 'all';
+      plan.bombTargets[k2] = 'all';
+    } else if (s1 === 'bomb') {
+      plan.seeds.push(k2);            // takastan sonra bomba (r2,c2)'de
+      plan.bombTargets[k2] = t2;
+    } else {
+      plan.seeds.push(k1);            // takastan sonra bomba (r1,c1)'de
+      plan.bombTargets[k1] = t1;
+    }
+    return plan;
+  }
+  if (s1 && s2) {                      // iki çizgili şeker takası
+    plan.valid = true;
+    plan.seeds = [k1, k2];
+    return plan;
+  }
+  swapValues(r1, c1, r2, c2);
+  plan.valid = checkMatches().length > 0;
+  swapValues(r1, c1, r2, c2);
+  return plan;
+}
+
+function isValidSwap(r1, c1, r2, c2) {
+  if (board[r1][c1] === null || board[r2][c2] === null) return false;
+  const s1 = special[r1][c1], s2 = special[r2][c2];
+  if (s1 === 'bomb' || s2 === 'bomb') return true;
+  if (s1 && s2) return true;
+  swapValues(r1, c1, r2, c2);
+  const ok = checkMatches().length > 0;
+  swapValues(r1, c1, r2, c2);
+  return ok;
+}
+
+function listValidMoves() {
+  const out = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (c < COLS - 1 && isValidSwap(r, c, r, c + 1)) out.push({ a: { r: r, c: c }, b: { r: r, c: c + 1 } });
+      if (r < ROWS - 1 && isValidSwap(r, c, r + 1, c)) out.push({ a: { r: r, c: c }, b: { r: r + 1, c: c } });
+    }
+  }
+  return out;
+}
+
+// Mevcut taşları (özel şekerler dahil) yeniden dizer; eşleşme olmayan ama hamlesi olan bir düzen bulur
+function shuffleBoardTiles() {
+  const items = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) items.push({ v: board[r][c], s: special[r][c] });
+  for (let attempt = 0; attempt < 300; attempt++) {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = items[i]; items[i] = items[j]; items[j] = t;
+    }
+    let k = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) { board[r][c] = items[k].v; special[r][c] = items[k].s; k++; }
+    }
+    if (checkMatches().length === 0 && hasPossibleMove()) return true;
+  }
+  generateBoard();   // çok nadir: taze tahta
+  return false;
+}
+
+async function autoShuffle(ep) {
+  timerPaused = true;
+  try {
+    setStatus('Hamle kalmadı, şekerler karıştırılıyor! 🔀');
+    showBanner('Karıştırılıyor!', 'candy-banner-shuffle', 1500);
+    SFX.shuffle();
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) cellEl(r, c).classList.add('shuffling');
+    await delay(650);
+    if (ep !== gameEpoch) return;
+    shuffleBoardTiles();
+    paintAll(null);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) cellEl(r, c).classList.add('shuffle-land');
+    setTimeout(function () {
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        const el = cellEl(r, c);
+        if (el) el.classList.remove('shuffle-land');
+      }
+    }, 420);
+    await delay(380);
+    if (ep !== gameEpoch) return;
+    setStatus('Şekerler yeniden dizildi! 🔀');
+  } finally {
+    if (ep === gameEpoch) timerPaused = false;
+  }
+}
+
+// ---------- Mod seçimi ----------
+function showModeOverlay() {
+  const el = document.getElementById('candy-mode-overlay');
+  if (el) el.style.display = 'flex';
+}
+
+function hideModeOverlay() {
+  const el = document.getElementById('candy-mode-overlay');
+  if (el) el.style.display = 'none';
+}
+
+function startCandyMode(mode) {
+  if (gameStarted) return;
+  SFX.unlock();
+  gameMode = mode === 'speed' ? 'speed' : 'classic';
+  gameStarted = true;
+  gameMoves = START_MOVES;
+  timeLeft = SPEED_SECONDS;
+  timerPaused = false;
+  pendingTimeUp = false;
+  lastActionTs = performance.now();
+  hideModeOverlay();
+  updateHud();
+  startHintWatcher();
+  if (gameMode === 'speed') {
+    startGameTimer();
+    setStatus('Hız Modu: ' + SPEED_SECONDS + ' saniyen var, her kombo +' + COMBO_BONUS_SECONDS + ' sn! ⏱️');
+  } else {
+    stopGameTimer();
+    setStatus('Klasik Mod: ' + START_MOVES + ' hamlede en yüksek skoru yap! 🎯');
+  }
+  SFX.special();
+}
+
+function renderMovesOrTime() {
+  const label = document.getElementById('game-moves-label');
+  const el = document.getElementById('game-moves');
+  if (!el) return;
+  if (gameMode === 'speed') {
+    if (label) label.innerText = 'Süre';
+    const s = Math.ceil(timeLeft);
+    el.innerText = s + ' sn';
+    el.style.color = s <= 10 ? '#e11d48' : '';
+    el.classList.toggle('candy-time-urgent', s <= 10 && !gameOver);
+  } else {
+    if (label) label.innerText = 'Hamle';
+    el.innerText = gameMoves;
+    el.style.color = gameMoves <= 5 ? '#e11d48' : '';
+    el.classList.remove('candy-time-urgent');
+  }
+}
 
 function levelTarget(l) { return 500 * l + 250 * l * (l + 1); }
 function prevTarget(l) { return l <= 1 ? 0 : levelTarget(l - 1); }
@@ -1015,12 +1589,15 @@ function openCandyGame() {
   const savedMe = getSavedPlayer();
   if (nameInput && !nameInput.value && savedMe) nameInput.value = savedMe.name;
   updateWelcome();
+  updateSoundBtn();
+  lastActionTs = performance.now();
   refreshLeaderboard();
 }
 
 function closeCandyGame() {
   const modal = document.getElementById('candy-game-modal');
   if (modal) modal.classList.add('hidden');
+  clearHint();
   if (drag) {
     try { drag.el.releasePointerCapture(drag.pid); } catch (e) {}
     drag.el.classList.remove('dragging');
@@ -1041,6 +1618,8 @@ document.addEventListener('click', (e) => {
 
 function initCandyGame() {
   gameEpoch++;
+  clearHint();
+  stopGameTimer();
   gameScore = 0;
   gameMoves = START_MOVES;
   gameLevel = 1;
@@ -1049,6 +1628,11 @@ function initCandyGame() {
   gameOver = false;
   savedThisRun = false;
   drag = null;
+  gameMode = null;
+  gameStarted = false;
+  timeLeft = SPEED_SECONDS;
+  timerPaused = false;
+  pendingTimeUp = false;
 
   buildGridIfNeeded();
   clearFx();
@@ -1059,17 +1643,21 @@ function initCandyGame() {
   renderTypesRow(null);
   renderLeaderboard();
   resetSaveUi();
-  setStatus('İki komşu şekere tıklayın ya da sürükleyin');
+  showModeOverlay();
+  setStatus('Bir oyun modu seç ve başla!');
 }
 
 function generateBoard(forceType, minCount) {
   let attempts = 0;
   do {
     board = [];
+    special = [];
     for (let r = 0; r < ROWS; r++) {
       const row = [];
-      for (let c = 0; c < COLS; c++) row.push(randomCandy());
+      const srow = [];
+      for (let c = 0; c < COLS; c++) { row.push(randomCandy()); srow.push(null); }
       board.push(row);
+      special.push(srow);
     }
     if (forceType !== undefined && forceType !== null && attempts < 400) {
       let count = 0;
@@ -1110,21 +1698,36 @@ function buildGridIfNeeded() {
 function paintCell(r, c) {
   const el = cellEl(r, c);
   const v = board[r][c];
-  el.classList.remove('popping', 'falling', 'selected');
-  if (el.dataset.t !== undefined && CANDY_TYPES[el.dataset.t]) {
-    const old = CANDY_TYPES[el.dataset.t];
-    el.classList.remove(old.bg, old.border);
-  }
+  const sp = special[r][c];
+  el.classList.remove('popping', 'falling', 'selected', 'hint', 'shuffling', 'shuffle-land', 'is-bomb');
+  if (el._cls) { el.classList.remove.apply(el.classList, el._cls); el._cls = null; }
+  delete el.dataset.sp;
   if (v === null || v === undefined) {
     delete el.dataset.t;
     el.innerHTML = '';
     return;
   }
+  if (v === BOMB_ID) {
+    el.dataset.t = v;
+    el.dataset.sp = 'bomb';
+    el.classList.add('is-bomb');
+    el.setAttribute('aria-label', 'Gökkuşağı Bombası');
+    el.innerHTML = '<span class="sp-bomb" aria-hidden="true"></span>';
+    return;
+  }
   const type = CANDY_TYPES[v];
   el.dataset.t = v;
+  el._cls = [type.bg, type.border];
   el.classList.add(type.bg, type.border);
-  el.setAttribute('aria-label', type.name);
-  el.innerHTML = candySvg(v);
+  let html = candySvg(v);
+  let label = type.name;
+  if (sp === 'stripeH' || sp === 'stripeV') {
+    el.dataset.sp = sp;
+    html += '<span class="sp-stripe ' + (sp === 'stripeH' ? 'sp-stripe-h' : 'sp-stripe-v') + '" aria-hidden="true"></span>';
+    label += sp === 'stripeH' ? ' (Çizgili Şeker, satır)' : ' (Çizgili Şeker, sütun)';
+  }
+  el.setAttribute('aria-label', label);
+  el.innerHTML = html;
 }
 
 function paintAll(falls) {
@@ -1156,9 +1759,7 @@ function updateHud() {
   const pct = Math.max(0, Math.min(1, (gameScore - prev) / (target - prev)));
   document.getElementById('game-level').innerText = gameLevel;
   document.getElementById('game-score').innerText = gameScore;
-  const movesEl = document.getElementById('game-moves');
-  movesEl.innerText = gameMoves;
-  movesEl.style.color = gameMoves <= 5 ? '#e11d48' : '';
+  renderMovesOrTime();
   document.getElementById('game-target').innerText = target;
   document.getElementById('game-progress-text').innerText = gameScore + ' / ' + target;
   document.getElementById('game-progress-bar').style.width = (pct * 100).toFixed(1) + '%';
@@ -1186,7 +1787,7 @@ function clearSelection() {
 }
 
 function tapCell(r, c) {
-  if (isProcessing || gameOver) return;
+  if (isProcessing || gameOver || !gameStarted) return;
   if (!selectedCell) {
     selectedCell = { r, c };
     cellEl(r, c).classList.add('selected');
@@ -1209,8 +1810,11 @@ function tapCell(r, c) {
 function onGridPointerDown(e) {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   const el = e.target.closest ? e.target.closest('.candy-cell') : null;
-  if (!el || isProcessing || gameOver || drag) return;
+  if (!el || isProcessing || gameOver || !gameStarted || drag) return;
   e.preventDefault();
+  SFX.unlock();
+  clearHint();
+  lastActionTs = performance.now();
   drag = { r: +el.dataset.r, c: +el.dataset.c, el, pid: e.pointerId, sx: e.clientX, sy: e.clientY, step: cellStep(), swiped: false };
   try { el.setPointerCapture(e.pointerId); } catch (err) {}
   el.classList.add('dragging');
@@ -1265,21 +1869,24 @@ function swapValues(r1, c1, r2, c2) {
   const tmp = board[r1][c1];
   board[r1][c1] = board[r2][c2];
   board[r2][c2] = tmp;
+  const ts = special[r1][c1];
+  special[r1][c1] = special[r2][c2];
+  special[r2][c2] = ts;
 }
 
 async function attemptSwap(r1, c1, r2, c2) {
-  if (isProcessing || gameOver) return;
+  if (isProcessing || gameOver || !gameStarted) return;
   const ep = gameEpoch;
   isProcessing = true;
+  clearHint();
+  lastActionTs = performance.now();
   clearSelection();
   try {
     const a = cellEl(r1, c1), b = cellEl(r2, c2);
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     const dx = rb.left - ra.left, dy = rb.top - ra.top;
 
-    swapValues(r1, c1, r2, c2);
-    const valid = checkMatches().length > 0;
-    swapValues(r1, c1, r2, c2);
+    const plan = analyzeSwap(r1, c1, r2, c2);
 
     [a, b].forEach(el => {
       el.classList.remove('dragging');
@@ -1288,19 +1895,21 @@ async function attemptSwap(r1, c1, r2, c2) {
     });
     a.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     b.style.transform = 'translate(' + (-dx) + 'px,' + (-dy) + 'px)';
+    SFX.swap();
     await delay(210);
     if (ep !== gameEpoch) return;
 
-    if (valid) {
+    if (plan.valid) {
       swapValues(r1, c1, r2, c2);
       resetCellStyle(a); resetCellStyle(b);
       paintCell(r1, c1); paintCell(r2, c2);
-      gameMoves--;
+      if (gameMode === 'classic') gameMoves--;
       updateHud();
-      await resolveMatches(ep);
+      await resolveMatches(ep, plan);
       if (ep !== gameEpoch) return;
       await afterTurn(ep);
     } else {
+      SFX.invalid();
       await delay(70);
       if (ep !== gameEpoch) return;
       a.style.transform = '';
@@ -1311,68 +1920,32 @@ async function attemptSwap(r1, c1, r2, c2) {
       setStatus('Eşleşme yok! Şekerler yerine döndü.');
     }
   } finally {
-    if (ep === gameEpoch) isProcessing = false;
+    if (ep === gameEpoch) {
+      isProcessing = false;
+      lastActionTs = performance.now();
+      if (pendingTimeUp) {
+        pendingTimeUp = false;
+        if (gameMode === 'speed' && timeLeft <= 0 && !gameOver) endGame();
+      }
+    }
   }
 }
 
 function checkMatches() {
-  const matchedCoords = [];
-  const matchSet = new Set();
-
-  for (let r = 0; r < ROWS; r++) {
-    let matchLength = 1;
-    for (let c = 0; c < COLS; c++) {
-      const current = board[r][c];
-      const next = c < COLS - 1 ? board[r][c + 1] : -1;
-      if (current !== null && current === next) {
-        matchLength++;
-      } else {
-        if (matchLength >= 3) {
-          for (let i = 0; i < matchLength; i++) matchSet.add(r + ',' + (c - i));
-        }
-        matchLength = 1;
-      }
-    }
-  }
-
-  for (let c = 0; c < COLS; c++) {
-    let matchLength = 1;
-    for (let r = 0; r < ROWS; r++) {
-      const current = board[r][c];
-      const next = r < ROWS - 1 ? board[r + 1][c] : -1;
-      if (current !== null && current === next) {
-        matchLength++;
-      } else {
-        if (matchLength >= 3) {
-          for (let i = 0; i < matchLength; i++) matchSet.add((r - i) + ',' + c);
-        }
-        matchLength = 1;
-      }
-    }
-  }
-
-  matchSet.forEach(key => {
-    const [r, c] = key.split(',').map(Number);
-    matchedCoords.push({ r, c });
-  });
-  return matchedCoords;
+  const seen = new Set();
+  const out = [];
+  findRuns().forEach(run => run.cells.forEach(p => {
+    const k = p.r + ',' + p.c;
+    if (!seen.has(k)) { seen.add(k); out.push({ r: p.r, c: p.c }); }
+  }));
+  return out;
 }
 
 function hasPossibleMove() {
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      if (c < COLS - 1) {
-        swapValues(r, c, r, c + 1);
-        const ok = checkMatches().length > 0;
-        swapValues(r, c, r, c + 1);
-        if (ok) return true;
-      }
-      if (r < ROWS - 1) {
-        swapValues(r, c, r + 1, c);
-        const ok = checkMatches().length > 0;
-        swapValues(r, c, r + 1, c);
-        if (ok) return true;
-      }
+      if (c < COLS - 1 && isValidSwap(r, c, r, c + 1)) return true;
+      if (r < ROWS - 1 && isValidSwap(r, c, r + 1, c)) return true;
     }
   }
   return false;
@@ -1387,7 +1960,9 @@ function applyGravity() {
       if (board[r][c] !== null) {
         if (emptyRow !== r) {
           board[emptyRow][c] = board[r][c];
+          special[emptyRow][c] = special[r][c];
           board[r][c] = null;
+          special[r][c] = null;
           falls[emptyRow][c] = emptyRow - r;
         }
         emptyRow--;
@@ -1396,6 +1971,7 @@ function applyGravity() {
     const newCount = emptyRow + 1;
     for (let r = emptyRow; r >= 0; r--) {
       board[r][c] = randomCandy();
+      special[r][c] = null;
       falls[r][c] = newCount;
     }
   }
@@ -1430,36 +2006,112 @@ function groupMatches(matches) {
   return groups;
 }
 
-async function resolveMatches(ep) {
-  let matches = checkMatches();
+async function resolveMatches(ep, swapInfo) {
   let combo = 1;
-  while (matches.length > 0) {
-    const groups = groupMatches(matches);
-    let points = 0;
-    groups.forEach(g => {
-      g.points = g.cells.length * POINTS_PER_CANDY + (g.type === RAINBOW_ID ? g.cells.length * RAINBOW_BONUS : 0);
-      points += g.points;
-    });
-    gameScore += points;
-    updateHud();
-    setStatus(combo > 1 ? 'Kombo! ' + combo + 'x (+' + points + ' Puan)' : 'Harika! +' + points + ' Puan!');
+  let first = true;
+  while (true) {
+    const runs = findRuns();
+    const seeds = new Set();
+    const runCells = [];
+    runs.forEach(run => run.cells.forEach(p => {
+      const k = p.r + ',' + p.c;
+      if (!seeds.has(k)) { seeds.add(k); runCells.push(p); }
+    }));
+    let bombTargets = null;
+    if (first && swapInfo && swapInfo.seeds) {
+      swapInfo.seeds.forEach(k => seeds.add(k));
+      bombTargets = swapInfo.bombTargets;
+    }
+    if (seeds.size === 0) break;
 
-    matches.forEach(({ r, c }) => {
-      cellEl(r, c).classList.add('popping');
-      burstAt(r, c, board[r][c], combo > 1 ? 16 : 12);
+    // Yeni özel şekerler ve patlayacak hücreler
+    const spawns = planSpawns(runs, first && swapInfo ? swapInfo.cells : null);
+    const exp = expandClear(seeds, bombTargets);
+    const clear = exp.clear;
+    spawns.forEach((s, k) => clear.delete(k));
+
+    // Puan (kombo çarpanı = kaçıncı ardışık eşleşme olduğu)
+    const cellVal = (r, c) => {
+      const v = board[r][c];
+      return POINTS_PER_CANDY + (v === RAINBOW_ID ? RAINBOW_BONUS : 0) + (v === BOMB_ID ? 20 : 0);
+    };
+    const groups = groupMatches(runCells);
+    const grouped = new Set();
+    groups.forEach(g => {
+      let pts = 0;
+      g.cells.forEach(p => {
+        const k = p.r + ',' + p.c;
+        if (clear.has(k)) { pts += cellVal(p.r, p.c); grouped.add(k); }
+      });
+      g.points = pts * combo;
     });
-    groups.forEach(g => showFloatingScore(g, combo));
+    let extra = 0;
+    const extraCells = [];
+    clear.forEach(k => {
+      if (grouped.has(k)) return;
+      const p = k.split(',');
+      const r = +p[0], c = +p[1];
+      extra += cellVal(r, c);
+      extraCells.push({ r, c });
+    });
+    let total = extra * combo;
+    groups.forEach(g => { total += g.points; });
+    gameScore += total;
+
+    // Kombo yazısı + Hız Modu süre bonusu
+    if (combo >= 2) {
+      let bonus = 0;
+      if (gameMode === 'speed') { timeLeft += COMBO_BONUS_SECONDS; bonus = COMBO_BONUS_SECONDS; }
+      showComboText(combo, bonus);
+      SFX.combo(combo);
+    }
+    updateHud();
+    let msg = combo > 1 ? 'Kombo! ' + combo + 'x (+' + total + ' Puan)' : 'Harika! +' + total + ' Puan!';
+    if (spawns.size) msg += ' ✨ Özel şeker!';
+    setStatus(msg);
+
+    // Efektler ve sesler
+    let hasBomb = false, hasStripe = false;
+    exp.activated.forEach(a => {
+      if (a.kind === 'bomb') hasBomb = true;
+      else { hasStripe = true; showBeam(a.kind, a.r, a.c); }
+    });
+    if (hasBomb) { showBombFlash(); SFX.bomb(); }
+    else if (hasStripe) SFX.stripe();
+    const per = clear.size > 16 ? 5 : (combo > 1 ? 14 : 11);
+    clear.forEach(k => {
+      const p = k.split(',');
+      const r = +p[0], c = +p[1];
+      cellEl(r, c).classList.add('popping');
+      burstAt(r, c, board[r][c], per);
+    });
+    spawns.forEach(s => {
+      showSpawnRing(s.r, s.c);
+      burstAt(s.r, s.c, s.kind === 'bomb' ? BOMB_ID : s.type, 14);
+    });
+    if (spawns.size) SFX.special();
+    SFX.pop(clear.size, combo);
+    groups.forEach(g => { if (g.points > 0) showFloatingScore(g, combo); });
+    if (extra > 0) showFloatingScore({ cells: extraCells, points: extra * combo }, combo);
     await delay(280);
     if (ep !== gameEpoch) return;
 
-    matches.forEach(({ r, c }) => { board[r][c] = null; });
+    clear.forEach(k => {
+      const p = k.split(',');
+      board[+p[0]][+p[1]] = null;
+      special[+p[0]][+p[1]] = null;
+    });
+    spawns.forEach(s => {
+      board[s.r][s.c] = s.kind === 'bomb' ? BOMB_ID : s.type;
+      special[s.r][s.c] = s.kind;
+    });
     const falls = applyGravity();
     paintAll(falls);
     await delay(350);
     if (ep !== gameEpoch) return;
 
     combo++;
-    matches = checkMatches();
+    first = false;
   }
 }
 
@@ -1493,18 +2145,21 @@ function burstAt(r, c, typeId, count) {
   const env = fxEnsureCanvas();
   if (!env || typeId === null || typeId === undefined) return;
   const pos = cellCenterInWrapper(r, c, env.wrap);
-  const colors = CANDY_FX[typeId] || CANDY_FX[0];
-  for (let i = 0; i < count; i++) {
+  const colors = typeId === BOMB_ID ? CANDY_FX[RAINBOW_ID] : (CANDY_FX[typeId] || CANDY_FX[0]);
+  const n = Math.max(0, Math.min(count, MAX_FX_PARTICLES - fxParticles.length));
+  for (let i = 0; i < n; i++) {
     const ang = Math.random() * Math.PI * 2;
-    const sp = 1.4 + Math.random() * 3.6;
+    const sp = 1.2 + Math.random() * 3.8;
+    const roll = Math.random();
     fxParticles.push({
-      x: pos.x, y: pos.y,
-      vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1,
-      size: 2 + Math.random() * 3.2,
-      life: 0, max: 30 + Math.random() * 22,
+      x: pos.x + (Math.random() - 0.5) * 6, y: pos.y + (Math.random() - 0.5) * 6,
+      vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1.2,
+      size: 1.5 + Math.random() * 2.6,
+      life: 0, max: 34 + Math.random() * 28,
       color: colors[Math.floor(Math.random() * colors.length)],
-      shape: Math.random() < 0.4 ? 'rect' : (Math.random() < 0.5 ? 'star' : 'circle'),
-      rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4
+      shape: roll < 0.55 ? 'sparkle' : (roll < 0.8 ? 'circle' : 'rect'),
+      rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4,
+      tw: Math.random() * Math.PI * 2
     });
   }
   if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop);
@@ -1519,11 +2174,12 @@ function fxLoop() {
     const p = fxParticles[i];
     p.life++;
     if (p.life > p.max) { fxParticles.splice(i, 1); continue; }
-    p.vy += 0.11; p.vx *= 0.985; p.vy *= 0.99;
+    p.vy += p.shape === 'sparkle' ? 0.07 : 0.11;
+    p.vx *= 0.985; p.vy *= 0.99;
     p.x += p.vx; p.y += p.vy; p.rot += p.vr;
     const a = 1 - p.life / p.max;
     cx.save();
-    cx.globalAlpha = Math.max(0, a);
+    cx.globalAlpha = Math.max(0, a * (p.shape === 'sparkle' ? 0.65 + 0.35 * Math.sin(p.life * 0.55 + p.tw) : 1));
     cx.shadowColor = p.color;
     cx.shadowBlur = 8;
     cx.fillStyle = p.color;
@@ -1532,14 +2188,15 @@ function fxLoop() {
     const s = p.size * (0.5 + a * 0.7);
     if (p.shape === 'rect') {
       cx.fillRect(-s, -s * 0.5, s * 2, s);
-    } else if (p.shape === 'star') {
+    } else if (p.shape === 'sparkle') {
+      // dört kollu pırıltı
+      const L = s * 2.6, W = s * 0.5;
       cx.beginPath();
-      for (let k = 0; k < 4; k++) {
-        const ang = k * Math.PI / 2;
-        cx.moveTo(0, 0);
-        cx.lineTo(Math.cos(ang) * s * 1.8, Math.sin(ang) * s * 1.8);
-        cx.lineTo(Math.cos(ang + Math.PI / 4) * s * 0.5, Math.sin(ang + Math.PI / 4) * s * 0.5);
-      }
+      cx.moveTo(0, -L);
+      cx.quadraticCurveTo(W, -W, L, 0);
+      cx.quadraticCurveTo(W, W, 0, L);
+      cx.quadraticCurveTo(-W, W, -L, 0);
+      cx.quadraticCurveTo(-W, -W, 0, -L);
       cx.fill();
     } else {
       cx.beginPath(); cx.arc(0, 0, s, 0, Math.PI * 2); cx.fill();
@@ -1585,24 +2242,27 @@ function clearFx() {
 async function afterTurn(ep) {
   let leveled = false;
   let lastUnlocked = null;
-  while (gameScore >= levelTarget(gameLevel)) {
-    const unlocked = await levelUp(ep);
-    if (ep !== gameEpoch) return;
-    leveled = true;
-    if (unlocked) lastUnlocked = unlocked;
+  if (gameScore >= levelTarget(gameLevel)) {
+    timerPaused = true;   // kutlama sırasında Hız Modu süresi akmaz
+    try {
+      while (gameScore >= levelTarget(gameLevel)) {
+        const unlocked = await levelUp(ep);
+        if (ep !== gameEpoch) return;
+        leveled = true;
+        if (unlocked) lastUnlocked = unlocked;
+      }
+      if (leveled) {
+        await refreshBoardForLevel(ep, lastUnlocked);
+        if (ep !== gameEpoch) return;
+      }
+    } finally {
+      if (ep === gameEpoch) timerPaused = false;
+    }
   }
-  if (leveled) {
-    await refreshBoardForLevel(ep, lastUnlocked);
-    if (ep !== gameEpoch) return;
-  }
-  if (gameMoves <= 0) { endGame(); return; }
+  if (gameMode === 'classic' && gameMoves <= 0) { endGame(); return; }
+  if (gameMode === 'speed' && timeLeft <= 0) { endGame(); return; }
   if (!leveled && !hasPossibleMove()) {
-    generateBoard();
-    const all = [];
-    for (let r = 0; r < ROWS; r++) all.push(new Array(COLS).fill(1));
-    paintAll(all);
-    setStatus('Hamle kalmadı, şekerler karıştırıldı! 🔀');
-    await delay(350);
+    await autoShuffle(ep);
   }
 }
 
@@ -1630,14 +2290,18 @@ async function levelUp(ep) {
   const prevCount = activeTypeCount();
   gameLevel++;
   const newCount = activeTypeCount();
-  const segment = levelTarget(gameLevel) - levelTarget(gameLevel - 1);
-  const avg = AVG_POINTS_PER_MOVE[Math.min(8, Math.max(4, newCount))] || 35;
-  const bonus = Math.max(12, Math.round(0.9 * segment / avg));
-  gameMoves += bonus;
+  let bonus = 0;
+  if (gameMode !== 'speed') {
+    const segment = levelTarget(gameLevel) - levelTarget(gameLevel - 1);
+    const avg = AVG_POINTS_PER_MOVE[Math.min(8, Math.max(4, newCount))] || 35;
+    bonus = Math.max(12, Math.round(0.9 * segment / avg));
+    gameMoves += bonus;
+  }
   const unlocked = newCount > prevCount ? CANDY_TYPES[newCount - 1] : null;
   updateHud();
   renderTypesRow(unlocked ? unlocked.id : null);
-  setStatus('🎉 Seviye ' + gameLevel + '! +' + bonus + ' hamle');
+  setStatus('🎉 Seviye ' + gameLevel + '!' + (bonus ? ' +' + bonus + ' hamle' : ''));
+  SFX.levelUp();
   await showLevelCelebration(gameLevel, bonus, unlocked);
   return unlocked;
 }
@@ -1670,7 +2334,7 @@ async function showLevelCelebration(level, bonus, unlocked) {
   const ep = gameEpoch;
   const ov = document.getElementById('candy-level-overlay');
   document.getElementById('level-up-title').innerText = 'SEVİYE ' + level + '!';
-  document.getElementById('level-up-sub').innerText = '+' + bonus + ' hamle • Yeni hedef: ' + levelTarget(level) + ' puan';
+  document.getElementById('level-up-sub').innerText = (bonus > 0 ? '+' + bonus + ' hamle • ' : '') + 'Yeni hedef: ' + levelTarget(level) + ' puan';
   const nw = document.getElementById('level-up-new');
   if (unlocked) {
     nw.innerHTML = '<span class="inline-block w-8 h-8">' + candySvg(unlocked.id) + '</span><span>Yeni şeker: ' + unlocked.name + '</span>';
@@ -1686,8 +2350,13 @@ async function showLevelCelebration(level, bonus, unlocked) {
 }
 
 function endGame() {
+  if (gameOver) return;
   gameOver = true;
-  setStatus('Oyun bitti! ' + gameScore + ' puan • Seviye ' + gameLevel + ' — skorunu kaydedebilirsin.');
+  clearHint();
+  stopGameTimer();
+  renderMovesOrTime();
+  SFX.gameOver();
+  setStatus((gameMode === 'speed' ? 'Süre doldu! ' : 'Oyun bitti! ') + gameScore + ' puan • Seviye ' + gameLevel + ' — skorunu kaydedebilirsin.');
   const btn = document.getElementById('candy-save-btn');
   if (btn && !savedThisRun) btn.classList.add('animate-pulse');
   const input = document.getElementById('candy-player-name');
@@ -2523,6 +3192,7 @@ async function handleChatSubmit(e) {
 // ==========================================
 function initPortfolioApp() {
   ensureSharedWidgets();
+  updateSoundBtn();
   initAdminTriggers();
   applyTheme(true);
   initOnePageNav();
