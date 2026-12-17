@@ -2615,6 +2615,55 @@ async function saveCandyScore(e) {
 }
 
 // ==========================================
+// ZİYARETÇİ SAYACI (site_visits)
+// Sayı ziyaretçilere gösterilmez, yalnızca Admin Panelinde görünür
+// ==========================================
+const VISITS_TABLE = 'site_visits';
+const VISIT_FLAG = 'siteVisitCounted';
+let visitPromise = Promise.resolve();
+
+async function recordVisit() {
+  if (!sb) return;
+  try {
+    if (sessionStorage.getItem(VISIT_FLAG)) return;   // bu oturumda zaten sayıldı
+    sessionStorage.setItem(VISIT_FLAG, '1');          // istek sürerken çift kaydı önler
+  } catch (e) {}
+  try {
+    const { error } = await sb.from(VISITS_TABLE).insert({});
+    if (error) throw error;
+  } catch (err) {
+    console.warn('Ziyaret kaydedilemedi:', err);
+    try { sessionStorage.removeItem(VISIT_FLAG); } catch (e) {}   // sonraki sayfada tekrar dene
+  }
+}
+
+async function loadVisitStats() {
+  const totalEl = document.getElementById('admin-visit-total');
+  const todayEl = document.getElementById('admin-visit-today');
+  if (!totalEl || !todayEl) return;
+  totalEl.textContent = todayEl.textContent = '…';
+  if (!sb) { totalEl.textContent = todayEl.textContent = '-'; return; }
+
+  await visitPromise;   // kendi ziyaretin de sayıya dahil olsun
+  const count = () => sb.from(VISITS_TABLE).select('id', { count: 'exact', head: true });
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);   // cihazın saatine göre bugün 00:00
+
+  try {
+    const [total, today] = await Promise.all([
+      count(),
+      count().gte('created_at', startOfToday.toISOString())
+    ]);
+    if (total.error || today.error) throw total.error || today.error;
+    totalEl.textContent = total.count;
+    todayEl.textContent = today.count;
+  } catch (err) {
+    console.warn('Ziyaretçi sayısı alınamadı:', err);
+    totalEl.textContent = todayEl.textContent = '-';
+  }
+}
+
+// ==========================================
 // GİZLİ YÖNETİCİ (ADMIN) PANELİ
 // ==========================================
 const ADMIN_PASSWORD = 'Admin2026';
@@ -2653,6 +2702,10 @@ function ensureAdminModal() {
         <div id="admin-login-error" role="alert" class="hidden mt-2 px-3 py-2 rounded-xl text-[11px] font-semibold border bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-200 dark:border-red-500/60">Şifre hatalı.</div>
 
         <div id="admin-content" class="hidden flex-col min-h-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl border text-xs font-bold bg-white/60 dark:bg-[#2B124C]/70 border-[#854F6C]/40">
+            <span>👥 Toplam Ziyaretçi: <span id="admin-visit-total" class="tabular-nums">…</span></span>
+            <span>Bugün: <span id="admin-visit-today" class="tabular-nums">…</span></span>
+          </div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <span id="admin-count" class="text-[11px] font-semibold text-[#854F6C] dark:text-[#DFB6B2]"></span>
             <button type="button" id="admin-refresh-btn" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DFB6B2] hover:bg-[#854F6C] hover:text-white dark:bg-[#2B124C] dark:hover:bg-[#854F6C]">Yenile</button>
@@ -2721,6 +2774,7 @@ function adminMessage(text) {
 }
 
 async function loadAdminRows() {
+  loadVisitStats();
   if (!sb) { adminRows = []; renderAdminList(); adminMessage('Supabase bağlantısı yok.'); return; }
   adminMessage('Kayıtlar yükleniyor…');
   try {
@@ -3191,6 +3245,7 @@ async function handleChatSubmit(e) {
 // BAŞLATMA (TEK SAYFA)
 // ==========================================
 function initPortfolioApp() {
+  visitPromise = recordVisit();
   ensureSharedWidgets();
   updateSoundBtn();
   initAdminTriggers();
