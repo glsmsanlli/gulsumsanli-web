@@ -1728,52 +1728,65 @@ function writePending(list) {
   try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch (e) {}
 }
 
+// Kuyrukta oyuncu başına tek kayıt tutulur (en güncel ve en yüksek skor)
+function queueScore(final) {
+  const name = getCurrentName();
+  if (!name || gameScore <= 0) return;
+  const entry = { name: name, score: gameScore, level: gameLevel, final: !!final };
+  const list = readPending();
+  const higher = list.find(e => e.name === name && e.score > entry.score);
+  if (higher) { higher.final = higher.final || entry.final; writePending(list); return flushPendingScores(); }
+  writePending(list.filter(e => e.name !== name).concat(entry));
+  flushPendingScores();
+}
+
 function autoSaveFinalScore() {
   if (savedThisRun) return;
   savedThisRun = true;
   clearSavedGame();
   if (gameScore <= 0) return;
-  writePending(readPending().concat({ name: getCurrentName(), score: gameScore, level: gameLevel }));
   showResumeBanner('Skorun kaydediliyor…');
-  flushPendingScores();
+  queueScore(true);
 }
 
-// Aynı isme tek satır izni varsa (23505) yalnızca daha yüksek skor güncellenir
-async function insertScore(entry) {
-  try {
-    const row = await postScoreToServer(entry);
-    return { id: row.id };
-  } catch (err) {
-    if (err.code !== '23505') throw err;
-    const { data, error } = await sb.from(BACKEND.scoresTable)
-      .update({ score: entry.score, level: entry.level })
-      .eq('name', entry.name).lt('score', entry.score).select('id');
-    if (error) throw error;
-    return data && data.length ? { id: data[0].id } : { kept: true };
-  }
+// Oyuncunun satırı yoksa eklenir, varsa yalnızca skor yükseldiyse güncellenir
+async function upsertScore(entry) {
+  const found = await sb.from(BACKEND.scoresTable)
+    .select('id,score,level').eq('name', entry.name)
+    .order('score', { ascending: false }).limit(1);
+  if (found.error) throw found.error;
+  const row = found.data && found.data[0];
+  if (!row) return { id: (await postScoreToServer(entry)).id };
+  if (row.score > entry.score) return { id: row.id, kept: true };
+  if (row.score === entry.score && row.level >= entry.level) return { id: row.id };
+  if (!await updateScoreOnServer(row.id, entry)) throw new Error('Güncelleme izni yok (Supabase UPDATE politikası)');
+  return { id: row.id };
 }
 
 async function flushPendingScores() {
   if (flushingScores || !readPending().length) return;
   flushingScores = true;
+  let entry;
   try {
     if (!sb) throw new Error('Supabase bağlantısı yok');
-    let entry;
     while ((entry = readPending()[0])) {
-      const result = await insertScore(entry);
-      writePending(readPending().slice(1));
+      const result = await upsertScore(entry);
+      // istek sürerken daha yeni bir skor geldiyse kuyrukta kalsın
+      writePending(readPending().filter(e => !(e.name === entry.name && e.score <= entry.score && (entry.final || !e.final))));
       const me = getSavedPlayer();
       const best = me && nameKey(me.name) === nameKey(entry.name) ? Math.max(me.best, entry.score) : entry.score;
-      savePlayer(entry.name, best, result.id || (me ? me.id : null));
-      showResumeBanner(result.kept
-        ? 'Tebrikler ' + entry.name + '! Tablodaki daha yüksek skorun korundu.'
-        : 'Tebrikler ' + entry.name + '! Skorun (' + entry.score + ') liderlik tablosuna kaydedildi.');
+      savePlayer(entry.name, best, result.id);
+      if (entry.final) {
+        showResumeBanner(result.kept
+          ? 'Tebrikler ' + entry.name + '! Tablodaki daha yüksek skorun korundu.'
+          : 'Tebrikler ' + entry.name + '! Skorun (' + entry.score + ') liderlik tablosuna kaydedildi.');
+      }
       await refreshLeaderboard(result.id);
       if (isAdminOpen() && adminUnlocked) loadAdminRows();
     }
   } catch (err) {
     console.warn('Skor kaydedilemedi:', err);
-    showResumeBanner('Skor şu an kaydedilemedi, bağlantı gelince tekrar denenecek.');
+    showResumeBanner('Skor şu an kaydedilemedi, sonraki hamlede tekrar denenecek.');
   } finally {
     flushingScores = false;
   }
@@ -2117,6 +2130,7 @@ async function attemptSwap(r1, c1, r2, c2) {
       updateHud();
       await resolveMatches(ep, plan);
       if (ep !== gameEpoch) return;
+      queueScore();
       await afterTurn(ep);
     } else {
       SFX.invalid();
@@ -2500,6 +2514,7 @@ async function refreshBoardForLevel(ep, unlocked) {
 async function levelUp(ep) {
   const prevCount = activeTypeCount();
   gameLevel++;
+  queueScore();
   const newCount = activeTypeCount();
   let bonus = 0;
   if (gameMode !== 'speed') {
