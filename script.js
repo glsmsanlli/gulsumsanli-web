@@ -138,9 +138,11 @@ function ensureSharedWidgets() {
           </div>
           <div class="flex flex-wrap gap-2 mb-3">
             <button type="button" onclick="confirmNewGame()" class="flex-1 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#854F6C] hover:bg-[#522B5B] text-[#FBE4D8]">🔄 Skoru Sıfırla / Yeni Oyun</button>
-            <button type="button" onclick="showNameGate()" class="px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[#854F6C] bg-white/70 dark:bg-[#2B124C]">✏️ İsim Değiştir</button>
           </div>
-          <div id="candy-resume-banner" role="status" class="hidden mb-3 px-3 py-2 rounded-xl text-xs font-bold text-center border border-[#854F6C]/50 bg-white/70 dark:bg-[#2B124C]"></div>
+          <div class="mb-3 flex items-center gap-2 px-3 py-2 rounded-xl border border-[#854F6C]/50 bg-white/70 dark:bg-[#2B124C]">
+            <span id="candy-resume-banner" role="status" class="flex-1 min-w-0 text-xs font-bold"></span>
+            <button type="button" onclick="showNameGate()" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-[#854F6C]">✏️ İsim Değiştir</button>
+          </div>
           <div class="grid grid-cols-3 gap-2 mb-3 text-center">
             <div class="p-2.5 rounded-2xl border bg-white/70 dark:bg-[#2B124C] border-[#854F6C]">
               <span class="text-[10px] uppercase font-bold text-[#854F6C] dark:text-[#DFB6B2] block">Seviye</span>
@@ -217,17 +219,7 @@ function ensureSharedWidgets() {
               <span id="lb-source" class="ml-auto text-[10px] font-semibold opacity-80"></span>
             </h4>
             <ol id="candy-leaderboard" class="space-y-1 max-h-36 overflow-y-auto custom-scrollbar text-xs"></ol>
-            <form id="candy-save-form" onsubmit="saveCandyScore(event)" class="mt-3 flex items-center gap-2">
-              <input id="candy-player-name" type="text" maxlength="16" oninput="clearNameWarning()" placeholder="Adın" autocomplete="off" aria-label="Oyuncu adı"
-                     class="flex-1 min-w-0 px-3.5 py-2 rounded-full text-xs border outline-none bg-white/80 dark:bg-[#2B124C] text-[#190019] dark:text-[#FBE4D8] border-[#854F6C]/60 focus:border-[#854F6C] placeholder:text-[#854F6C]/70">
-              <button type="submit" id="candy-save-btn" class="px-3.5 py-2 rounded-full text-xs font-semibold transition-all shrink-0 bg-[#2B124C] hover:bg-[#190019] text-[#FBE4D8] dark:bg-[#854F6C] dark:hover:bg-[#522B5B] disabled:opacity-60">
-                Skoru Kaydet
-              </button>
-            </form>
-            <div id="candy-name-warning" role="alert" aria-live="assertive" class="hidden mt-2 flex items-start gap-2 px-3 py-2 rounded-xl text-[11px] font-semibold leading-snug border bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-200 dark:border-red-500/60">
-              <span aria-hidden="true">⚠️</span><span id="candy-name-warning-text"></span>
-            </div>
-          </div>
+                      </div>
         </div>
       </div>
     `;
@@ -1672,9 +1664,7 @@ function restoreGame() {
 
 function showResumeBanner(text) {
   const el = document.getElementById('candy-resume-banner');
-  if (!el) return;
-  el.textContent = text;
-  el.classList.toggle('hidden', !text);
+  if (el) el.textContent = text;
 }
 
 function isNameGateOpen() {
@@ -1722,7 +1712,6 @@ async function submitPlayerName(e) {
 
 function newCandyGame() {
   clearSavedGame();
-  showResumeBanner('');
   initCandyGame();
 }
 
@@ -1732,12 +1721,73 @@ function confirmNewGame() {
   newCandyGame();
 }
 
-function autoSaveFinalScore() {
-  if (gameScore <= 0) { clearSavedGame(); return; }
-  const input = document.getElementById('candy-player-name');
-  if (input) input.value = getCurrentName();
-  saveCandyScore();
+const PENDING_KEY = 'candyPendingScores';
+let flushingScores = false;
+
+function readPending() {
+  try {
+    const list = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
+    if (Array.isArray(list)) return list;
+  } catch (e) {}
+  return [];
 }
+
+function writePending(list) {
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+function autoSaveFinalScore() {
+  if (savedThisRun) return;
+  savedThisRun = true;
+  clearSavedGame();
+  if (gameScore <= 0) return;
+  writePending(readPending().concat({ name: getCurrentName(), score: gameScore, level: gameLevel }));
+  showResumeBanner('Skorun kaydediliyor…');
+  flushPendingScores();
+}
+
+// Aynı isme tek satır izni varsa (23505) yalnızca daha yüksek skor güncellenir
+async function insertScore(entry) {
+  try {
+    const row = await postScoreToServer(entry);
+    return { id: row.id };
+  } catch (err) {
+    if (err.code !== '23505') throw err;
+    const { data, error } = await sb.from(BACKEND.scoresTable)
+      .update({ score: entry.score, level: entry.level })
+      .eq('name', entry.name).lt('score', entry.score).select('id');
+    if (error) throw error;
+    return data && data.length ? { id: data[0].id } : { kept: true };
+  }
+}
+
+async function flushPendingScores() {
+  if (flushingScores || !readPending().length) return;
+  flushingScores = true;
+  try {
+    if (!sb) throw new Error('Supabase bağlantısı yok');
+    let entry;
+    while ((entry = readPending()[0])) {
+      const result = await insertScore(entry);
+      writePending(readPending().slice(1));
+      const me = getSavedPlayer();
+      const best = me && nameKey(me.name) === nameKey(entry.name) ? Math.max(me.best, entry.score) : entry.score;
+      savePlayer(entry.name, best, result.id || (me ? me.id : null));
+      showResumeBanner(result.kept
+        ? 'Tebrikler ' + entry.name + '! Tablodaki daha yüksek skorun korundu.'
+        : 'Tebrikler ' + entry.name + '! Skorun (' + entry.score + ') liderlik tablosuna kaydedildi.');
+      await refreshLeaderboard(result.id);
+      if (isAdminOpen() && adminUnlocked) loadAdminRows();
+    }
+  } catch (err) {
+    console.warn('Skor kaydedilemedi:', err);
+    showResumeBanner('Skor şu an kaydedilemedi, bağlantı gelince tekrar denenecek.');
+  } finally {
+    flushingScores = false;
+  }
+}
+
+window.addEventListener('online', flushPendingScores);
 
 window.addEventListener('pagehide', () => saveGame());
 
@@ -1748,15 +1798,15 @@ function openCandyGame() {
     initCandyGame();
     const name = getCurrentName();
     if (!name) showNameGate();
-    else if (restoreGame()) showResumeBanner('Tekrar hoş geldin ' + name + '! Kaldığın yerden devam et');
+    else if (restoreGame()) showResumeBanner('Hoş geldin ' + name + '! Kaldığın yerden devam et');
   } else {
     renderLeaderboard();
   }
   const nameInput = document.getElementById('candy-player-name');
   const savedMe = getSavedPlayer();
   if (nameInput && !nameInput.value) nameInput.value = getCurrentName() || (savedMe ? savedMe.name : '');
-  updateWelcome();
   updateSoundBtn();
+  flushPendingScores();
   lastActionTs = performance.now();
   refreshLeaderboard();
 }
@@ -2525,7 +2575,7 @@ function endGame() {
   stopGameTimer();
   renderMovesOrTime();
   SFX.gameOver();
-  setStatus((gameMode === 'speed' ? 'Süre doldu! ' : 'Oyun bitti! ') + gameScore + ' puan • Seviye ' + gameLevel + ' — skorunu kaydedebilirsin.');
+  setStatus((gameMode === 'speed' ? 'Süre doldu! ' : 'Oyun bitti! ') + gameScore + ' puan • Seviye ' + gameLevel);
   // endGame hamle işlenirken de çağrılabildiği için "bitti" kaydı doğrudan yazılır
   writeGame({ name: getCurrentName(), mode: gameMode, score: gameScore, moves: gameMoves,
     time: timeLeft, level: gameLevel, board: board.map(r => r.map(v => v === null ? 0 : v)), special: special, over: true });
@@ -2561,12 +2611,8 @@ function savePlayer(name, best, id) {
 }
 
 function updateWelcome() {
-  const el = document.getElementById('candy-welcome');
-  if (!el) return;
-  const me = getSavedPlayer();
-  if (!me) { el.classList.add('hidden'); el.textContent = ''; return; }
-  el.textContent = 'Hoş geldin ' + me.name + ' | En Yüksek Skorun: ' + me.best;
-  el.classList.remove('hidden');
+  const name = getCurrentName();
+  showResumeBanner(name ? 'Hoş geldin ' + name : '');
 }
 
 function showNameWarning(msg) {
@@ -2690,98 +2736,6 @@ function resetSaveUi() {
   if (input) input.value = getCurrentName();
   clearNameWarning();
   updateWelcome();
-}
-
-async function saveCandyScore(e) {
-  if (e) e.preventDefault();
-  if (savedThisRun) { setStatus('Bu oyunun skoru zaten kaydedildi.'); return; }
-  if (savingScore) return;
-  if (gameScore <= 0) { setStatus('Önce biraz puan topla, sonra kaydedebilirsin!'); return; }
-
-  const input = document.getElementById('candy-player-name');
-  const btn = document.getElementById('candy-save-btn');
-  const name = (input ? input.value : '').replace(/\s+/g, ' ').trim().slice(0, 16);
-  if (input) input.value = name;
-
-  if (!name) { showNameWarning(EMPTY_NAME_MSG); return; }
-  clearNameWarning();
-  if (!sb) { setStatus('Sunucuya bağlanılamadı, skor kaydedilemedi.'); return; }
-
-  const entry = { name, score: gameScore, level: gameLevel };
-
-  // Bu cihazın kayıtlı oyuncusu mu? (aynı isim = kendi kaydı, "isim alınmış" sayılmaz)
-  const me = getSavedPlayer();
-  const isMe = !!(me && nameKey(me.name) === nameKey(name));
-  if (isMe && gameScore <= me.best) {
-    clearSavedGame();
-    setStatus('Kişisel rekorun ' + me.best + ' puan — bu skor onu geçmedi, kaydedilmedi.');
-    return;
-  }
-
-  const runEpoch = gameEpoch;
-  savingScore = true;
-  if (btn) { btn.disabled = true; btn.textContent = 'Kontrol ediliyor…'; btn.classList.remove('animate-pulse'); }
-  const restoreBtn = () => {
-    if (!btn) return;
-    btn.disabled = false; btn.textContent = 'Skoru Kaydet';
-    if (gameOver) btn.classList.add('animate-pulse');
-  };
-
-  let taken = false;
-  try {
-    taken = isMe ? false : await isNameTaken(name);
-  } catch (err) {
-    console.warn('İsim kontrolü yapılamadı:', err);
-    savingScore = false;
-    if (runEpoch === gameEpoch) { restoreBtn(); setStatus('Sunucuya ulaşılamadı, skor kaydedilemedi. Lütfen tekrar dene.'); }
-    return;
-  }
-  if (taken) {
-    savingScore = false;
-    if (runEpoch === gameEpoch) { restoreBtn(); showNameWarning(DUP_NAME_MSG); }
-    return;
-  }
-  if (btn) btn.textContent = 'Kaydediliyor…';
-
-  let highlightId = null;
-  let localOnly = false;
-  let savedId = null;
-  try {
-    let row = null;
-    if (isMe) {
-      // Kendi mevcut satırını güncelle; olmazsa (silinmiş ya da güncelleme izni yok) sırayla dene
-      if (me.id != null) { try { row = await updateScoreOnServer(me.id, entry); } catch (e) { console.warn('Skor güncellenemedi:', e); } }
-      if (!row && await isNameTaken(name)) localOnly = true;
-    }
-    if (!row && !localOnly) row = await postScoreToServer(entry);
-    highlightId = row ? row.id : null;
-    savedId = row ? row.id : (isMe ? me.id : null);
-  } catch (err) {
-    savingScore = false;
-    if (err && (err.code === '23505' || err.status === 409)) {
-      if (runEpoch === gameEpoch) { restoreBtn(); showNameWarning(DUP_NAME_MSG); }
-      return;
-    }
-    console.warn('Skor sunucuya kaydedilemedi:', err);
-    if (runEpoch === gameEpoch) { restoreBtn(); setStatus('Skor sunucuya kaydedilemedi. Lütfen tekrar dene.'); }
-    return;
-  }
-
-  savingScore = false;
-  savePlayer(name, gameScore, savedId);
-  updateWelcome();
-  if (runEpoch !== gameEpoch) { refreshLeaderboard(); return; }
-  savedThisRun = true;
-  setCurrentName(name);
-  clearSavedGame();
-  if (btn) { btn.disabled = true; btn.textContent = 'Kaydedildi ✓'; }
-
-  await refreshLeaderboard(highlightId);
-  if (isAdminOpen() && adminUnlocked) loadAdminRows();
-  const rank = lbRemote ? lbRemote.findIndex(x => x.id === highlightId) : -1;
-  const where = 'Skorun ortak tabloya kaydedildi!';
-  if (localOnly) { setStatus('Yeni rekorun bu cihazda kaydedildi, ancak ortak tabloda güncellenemedi.'); return; }
-  setStatus(rank >= 0 ? where + ' Sıralaman: ' + (rank + 1) + '. 🏆' : where + ' (İlk 10\'a giremedi.)');
 }
 
 // ==========================================
