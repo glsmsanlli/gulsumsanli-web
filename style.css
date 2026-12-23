@@ -42,8 +42,6 @@
     0 0 20px rgba(168, 85, 247, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
     inset 1px 0 0 rgba(255, 255, 255, 0.50);
-  --ai-bubble-bg: linear-gradient(135deg, rgba(38, 22, 68, 0.86) 0%, rgba(20, 12, 36, 0.78) 100%);
-  --ai-window-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(243, 232, 255, 0.70) 100%);
   --noise-opacity: 0.02;
 }
 
@@ -83,8 +81,6 @@ html.dark {
     0 0 24px rgba(168, 85, 247, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.20),
     inset 1px 0 0 rgba(255, 255, 255, 0.08);
-  --ai-bubble-bg: linear-gradient(135deg, rgba(50, 30, 88, 0.76) 0%, rgba(20, 12, 36, 0.68) 100%);
-  --ai-window-bg: linear-gradient(135deg, rgba(44, 26, 76, 0.74) 0%, rgba(20, 12, 36, 0.68) 100%);
   --noise-opacity: 0.035;
 }
 
@@ -805,8 +801,6 @@ footer {
   }
   body::before,
   #main-nav,
-  #ai-fab-wrap,
-  #ai-chat-window,
   #candy-game-modal,
   #cmd-overlay,
   #cmd-toast,
@@ -916,164 +910,7 @@ footer {
   100% { transform: translateY(380px) rotate(540deg); opacity: 0; }
 }
 
-/* AI Asistan Baloncuğu ve Sohbet Penceresi */
-#ai-fab-wrap { z-index: 10000 !important; }
-#ai-chat-fab {
-  position: relative;
-  z-index: 10000 !important;
-  pointer-events: auto !important;
-}
-#ai-greeting-bubble {
-  background: var(--ai-bubble-bg) !important;
-  color: #f8f5ff !important;
-  border: 1px solid rgba(168, 85, 247, 0.42) !important;
-  border-top-color: rgba(255, 255, 255, 0.16) !important;
-  border-left-color: rgba(255, 255, 255, 0.16) !important;
-  opacity: 1 !important;
-  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
-  backdrop-filter: blur(18px) saturate(140%) !important;
-  box-shadow:
-    0 14px 36px rgba(10, 4, 24, 0.48),
-    0 0 18px rgba(168, 85, 247, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.20),
-    inset 1px 0 0 rgba(255, 255, 255, 0.09) !important;
-  animation: bubbleFloat 3.2s ease-in-out infinite !important;
-  transition: box-shadow 0.28s ease, border-color 0.28s ease !important;
-  max-width: min(340px, calc(100vw - 48px));
-  position: relative;
-  z-index: 10002;
-  pointer-events: auto !important;
-}
-#ai-greeting-bubble:hover {
-  border-color: rgba(168, 85, 247, 0.62) !important;
-  border-top-color: rgba(255, 255, 255, 0.26) !important;
-  border-left-color: rgba(255, 255, 255, 0.24) !important;
-  box-shadow:
-    0 18px 42px rgba(10, 4, 24, 0.56),
-    0 0 28px rgba(168, 85, 247, 0.30),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 1px 0 0 rgba(255, 255, 255, 0.12) !important;
-}
-@keyframes bubbleFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@media (prefers-reduced-motion: reduce) { #ai-greeting-bubble { animation: none !important; } }
-
-#ai-chat-window {
-  z-index: 10001 !important;
-  pointer-events: auto !important;
-  background: var(--ai-window-bg) !important;
-  border: 1px solid var(--card-border) !important;
-  border-top-color: var(--card-border-light) !important;
-  border-left-color: var(--card-border-light) !important;
-  box-shadow: var(--card-shadow) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
-  backdrop-filter: blur(18px) saturate(140%) !important;
-}
-.dark #ai-chat-window {
-  background: var(--ai-window-bg) !important;
-  border-color: var(--card-border) !important;
-  border-top-color: var(--card-border-light) !important;
-  border-left-color: var(--card-border-light) !important;
-  box-shadow: var(--card-shadow) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
-  backdrop-filter: blur(18px) saturate(140%) !important;
-}
-#ai-chat-window * { pointer-events: auto; }
-.chat-strong { font-weight: 700; color: #140c24; }
-.dark .chat-strong { color: #f8f5ff; }
-.chat-link { font-weight: 700; text-decoration: underline; color: #7e22ce; word-break: break-word; }
-.chat-link:hover { opacity: .8; }
-.dark .chat-link { color: #d8b4fe; }
-#ai-chat-messages .chat-strong,
-#ai-chat-messages .chat-link { pointer-events: auto; }
-.dark .dark-text-cream { color: #f8f5ff !important; }
-
-#ai-chat-messages::-webkit-scrollbar { width: 4px; }
-#ai-chat-messages::-webkit-scrollbar-track { background: transparent; }
-#ai-chat-messages::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.4); border-radius: 2px; }
-#ai-chat-quick-replies {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-}
-#ai-chat-quick-replies::-webkit-scrollbar { display: none; height: 0; width: 0; }
-#ai-chat-quick-replies.is-dragging {
-  cursor: grabbing !important;
-  scroll-behavior: auto !important;
-  user-select: none;
-}
-.qr-nav-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 28px;
-  border: none;
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.65);
-  color: #7e22ce;
-  transition: all .18s;
-  flex-shrink: 0;
-  padding: 0;
-  z-index: 2;
-}
-.dark .qr-nav-arrow {
-  background: rgba(30, 18, 54, 0.8);
-  color: #d8b4fe;
-}
-.qr-nav-arrow:hover { background: #a855f7; color: #ffffff; }
-.qr-nav-left { border-right: 1px solid rgba(168, 85, 247, 0.2); }
-.qr-nav-right { border-left: 1px solid rgba(168, 85, 247, 0.2); }
-@media (max-width: 640px), (pointer: coarse) {
-  .qr-nav-arrow { display: none !important; }
-}
-.quick-reply-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 11px;
-  border-radius: 9999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  border: 1px solid rgba(168, 85, 247, 0.45);
-  cursor: pointer;
-  transition: all .18s;
-  background: rgba(255, 255, 255, 0.78);
-  color: #140c24;
-  white-space: nowrap;
-  flex-shrink: 0;
-  user-select: none;
-}
-.dark .quick-reply-btn {
-  background: rgba(20, 12, 36, 0.85);
-  color: #f8f5ff;
-  border-color: rgba(168, 85, 247, 0.55);
-}
-.quick-reply-btn:hover { transform: translateY(-1px); background: #a855f7; color: #ffffff; }
-.quick-reply-btn.asked { opacity: .65; border-style: dashed; }
-.quick-reply-btn.asked:hover { opacity: 1; }
-
-
-/* AI asistan başlığı: karanlık mod okunabilirlik düzeltmesi */
-.dark #ai-chat-window .ai-chat-subtitle {
-  color: #e2e8f0 !important;
-  transition: color .15s;
-}
-.dark #ai-chat-window .ai-chat-subtitle:hover { color: #ffffff !important; }
-.dark #ai-chat-window .ai-chat-hdr-btn {
-  color: #f8fafc !important;
-  opacity: .9;
-  transition: background .15s, color .15s, opacity .15s, transform .15s;
-}
-.dark #ai-chat-window .ai-chat-hdr-btn:hover {
-  color: #ffffff !important;
-  opacity: 1;
-  background: rgba(255, 255, 255, 0.2) !important;
-  transform: scale(1.08);
-}
+/* Gülsüm AI Asistan stilleri gulsum-ai/gulsum-ai.css dosyasına taşındı. */
 
 /* ==========================================================================
    12. Şeker Oyunu: Özel Şekerler, Modlar, İpucu, Kombo & Efektler
