@@ -33,6 +33,7 @@ const GULSUM_KB = {
   welcome: "Merhaba! Ben **Gülsüm AI Asistan**, Gülsüm Şanlı'nın resmi dijital temsilcisiyim. ✨\n\nGülsüm'ün akademik eğitimi, web ve uygulama geliştirme çalışmaları, projeleri, sosyal medya hesapları veya iletişim kanalları hakkında merak ettiğiniz her şeyi bana sorabilirsiniz. Size bugün nasıl yardımcı olabilirim?",
   education: "Memnuniyetle açıklayayım! 🎓\n\nŞu anda **Zonguldak Bülent Ecevit Üniversitesi Bilişim Sistemleri ve Teknolojileri** 1. sınıf öğrencisiyim. Akademik yolculuğumda hem mühendislik hem de tasarım disiplinlerini harmanlayan kapsamlı bir temel ediniyorum:\n\n• **Programlamaya Giriş (Python):** Algoritmik düşünme becerileri, veri yapıları ve problem çözme yaklaşımı üzerine güçlü bir temel atıyorum.\n• **Web Teknolojileri (HTML5, CSS3, JavaScript):** Kullanıcı odaklı, responsive ve modern web arayüzleri geliştiriyorum.\n• **Bilişim Sistemleri ve Teknolojileri:** Donanım, işletim sistemleri, kurumsal bilişim ekosistemi ve sistem analizi prensiplerini kapsıyor.\n• **Grafik Tasarımı:** Kullanıcı deneyimi (UI/UX), görsel estetik ve modern tasarım standartlarını öğreniyorum.\n• **Matematik:** Analitik zeka, optimizasyon ve analitik hesaplama altyapısını güçlendiriyor.\n\nDetaylı eğitim ve zaman çizelgesi için **[Ben Kimim?](hakkimda.html)** bölümünü inceleyebilirsiniz!",
   focusArea: "Gülsüm'ün odaklandığı ve uzmanlaşmayı hedeflediği temel alanlar **Web Geliştirme** ve **Uygulama Geliştirme**dir. 💻✨\n\nÇalışmalarını ve projelerini modern web teknolojileri (HTML5, CSS3, JavaScript) ve Python tabanlı uygulama geliştirme üzerine yoğunlaştırmaktadır. Geliştirdiği çalışmaları incelemek için **[Çalışmalarım](projeler.html)** bölümüne veya **[GitHub Profiline (@glsmsanlli)](https://github.com/glsmsanlli)** göz atabilirsiniz!",
+  languages: "Gülsüm'ün çalıştığı diller ve web teknolojileri şunlar: 💻✨\n\n• **Python:** Programlamaya giriş, algoritma ve problem çözme\n• **HTML5 ve CSS3:** Sayfa yapısı ve responsive tasarım\n• **JavaScript:** Web sayfalarına etkileşim kazandırma\n\nÇalışmalarına **[Çalışmalarım](projeler.html)** bölümünden veya **[GitHub Profilinden (@glsmsanlli)](https://github.com/glsmsanlli)** göz atabilirsiniz!",
   career: "Kariyer hedefim net! 🚀\n\nAsıl uzmanlık ve odak alanım **Web Geliştirme** ve **Uygulama Geliştirme**. Gelecekte başarılı bir **web tasarımcısı** ya da **uygulama geliştirici** olmak istiyorum. Modern web teknolojileri, kullanıcı dostu responsive arayüzler ve Python ile uygulama geliştirme üzerine kendimi sürekli geliştiriyorum.",
   watching: "Dizi ve film deyince favorilerim belli! 🎬\n\n• **Genel Tarz:** Gerilim, bilim kurgu ve aksiyon\n• **Favori Dizilerim:** Supernatural, Dark, Breaking Bad, Stranger Things\n• **Favori Film Serilerim:** The Dark Knight, Spider-Man serisi\n\nDaha fazlası için **[Ben Kimim?](hakkimda.html)** sayfasına bakabilirsiniz!",
   moreQuestions: "Tabii! Hangi konu hakkında bilgi almak istersiniz? Aşağıdaki sorulardan birini seçebilirsiniz:",
@@ -94,6 +95,10 @@ const GULSUM_AI_RULES = [
   {
     key: 'focusArea',
     keywords: ['siber', 'siber vatan', 'vatan', 'cyber', 'security', 'guvenlik', 'hack', 'savunma']
+  },
+  {
+    key: 'languages',
+    keywords: ['yazilim dil', 'programlama dil', 'kodlama dil', 'kod dil', 'dillerle kod', 'dillerde kod']
   },
   {
     key: 'education',

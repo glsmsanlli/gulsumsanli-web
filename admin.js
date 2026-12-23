@@ -569,7 +569,7 @@
       <div class="adm-card" data-game-id="${esc(g.id)}" style="padding:14px;">
         <div class="adm-grid-2" style="align-items:center;">
           <div class="flex-row" style="align-items:flex-start; flex-wrap:nowrap;">
-            <img src="${esc(g.cover_url || 'favicon.webp')}" alt="" style="width:72px;height:72px;border-radius:14px;object-fit:cover;border:1px solid var(--adm-border);flex-shrink:0;background:#1e1236;">
+            <img src="${esc(g.cover_url || 'favicon.png')}" alt="" style="width:72px;height:72px;border-radius:14px;object-fit:cover;border:1px solid var(--adm-border);flex-shrink:0;background:#1e1236;">
             <div style="flex:1; min-width:0;">
               <input class="adm-input" data-gf="name" value="${esc(g.name)}" style="margin-bottom:6px; font-weight:700;">
               <input class="adm-input" data-gf="description" value="${esc(g.description)}" placeholder="Açıklama">
