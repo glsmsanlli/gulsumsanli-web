@@ -1965,3 +1965,31 @@ html.hacker-mode .cmd-toast-ico {
   -webkit-backdrop-filter: blur(22px);
   backdrop-filter: blur(22px);
 }
+
+/* ==========================================================================
+   MOBİL MENÜ PANELİ (max-width: 768px)
+   Panelin menü düğmesinin genişliğine (40px) sıkışmasını önler.
+   Renk ve çerçeve, sayfalardaki mevcut menü stilinden gelir.
+   ========================================================================== */
+@media (max-width: 768px) {
+  html #main-nav #nav-links {
+    position: fixed;
+    top: calc(100% + 14px);
+    right: 0;
+    z-index: 10000;
+    box-sizing: border-box;
+    width: 260px !important;
+    max-width: 80vw !important;
+    max-height: calc(100vh - 110px);
+    max-height: calc(100dvh - 110px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    white-space: nowrap;
+  }
+  html #main-nav #nav-links:not(.is-open) {
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(calc(100% + 32px));
+    transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
+  }
+}
