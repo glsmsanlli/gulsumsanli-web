@@ -2790,207 +2790,16 @@ async function loadVisitStats() {
 }
 
 // ==========================================
-// GİZLİ YÖNETİCİ (ADMIN) PANELİ
+// MERKEZİ ADMİN DASHBOARD YÖNLENDİRMESİ
+// Eski hardcoded şifreli modal kaldırıldı; gerçek Supabase Auth + RLS
+// korumalı admin.html paneline yönlendirir.
 // ==========================================
-const ADMIN_PASSWORD = 'Admin2026';
-let adminUnlocked = false;   // sadece bellekte tutulur, sayfa yenilenince sıfırlanır
-let adminRows = [];
-
-function isAdminOpen() {
-  const m = document.getElementById('admin-modal');
-  return !!m && !m.classList.contains('hidden');
-}
-
-function ensureAdminModal() {
-  if (document.getElementById('admin-modal')) return;
-  const wrap = document.createElement('div');
-  wrap.innerHTML = `
-    <div id="admin-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 bg-black/75 backdrop-blur-md">
-      <div class="relative w-full max-w-lg max-h-[92vh] flex flex-col rounded-3xl border shadow-2xl p-5 bg-[#FBE4D8] dark:bg-[#190019] border-[#854F6C] text-[#190019] dark:text-[#FBE4D8]">
-        <div class="flex items-center justify-between pb-3 border-b border-[#854F6C]/40 mb-3">
-          <div class="flex items-center gap-2">
-            <span class="text-2xl">🛠️</span>
-            <div>
-              <h3 class="text-base font-bold leading-tight">Yönetici Paneli</h3>
-              <p class="text-[11px] text-[#854F6C] dark:text-[#DFB6B2]">Tüm skor kayıtları</p>
-            </div>
-          </div>
-          <button type="button" id="admin-close-btn" aria-label="Kapat" class="w-8 h-8 rounded-full flex items-center justify-center transition-all bg-[#DFB6B2] hover:bg-rose-500 hover:text-white dark:bg-[#2B124C] text-[#190019] dark:text-[#FBE4D8]">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
-        </div>
-
-        <form id="admin-login-form" class="flex items-center gap-2">
-          <input id="admin-password" type="password" autocomplete="off" placeholder="Şifre" aria-label="Yönetici şifresi"
-                 class="flex-1 min-w-0 px-3.5 py-2 rounded-full text-xs border outline-none bg-white/80 dark:bg-[#2B124C] text-[#190019] dark:text-[#FBE4D8] border-[#854F6C]/60 focus:border-[#854F6C] placeholder:text-[#854F6C]/70">
-          <button type="submit" class="px-3.5 py-2 rounded-full text-xs font-semibold shrink-0 bg-[#2B124C] hover:bg-[#190019] text-[#FBE4D8] dark:bg-[#854F6C] dark:hover:bg-[#522B5B]">Giriş</button>
-        </form>
-        <div id="admin-login-error" role="alert" class="hidden mt-2 px-3 py-2 rounded-xl text-[11px] font-semibold border bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-200 dark:border-red-500/60">Şifre hatalı.</div>
-
-        <div id="admin-content" class="hidden flex-col min-h-0">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl border text-xs font-bold bg-white/60 dark:bg-[#2B124C]/70 border-[#854F6C]/40">
-            <span>👥 Toplam Ziyaretçi: <span id="admin-visit-total" class="tabular-nums">…</span></span>
-            <span>Bugün: <span id="admin-visit-today" class="tabular-nums">…</span></span>
-          </div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span id="admin-count" class="text-[11px] font-semibold text-[#854F6C] dark:text-[#DFB6B2]"></span>
-            <button type="button" id="admin-refresh-btn" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#DFB6B2] hover:bg-[#854F6C] hover:text-white dark:bg-[#2B124C] dark:hover:bg-[#854F6C]">Yenile</button>
-          </div>
-          <div id="admin-msg" role="status" class="hidden mb-2 px-3 py-2 rounded-xl text-[11px] font-semibold border bg-white/60 dark:bg-[#2B124C]/70 border-[#854F6C]/40"></div>
-          <ul id="admin-list" class="space-y-1 overflow-y-auto custom-scrollbar text-xs pr-1"></ul>
-        </div>
-      </div>
-    </div>`;
-  document.body.appendChild(wrap.firstElementChild);
-
-  const modal = document.getElementById('admin-modal');
-  let downTarget = null;
-  modal.addEventListener('pointerdown', (e) => { downTarget = e.target; });
-  modal.addEventListener('click', (e) => { if (e.target === modal && downTarget === modal) closeAdminPanel(); });
-  document.getElementById('admin-close-btn').addEventListener('click', closeAdminPanel);
-  document.getElementById('admin-refresh-btn').addEventListener('click', loadAdminRows);
-  document.getElementById('admin-login-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('admin-password');
-    const err = document.getElementById('admin-login-error');
-    if (input.value === ADMIN_PASSWORD) {
-      adminUnlocked = true;
-      input.value = '';
-      err.classList.add('hidden');
-      showAdminContent();
-      loadAdminRows();
-    } else {
-      err.classList.remove('hidden');
-      input.select();
-    }
-  });
-}
-
-function showAdminContent() {
-  const form = document.getElementById('admin-login-form');
-  const content = document.getElementById('admin-content');
-  if (!form || !content) return;
-  form.classList.toggle('hidden', adminUnlocked);
-  content.classList.toggle('hidden', !adminUnlocked);
-  content.classList.toggle('flex', adminUnlocked);
-}
-
+let adminUnlocked = false;
+function isAdminOpen() { return false; }
+function closeAdminPanel() {}
+function loadAdminRows() {}
 function openAdminPanel() {
-  ensureAdminModal();
-  document.getElementById('admin-modal').classList.remove('hidden');
-  document.getElementById('admin-login-error').classList.add('hidden');
-  showAdminContent();
-  if (adminUnlocked) loadAdminRows();
-  else setTimeout(() => { const i = document.getElementById('admin-password'); if (i) i.focus(); }, 50);
-}
-
-function closeAdminPanel() {
-  const m = document.getElementById('admin-modal');
-  if (m) m.classList.add('hidden');
-  const i = document.getElementById('admin-password');
-  if (i) i.value = '';
-}
-
-function adminMessage(text) {
-  const box = document.getElementById('admin-msg');
-  if (!box) return;
-  if (!text) { box.classList.add('hidden'); box.textContent = ''; return; }
-  box.textContent = text;
-  box.classList.remove('hidden');
-}
-
-async function loadAdminRows() {
-  loadVisitStats();
-  if (!sb) { adminRows = []; renderAdminList(); adminMessage('Supabase bağlantısı yok.'); return; }
-  adminMessage('Kayıtlar yükleniyor…');
-  try {
-    const all = [];
-    const PAGE = 1000;
-    for (let from = 0; ; from += PAGE) {
-      const { data, error } = await sb
-        .from(BACKEND.scoresTable)
-        .select('*')
-        .order('score', { ascending: false })
-        .range(from, from + PAGE - 1);
-      if (error) throw error;
-      all.push(...(data || []));
-      if (!data || data.length < PAGE) break;
-    }
-    adminRows = all;
-    adminMessage('');
-  } catch (err) {
-    console.warn('Admin kayıtları alınamadı:', err);
-    adminRows = [];
-    adminMessage('Kayıtlar alınamadı: ' + (err && err.message ? err.message : 'bilinmeyen hata'));
-  }
-  renderAdminList();
-}
-
-function renderAdminList() {
-  const ul = document.getElementById('admin-list');
-  const count = document.getElementById('admin-count');
-  if (!ul) return;
-  if (count) count.textContent = 'Toplam kayıt: ' + adminRows.length;
-  ul.innerHTML = '';
-  if (adminRows.length === 0) {
-    const li = document.createElement('li');
-    li.className = 'text-center py-3 text-[11px] text-[#854F6C] dark:text-[#DFB6B2]';
-    li.textContent = 'Kayıt bulunamadı.';
-    ul.appendChild(li);
-    return;
-  }
-  adminRows.forEach((row, i) => {
-    const li = document.createElement('li');
-    li.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl border bg-white/60 dark:bg-[#2B124C]/70 border-[#854F6C]/40';
-
-    const idx = document.createElement('span');
-    idx.className = 'w-7 text-center text-[11px] font-bold shrink-0 opacity-70';
-    idx.textContent = String(i + 1);
-
-    const name = document.createElement('span');
-    name.className = 'flex-1 min-w-0 truncate font-semibold';
-    name.textContent = row.name;
-    name.title = 'id: ' + row.id;
-
-    const lvl = document.createElement('span');
-    lvl.className = 'text-[10px] px-2 py-0.5 rounded-full shrink-0 bg-[#854F6C]/20 text-[#522B5B] dark:text-[#DFB6B2]';
-    lvl.textContent = 'Sv. ' + (row.level != null ? row.level : '-');
-
-    const score = document.createElement('span');
-    score.className = 'font-extrabold shrink-0 tabular-nums';
-    score.textContent = row.score;
-
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-60';
-    del.textContent = 'Sil';
-    del.addEventListener('click', () => deleteScoreRow(row, del));
-
-    li.appendChild(idx); li.appendChild(name); li.appendChild(lvl); li.appendChild(score); li.appendChild(del);
-    ul.appendChild(li);
-  });
-}
-
-async function deleteScoreRow(row, btn) {
-  if (!sb) return;
-  if (!window.confirm('"' + row.name + '" (' + row.score + ' puan) kaydı silinsin mi?')) return;
-  if (btn) { btn.disabled = true; btn.textContent = '…'; }
-  try {
-    const { data, error } = await sb.from(BACKEND.scoresTable).delete().eq('id', row.id).select('id');
-    if (error) throw error;
-    if (!data || data.length === 0) {
-      throw new Error('Kayıt silinemedi (silme izni yok ya da kayıt bulunamadı).');
-    }
-    adminRows = adminRows.filter(r => r.id !== row.id);
-    renderAdminList();                       // admin listesi anında güncellenir
-    if (lbRemote) { lbRemote = lbRemote.filter(r => r.id !== row.id); renderLeaderboard(); }
-    adminMessage('');
-    refreshLeaderboard();                    // 11. sıradaki kayıt ilk 10'a girsin diye sunucudan tazele
-  } catch (err) {
-    console.warn('Silme hatası:', err);
-    if (btn) { btn.disabled = false; btn.textContent = 'Sil'; }
-    adminMessage('Silinemedi: ' + (err && err.message ? err.message : 'bilinmeyen hata'));
-  }
+  window.location.href = 'admin.html';
 }
 
 function initAdminTriggers() {
@@ -3633,6 +3442,26 @@ function getCommandRegistry() {
       run: () => cmdNavigate('projeler.html', 'projeler')
     },
     {
+      id: 'nav-gallery',
+      category: 'Navigasyon',
+      title: 'Fotoğraf Galerisine Git',
+      desc: 'Dinamik fotoğraf galerisi ve lightbox',
+      icon: 'sparkles',
+      keys: ['G', 'F'],
+      keywords: ['galeri', 'fotoğraf', 'fotoğraflar', 'resim', 'gallery', 'albüm'],
+      run: () => cmdNavigate('galeri.html', 'galeri')
+    },
+    {
+      id: 'act-admin',
+      category: 'Site İşlemleri',
+      title: 'Yönetim Panelini Aç',
+      desc: 'Admin Dashboard (giriş gerekli)',
+      icon: 'terminal',
+      keys: [],
+      keywords: ['admin', 'yönetim', 'panel', 'dashboard', 'cms'],
+      run: () => openAdminPanel()
+    },
+    {
       id: 'nav-education',
       category: 'Navigasyon',
       title: 'Eğitim Bilgilerime Git',
@@ -4158,6 +3987,7 @@ function initCommandCenter() {
         'g a': 'nav-about',
         'g y': 'nav-skills',
         'g p': 'nav-projects',
+        'g f': 'nav-gallery',
         'g e': 'nav-education',
         'g i': 'nav-contact',
         't d': 'act-dark',
