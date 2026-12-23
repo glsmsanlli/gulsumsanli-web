@@ -265,7 +265,7 @@
             <div class="adm-grid-2" style="margin-bottom:12px;">
               <div>
                 <label class="adm-label" for="gal-upload-category">Varsayılan Kategori</label>
-                <input id="gal-upload-category" class="adm-input" type="text" value="Genel" placeholder="Etkinlik, Kampüs, Projeler…">
+                <input id="gal-upload-category" class="adm-input" type="text" value="Genel" list="gal-category-list" placeholder="Etkinlik, Kampüs, Projeler…">
               </div>
               <div style="display:flex; align-items:flex-end;">
                 <label class="adm-switch" style="margin-bottom:10px;">
@@ -276,7 +276,7 @@
               </div>
             </div>
 
-            <div id="gal-dropzone" class="adm-dropzone" role="button" tabindex="0">
+            <div id="gal-dropzone" class="adm-dropzone" role="button" tabindex="0" aria-label="Fotoğraf yüklemek için tıkla veya sürükle">
               <div style="font-weight:700; margin-bottom:4px;">Fotoğrafları buraya sürükle veya tıkla</div>
               <div class="muted">JPG, PNG, WebP, GIF • Birden fazla dosya aynı anda seçilebilir</div>
               <input id="gal-file-input" type="file" accept="image/*" multiple hidden>
@@ -294,12 +294,23 @@
           <div class="spacer-md"></div>
 
           <div class="adm-card">
-            <div class="flex-between" style="margin-bottom:14px;">
-              <h3 style="margin:0; font-size:1rem;">Galerideki Fotoğraflar</h3>
-              <span id="gal-count-badge" class="adm-badge">0 fotoğraf</span>
+            <div class="adm-gal-toolbar">
+              <div class="flex-row" style="gap:10px;">
+                <h3 style="margin:0; font-size:1.05rem;">Galerideki Fotoğraflar</h3>
+                <span id="gal-count-badge" class="adm-badge">0 fotoğraf</span>
+              </div>
+              <div class="adm-gal-filters">
+                <input id="gal-search-input" class="adm-input adm-gal-search" type="search" placeholder="Fotoğraf veya açıklama ara…" aria-label="Fotoğraflarda ara">
+                <select id="gal-filter-category" class="adm-select adm-gal-cat-select" aria-label="Kategori filtresi">
+                  <option value="all">Tüm Kategoriler</option>
+                </select>
+              </div>
             </div>
+            <p class="muted" style="margin:0 0 16px;">Bilgileri rahatça değiştirmek veya yeni fotoğraf seçip önizlemek için kart üzerindeki <strong>Düzenle</strong> butonuna tıkla. Öne çıkan fotoğraflar galeride üstte sıralanır.</p>
             <div id="adm-gallery-grid" class="adm-gallery-grid"></div>
           </div>
+
+          <datalist id="gal-category-list"></datalist>
         </section>
 
         <!-- D. OYUN YÖNETİMİ (MEVCUT ŞEKER PATLATMA + YENİ OYUNLAR + SKORLAR) -->
@@ -537,6 +548,82 @@
         <button id="crop-apply-btn" type="button" class="adm-btn adm-btn-primary">Kırp &amp; Yükle</button>
       </div>
     </div>
+  </div>
+
+  <!-- ======================== FOTOĞRAF DÜZENLEME MODALI ======================== -->
+  <div id="adm-photo-edit-modal" class="adm-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="photo-edit-heading">
+    <form id="adm-photo-edit-form" class="adm-card adm-modal-box adm-photo-modal-box">
+      <div class="flex-between" style="margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--adm-border);">
+        <div>
+          <h3 id="photo-edit-heading" style="margin:0; font-size:1.1rem; font-weight:800;">Fotoğrafı Düzenle</h3>
+          <p class="muted" style="margin:2px 0 0; font-size:.76rem;">Bilgileri güncelle veya yeni bir görsel seçip önizle</p>
+        </div>
+        <button id="photo-edit-close" type="button" class="adm-btn adm-btn-sm" aria-label="Kapat">✕ Kapat</button>
+      </div>
+
+      <div class="adm-photo-modal-grid">
+        <!-- Sol: Görsel Önizleme & Değiştirme -->
+        <div class="adm-photo-modal-media">
+          <div class="adm-edit-preview-frame" id="photo-edit-dropzone">
+            <img id="photo-edit-preview-img" src="" alt="Fotoğraf önizleme">
+            <span id="photo-edit-preview-badge" class="adm-badge adm-preview-status">Mevcut fotoğraf</span>
+          </div>
+
+          <div id="photo-edit-new-meta" class="adm-new-file-info hidden">
+            <span id="photo-edit-new-name" class="adm-new-file-name"></span>
+            <button id="photo-edit-clear-file" type="button" class="adm-btn adm-btn-sm">Seçimi İptal Et</button>
+          </div>
+
+          <label class="adm-btn adm-btn-primary" style="width:100%; cursor:pointer;">
+            📷 Yeni Fotoğraf Seç
+            <input id="photo-edit-file" type="file" accept="image/*" hidden>
+          </label>
+          <p class="muted" style="margin:0; font-size:.74rem; text-align:center;">
+            Yeni görseli buraya sürükleyip bırakabilirsin. Kaydet’e basana kadar mevcut fotoğraf değişmez.
+          </p>
+        </div>
+
+        <!-- Sağ: Geniş Düzenleme Alanları -->
+        <div class="adm-photo-modal-fields">
+          <div class="adm-field">
+            <label class="adm-label" for="photo-edit-title">Fotoğraf Adı / Başlık</label>
+            <input id="photo-edit-title" class="adm-input adm-input-lg" type="text" placeholder="Örn. Kampüs Gün Batımı">
+          </div>
+
+          <div class="adm-field">
+            <label class="adm-label" for="photo-edit-category">Kategori</label>
+            <input id="photo-edit-category" class="adm-input adm-input-lg" type="text" list="gal-category-list" placeholder="Genel, Etkinlik, Kampüs, Projeler…">
+          </div>
+
+          <div class="adm-field">
+            <div class="flex-between" style="margin-bottom:6px;">
+              <label class="adm-label" for="photo-edit-desc" style="margin:0;">Açıklama</label>
+              <span id="photo-edit-desc-count" class="muted" style="font-size:.72rem;">0 karakter</span>
+            </div>
+            <textarea id="photo-edit-desc" class="adm-textarea adm-textarea-lg" placeholder="Bu fotoğraf hakkında detaylı bir açıklama yaz…"></textarea>
+          </div>
+
+          <div class="adm-edit-feature-box">
+            <label class="adm-switch" style="font-size:.86rem;">
+              <input id="photo-edit-featured" type="checkbox">
+              <span class="adm-switch-track"></span>
+              <span>Bu fotoğrafı öne çıkar (★)</span>
+            </label>
+            <p class="muted" style="margin:6px 0 0; font-size:.74rem;">Öne çıkan fotoğraflar galeride her zaman ilk sırada ve yıldız rozetiyle gösterilir.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="photo-edit-error" class="adm-alert adm-alert-err hidden" role="alert" style="margin:14px 0 0;"></div>
+
+      <div class="adm-photo-modal-footer">
+        <button id="photo-edit-delete-btn" type="button" class="adm-btn adm-btn-danger">Fotoğrafı Sil</button>
+        <div class="flex-row" style="gap:8px; margin-left:auto;">
+          <button id="photo-edit-cancel-btn" type="button" class="adm-btn">İptal</button>
+          <button id="photo-edit-save-btn" type="submit" class="adm-btn adm-btn-primary">Değişiklikleri Kaydet</button>
+        </div>
+      </div>
+    </form>
   </div>
 
   <!-- Toast Bildirimleri -->

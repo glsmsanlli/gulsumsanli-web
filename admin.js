@@ -332,50 +332,231 @@
     $('prof-email').value = p.email || 'sanligulsumm1@gmail.com';
   }
 
+  const galleryUi = {
+    search: '',
+    category: 'all',
+    editingId: null,
+    pendingFile: null,
+    previewObjectUrl: null,
+    saving: false
+  };
+
+  function revokeEditPreviewUrl() {
+    if (galleryUi.previewObjectUrl) {
+      try { URL.revokeObjectURL(galleryUi.previewObjectUrl); } catch (e) {}
+      galleryUi.previewObjectUrl = null;
+    }
+  }
+
+  function formatFileSize(bytes) {
+    if (!bytes) return '';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function refreshGalleryCategoryOptions() {
+    const cats = [];
+    state.gallery.forEach((p) => {
+      const c = (p.category || 'Genel').trim() || 'Genel';
+      if (!cats.includes(c)) cats.push(c);
+    });
+    cats.sort((a, b) => a.localeCompare(b, 'tr'));
+
+    const dl = $('gal-category-list');
+    if (dl) {
+      const defaults = ['Genel', 'Etkinlik', 'Kampüs', 'Projeler', 'Anılar'];
+      const all = Array.from(new Set(defaults.concat(cats)));
+      dl.innerHTML = all.map((c) => `<option value="${esc(c)}"></option>`).join('');
+    }
+
+    const sel = $('gal-filter-category');
+    if (sel) {
+      const prev = galleryUi.category;
+      sel.innerHTML = '<option value="all">Tüm Kategoriler</option>' +
+        cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (prev !== 'all' && !cats.includes(prev)) galleryUi.category = 'all';
+      sel.value = galleryUi.category;
+    }
+  }
+
+  function getFilteredGallery() {
+    const q = galleryUi.search.trim().toLocaleLowerCase('tr-TR');
+    return state.gallery.filter((p) => {
+      const cat = (p.category || 'Genel').trim() || 'Genel';
+      if (galleryUi.category !== 'all' && cat !== galleryUi.category) return false;
+      if (!q) return true;
+      const hay = [p.title, p.description, cat].join(' ').toLocaleLowerCase('tr-TR');
+      return hay.includes(q);
+    });
+  }
+
   function renderGallery() {
     const grid = $('adm-gallery-grid');
-    $('gal-count-badge').textContent = state.gallery.length + ' fotoğraf';
+    if (!grid) return;
+    refreshGalleryCategoryOptions();
+
+    const featuredCount = state.gallery.filter((p) => p.featured).length;
+    const isFiltering = Boolean(galleryUi.search.trim()) || galleryUi.category !== 'all';
+    const items = getFilteredGallery();
+
+    $('gal-count-badge').textContent = isFiltering
+      ? `${items.length} / ${state.gallery.length} fotoğraf`
+      : `${state.gallery.length} fotoğraf${featuredCount ? ' • ' + featuredCount + ' öne çıkan' : ''}`;
+
     if (!state.gallery.length) {
-      grid.innerHTML = '<p class="muted">Galeride henüz fotoğraf yok. Yukarıdaki alandan çoklu fotoğraf yükleyebilirsin.</p>';
+      grid.innerHTML = '<p class="muted" style="grid-column:1/-1; padding:18px 0; text-align:center;">Galeride henüz fotoğraf yok. Yukarıdaki alandan çoklu fotoğraf yükleyebilirsin.</p>';
       return;
     }
-    grid.innerHTML = state.gallery.map((p, idx) => `
-      <article class="adm-photo-card" data-photo-id="${esc(p.id)}">
+    if (!items.length) {
+      grid.innerHTML = '<p class="muted" style="grid-column:1/-1; padding:18px 0; text-align:center;">Arama veya kategori filtresine uyan fotoğraf bulunamadı.</p>';
+      return;
+    }
+
+    // Grup içi sıralama sınırlarını hesapla (öne çıkanlar ve normal fotoğraflar ayrı gruplardır)
+    const featuredIds = state.gallery.filter((p) => p.featured).map((p) => p.id);
+    const normalIds = state.gallery.filter((p) => !p.featured).map((p) => p.id);
+
+    grid.innerHTML = items.map((p) => {
+      const group = p.featured ? featuredIds : normalIds;
+      const groupPos = group.indexOf(p.id);
+      const globalPos = state.gallery.findIndex((x) => x.id === p.id);
+      const canUp = !isFiltering && groupPos > 0;
+      const canDown = !isFiltering && groupPos >= 0 && groupPos < group.length - 1;
+      const titleText = (p.title || '').trim() || 'Başlıksız Fotoğraf';
+      const descText = (p.description || '').trim();
+      const catText = (p.category || 'Genel').trim() || 'Genel';
+
+      return `
+      <article class="adm-photo-card${p.featured ? ' is-featured' : ''}" data-photo-id="${esc(p.id)}">
         <div class="adm-photo-thumb">
-          <img src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy">
-          ${p.featured ? '<span class="adm-badge adm-badge-green" style="position:absolute;top:8px;left:8px;">★ Öne Çıkan</span>' : ''}
-        </div>
-        <div class="adm-photo-body">
-          <input class="adm-input" data-f="title" placeholder="Başlık" value="${esc(p.title)}" style="padding:7px 9px;font-size:.8rem;">
-          <input class="adm-input" data-f="category" placeholder="Kategori" value="${esc(p.category || 'Genel')}" style="padding:7px 9px;font-size:.78rem;">
-          <textarea class="adm-textarea" data-f="description" placeholder="Açıklama" style="min-height:54px;padding:7px 9px;font-size:.78rem;">${esc(p.description)}</textarea>
-          <label class="adm-switch" style="font-size:.75rem;">
-            <input type="checkbox" data-f="featured" ${p.featured ? 'checked' : ''}>
-            <span class="adm-switch-track"></span>
-            <span>Öne çıkar</span>
-          </label>
-          <div class="flex-row" style="gap:6px; margin-top:auto;">
-            <button type="button" class="adm-btn adm-btn-sm adm-btn-primary" data-act="save">Kaydet</button>
-            <button type="button" class="adm-btn adm-btn-sm" data-act="up" ${idx === 0 ? 'disabled' : ''} title="Yukarı">↑</button>
-            <button type="button" class="adm-btn adm-btn-sm" data-act="down" ${idx === state.gallery.length - 1 ? 'disabled' : ''} title="Aşağı">↓</button>
-            <label class="adm-btn adm-btn-sm" style="cursor:pointer;" title="Fotoğrafı değiştir">
-              Değiştir<input type="file" accept="image/*" data-act="replace" hidden>
-            </label>
-            <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" data-act="delete">Sil</button>
+          <img src="${esc(p.image_url)}" alt="${esc(titleText)}" loading="lazy">
+          <div class="adm-photo-badges">
+            <span class="adm-order-pill">#${globalPos + 1}</span>
+            ${p.featured ? '<span class="adm-badge adm-badge-green" style="backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);">★ Öne Çıkan</span>' : ''}
+          </div>
+          <div class="adm-order-controls" aria-label="Sıralama kontrolleri">
+            <button type="button" class="adm-order-btn" data-act="up" ${canUp ? '' : 'disabled'} title="${isFiltering ? 'Sıralama için filtreyi temizle' : 'Yukarı taşı'}" aria-label="Yukarı taşı">↑</button>
+            <button type="button" class="adm-order-btn" data-act="down" ${canDown ? '' : 'disabled'} title="${isFiltering ? 'Sıralama için filtreyi temizle' : 'Aşağı taşı'}" aria-label="Aşağı taşı">↓</button>
           </div>
         </div>
-      </article>`).join('');
+        <div class="adm-photo-body">
+          <div class="adm-photo-meta-row">
+            <span class="adm-badge">${esc(catText)}</span>
+            <span class="muted" style="font-size:.7rem;">${esc(formatDateTr(p.updated_at || p.created_at))}</span>
+          </div>
+          <h4 class="adm-photo-title" title="${esc(titleText)}">${esc(titleText)}</h4>
+          <p class="adm-photo-desc${descText ? '' : ' is-empty'}">${descText ? esc(descText) : 'Açıklama eklenmemiş.'}</p>
+          <div class="adm-photo-actions">
+            <button type="button" class="adm-btn adm-btn-sm adm-btn-star${p.featured ? ' is-active' : ''}" data-act="feature" title="${p.featured ? 'Öne çıkarmayı kaldır' : 'Öne çıkar'}" aria-pressed="${p.featured ? 'true' : 'false'}">
+              ${p.featured ? '★ Öne Çıkan' : '☆ Öne Çıkar'}
+            </button>
+            <button type="button" class="adm-btn adm-btn-sm adm-btn-primary adm-btn-edit" data-act="edit">Düzenle</button>
+            <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" data-act="delete" aria-label="Fotoğrafı sil">Sil</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
 
-    grid.querySelectorAll('.adm-photo-card').forEach((card, idx) => {
-      const photo = state.gallery[idx];
-      card.querySelector('[data-act="save"]').addEventListener('click', () => updatePhotoMeta(photo, card));
-      card.querySelector('[data-act="delete"]').addEventListener('click', () => deletePhoto(photo));
-      card.querySelector('[data-act="up"]').addEventListener('click', () => movePhoto(idx, -1));
-      card.querySelector('[data-act="down"]').addEventListener('click', () => movePhoto(idx, 1));
-      card.querySelector('[data-act="replace"]').addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) replacePhotoFile(photo, e.target.files[0]);
-      });
+    grid.querySelectorAll('.adm-photo-card').forEach((card) => {
+      const id = card.getAttribute('data-photo-id');
+      const photo = state.gallery.find((p) => String(p.id) === String(id));
+      if (!photo) return;
+      card.querySelector('[data-act="edit"]').addEventListener('click', () => openPhotoEditModal(photo));
+      card.querySelector('[data-act="feature"]').addEventListener('click', (e) => togglePhotoFeatured(photo, e.currentTarget));
+      card.querySelector('[data-act="delete"]').addEventListener('click', (e) => deletePhoto(photo, e.currentTarget));
+      card.querySelector('[data-act="up"]').addEventListener('click', () => movePhoto(photo.id, -1));
+      card.querySelector('[data-act="down"]').addEventListener('click', () => movePhoto(photo.id, 1));
     });
+  }
+
+  function showPhotoEditError(msg) {
+    const el = $('photo-edit-error');
+    if (!el) return;
+    if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function updateEditDescCount() {
+    const ta = $('photo-edit-desc');
+    const c = $('photo-edit-desc-count');
+    if (ta && c) c.textContent = ta.value.length + ' karakter';
+  }
+
+  function setEditReplacementFile(file) {
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+      showPhotoEditError('Lütfen geçerli bir görsel dosyası seç (JPG, PNG, WebP, GIF).');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showPhotoEditError('Dosya boyutu 10 MB sınırını aşıyor.');
+      return;
+    }
+    showPhotoEditError('');
+    revokeEditPreviewUrl();
+    galleryUi.pendingFile = file;
+    galleryUi.previewObjectUrl = URL.createObjectURL(file);
+
+    $('photo-edit-preview-img').src = galleryUi.previewObjectUrl;
+    const badge = $('photo-edit-preview-badge');
+    badge.textContent = 'Yeni önizleme hazır';
+    badge.classList.add('is-new');
+    $('photo-edit-new-name').textContent = `${file.name} (${formatFileSize(file.size)})`;
+    $('photo-edit-new-meta').classList.remove('hidden');
+  }
+
+  function clearEditReplacementFile() {
+    const photo = state.gallery.find((p) => String(p.id) === String(galleryUi.editingId));
+    revokeEditPreviewUrl();
+    galleryUi.pendingFile = null;
+    $('photo-edit-file').value = '';
+    $('photo-edit-preview-img').src = photo ? photo.image_url : '';
+    const badge = $('photo-edit-preview-badge');
+    badge.textContent = 'Mevcut fotoğraf';
+    badge.classList.remove('is-new');
+    $('photo-edit-new-meta').classList.add('hidden');
+    showPhotoEditError('');
+  }
+
+  function openPhotoEditModal(photo) {
+    if (!photo) return;
+    revokeEditPreviewUrl();
+    galleryUi.editingId = photo.id;
+    galleryUi.pendingFile = null;
+    galleryUi.saving = false;
+
+    $('photo-edit-file').value = '';
+    $('photo-edit-preview-img').src = photo.image_url;
+    const badge = $('photo-edit-preview-badge');
+    badge.textContent = 'Mevcut fotoğraf';
+    badge.classList.remove('is-new');
+    $('photo-edit-new-meta').classList.add('hidden');
+
+    $('photo-edit-title').value = photo.title || '';
+    $('photo-edit-category').value = photo.category || 'Genel';
+    $('photo-edit-desc').value = photo.description || '';
+    $('photo-edit-featured').checked = Boolean(photo.featured);
+    updateEditDescCount();
+    showPhotoEditError('');
+
+    const saveBtn = $('photo-edit-save-btn');
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Değişiklikleri Kaydet';
+
+    $('adm-photo-edit-modal').hidden = false;
+    setTimeout(() => $('photo-edit-title').focus(), 40);
+  }
+
+  function closePhotoEditModal(force) {
+    if (galleryUi.saving && !force) return;
+    revokeEditPreviewUrl();
+    galleryUi.editingId = null;
+    galleryUi.pendingFile = null;
+    $('photo-edit-file').value = '';
+    $('adm-photo-edit-modal').hidden = true;
+    showPhotoEditError('');
   }
 
   function renderGames() {
@@ -568,6 +749,7 @@
     wrap.classList.remove('hidden');
 
     let done = 0;
+    const baseOrder = state.gallery.reduce((m, p) => Math.max(m, Number(p.sort_order) || 0), -1) + 1;
     try {
       for (const file of arr) {
         label.textContent = `Yükleniyor (${done + 1}/${arr.length}): ${file.name}`;
@@ -581,7 +763,7 @@
           image_url: uploaded.url,
           storage_path: uploaded.path,
           featured,
-          sort_order: state.gallery.length + done
+          sort_order: baseOrder + done
         });
         if (error) { await removeFromStorage(uploaded.path); throw error; }
         done++;
@@ -618,63 +800,150 @@
     });
   }
 
-  async function updatePhotoMeta(photo, card) {
+  async function savePhotoFromModal(e) {
+    e.preventDefault();
+    if (galleryUi.saving) return;
+    const photo = state.gallery.find((p) => String(p.id) === String(galleryUi.editingId));
+    if (!photo) { closePhotoEditModal(true); return; }
+
+    const saveBtn = $('photo-edit-save-btn');
+    const title = $('photo-edit-title').value.trim();
+    const category = $('photo-edit-category').value.trim() || 'Genel';
+    const description = $('photo-edit-desc').value.trim();
+    const featured = $('photo-edit-featured').checked;
+
+    showPhotoEditError('');
+    galleryUi.saving = true;
+    saveBtn.disabled = true;
+    saveBtn.textContent = galleryUi.pendingFile ? 'Görsel yükleniyor…' : 'Kaydediliyor…';
+
+    let uploaded = null;
     try {
       const patch = {
-        title: card.querySelector('[data-f="title"]').value.trim(),
-        category: card.querySelector('[data-f="category"]').value.trim() || 'Genel',
-        description: card.querySelector('[data-f="description"]').value.trim(),
-        featured: card.querySelector('[data-f="featured"]').checked,
+        title,
+        category,
+        description,
+        featured,
         updated_at: new Date().toISOString()
       };
-      const { error } = await sb.from('gallery_photos').update(patch).eq('id', photo.id);
+
+      if (galleryUi.pendingFile) {
+        const blob = await compressImageIfNeeded(galleryUi.pendingFile, 1600, 0.86);
+        uploaded = await uploadToStorage('gallery', blob, galleryUi.pendingFile.name);
+        patch.image_url = uploaded.url;
+        patch.storage_path = uploaded.path;
+        saveBtn.textContent = 'Kaydediliyor…';
+      }
+
+      const { data, error } = await sb
+        .from('gallery_photos')
+        .update(patch)
+        .eq('id', photo.id)
+        .select('id');
+
       if (error) throw error;
-      await logAudit('gallery', 'update', `"${patch.title || 'Fotoğraf'}" güncellendi`);
-      toast('Fotoğraf bilgileri güncellendi.', 'success');
+      if (!data || !data.length) {
+        throw new Error('Kayıt güncellenemedi (yetki kontrolünü veya kayıt durumunu kontrol et).');
+      }
+
+      // Eski Storage dosyasını yalnızca veritabanı güncellemesi başarılı olduktan sonra sil
+      if (uploaded && photo.storage_path && photo.storage_path !== uploaded.path) {
+        await removeFromStorage(photo.storage_path);
+      }
+
+      await logAudit('gallery', uploaded ? 'replace' : 'update', `"${title || 'Fotoğraf'}" ${uploaded ? 'görseli değiştirildi ve ' : ''}güncellendi`);
+      toast(uploaded ? 'Yeni fotoğraf ve bilgiler kaydedildi!' : 'Fotoğraf bilgileri güncellendi!', 'success');
+      closePhotoEditModal(true);
       await loadAllData();
-    } catch (err) { toast('Güncellenemedi: ' + err.message, 'error'); }
+    } catch (err) {
+      if (uploaded && uploaded.path) await removeFromStorage(uploaded.path);
+      showPhotoEditError('Kaydedilemedi: ' + (err && err.message ? err.message : 'bilinmeyen hata'));
+      toast('Güncellenemedi: ' + (err && err.message ? err.message : ''), 'error');
+    } finally {
+      galleryUi.saving = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Değişiklikleri Kaydet';
+    }
   }
 
-  async function replacePhotoFile(photo, file) {
+  async function togglePhotoFeatured(photo, btn) {
+    if (!photo) return;
+    const nextVal = !photo.featured;
+    if (btn) btn.disabled = true;
     try {
-      const blob = await compressImageIfNeeded(file, 1600, 0.86);
-      const uploaded = await uploadToStorage('gallery', blob, file.name);
-      const { error } = await sb.from('gallery_photos').update({
-        image_url: uploaded.url,
-        storage_path: uploaded.path,
-        updated_at: new Date().toISOString()
-      }).eq('id', photo.id);
-      if (error) { await removeFromStorage(uploaded.path); throw error; }
-      if (photo.storage_path) await removeFromStorage(photo.storage_path);
-      await logAudit('gallery', 'replace', `"${photo.title || 'Fotoğraf'}" değiştirildi`);
-      toast('Fotoğraf değiştirildi.', 'success');
+      const { data, error } = await sb
+        .from('gallery_photos')
+        .update({ featured: nextVal, updated_at: new Date().toISOString() })
+        .eq('id', photo.id)
+        .select('id');
+      if (error) throw error;
+      if (!data || !data.length) throw new Error('Öne çıkarma izni yok veya kayıt bulunamadı.');
+      await logAudit('gallery', 'feature', `"${photo.title || 'Fotoğraf'}" ${nextVal ? 'öne çıkarıldı' : 'öne çıkarmadan kaldırıldı'}`);
+      toast(nextVal ? 'Fotoğraf öne çıkarıldı ★' : 'Öne çıkarma kaldırıldı.', 'success');
       await loadAllData();
-    } catch (err) { toast('Değiştirilemedi: ' + err.message, 'error'); }
+    } catch (err) {
+      toast('İşlem başarısız: ' + (err && err.message ? err.message : ''), 'error');
+      if (btn) btn.disabled = false;
+    }
   }
 
-  async function deletePhoto(photo) {
+  async function deletePhoto(photo, btn) {
+    if (!photo) return;
     if (!window.confirm(`"${photo.title || 'Bu fotoğraf'}" galeriden kalıcı olarak silinsin mi?`)) return;
+    if (btn) { btn.disabled = true; btn.textContent = '…'; }
     try {
-      const { error } = await sb.from('gallery_photos').delete().eq('id', photo.id);
+      const { data, error } = await sb
+        .from('gallery_photos')
+        .delete()
+        .eq('id', photo.id)
+        .select('id');
       if (error) throw error;
+      if (!data || !data.length) throw new Error('Silme izni yok veya kayıt bulunamadı.');
       if (photo.storage_path) await removeFromStorage(photo.storage_path);
+      if (String(galleryUi.editingId) === String(photo.id)) closePhotoEditModal(true);
       await logAudit('gallery', 'delete', `"${photo.title || 'Fotoğraf'}" silindi`);
-      toast('Fotoğraf silindi.', 'success');
+      toast('Fotoğraf kalıcı olarak silindi.', 'success');
       await loadAllData();
-    } catch (err) { toast('Silinemedi: ' + err.message, 'error'); }
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Sil'; }
+      toast('Silinemedi: ' + (err && err.message ? err.message : ''), 'error');
+    }
   }
 
-  async function movePhoto(idx, dir) {
-    const swapIdx = idx + dir;
-    if (swapIdx < 0 || swapIdx >= state.gallery.length) return;
-    const a = state.gallery[idx], b = state.gallery[swapIdx];
+  async function movePhoto(photoId, dir) {
+    const target = state.gallery.find((p) => String(p.id) === String(photoId));
+    if (!target) return;
+
+    // Aynı gruptaki (featured / normal) fotoğrafları sırala ve sort_order değerlerini 0,1,2... olarak normalize et
+    const group = state.gallery.filter((p) => Boolean(p.featured) === Boolean(target.featured));
+    const pos = group.findIndex((p) => String(p.id) === String(photoId));
+    const swapPos = pos + dir;
+    if (pos < 0 || swapPos < 0 || swapPos >= group.length) return;
+
+    const reordered = group.slice();
+    const tmp = reordered[pos];
+    reordered[pos] = reordered[swapPos];
+    reordered[swapPos] = tmp;
+
     try {
-      await Promise.all([
-        sb.from('gallery_photos').update({ sort_order: swapIdx }).eq('id', a.id),
-        sb.from('gallery_photos').update({ sort_order: idx }).eq('id', b.id)
-      ]);
+      const results = await Promise.all(
+        reordered.map((item, newOrder) =>
+          sb.from('gallery_photos')
+            .update({ sort_order: newOrder, updated_at: new Date().toISOString() })
+            .eq('id', item.id)
+            .select('id')
+        )
+      );
+      const failed = results.find((r) => r.error || !r.data || !r.data.length);
+      if (failed) {
+        throw failed.error || new Error('Sıralama güncellenemedi (yetki veya bağlantı hatası).');
+      }
+      await logAudit('gallery', 'reorder', `"${target.title || 'Fotoğraf'}" sırası güncellendi`);
       await loadAllData();
-    } catch (err) { toast('Sıralama güncellenemedi: ' + err.message, 'error'); }
+      toast('Fotoğraf sırası güncellendi.', 'success');
+    } catch (err) {
+      toast('Sıralama güncellenemedi: ' + (err && err.message ? err.message : ''), 'error');
+    }
   }
 
   async function addGame(e) {
@@ -926,13 +1195,50 @@
     $('crop-cancel-2').addEventListener('click', () => { $('adm-crop-modal').hidden = true; });
     $('crop-apply-btn').addEventListener('click', applyCropAndUpload);
 
-    // Gallery dropzone
+    // Gallery dropzone + filters + edit modal
     const dz = $('gal-dropzone'), fi = $('gal-file-input');
     dz.addEventListener('click', () => fi.click());
+    dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
     dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('is-drag'); });
     dz.addEventListener('dragleave', () => dz.classList.remove('is-drag'));
     dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('is-drag'); uploadGalleryFiles(e.dataTransfer.files); });
     fi.addEventListener('change', (e) => uploadGalleryFiles(e.target.files));
+
+    $('gal-search-input').addEventListener('input', (e) => {
+      galleryUi.search = e.target.value;
+      renderGallery();
+    });
+    $('gal-filter-category').addEventListener('change', (e) => {
+      galleryUi.category = e.target.value;
+      renderGallery();
+    });
+
+    const peModal = $('adm-photo-edit-modal');
+    const peDrop = $('photo-edit-dropzone');
+    $('adm-photo-edit-form').addEventListener('submit', savePhotoFromModal);
+    $('photo-edit-close').addEventListener('click', () => closePhotoEditModal(false));
+    $('photo-edit-cancel-btn').addEventListener('click', () => closePhotoEditModal(false));
+    $('photo-edit-desc').addEventListener('input', updateEditDescCount);
+    $('photo-edit-file').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) setEditReplacementFile(e.target.files[0]);
+      e.target.value = '';
+    });
+    $('photo-edit-clear-file').addEventListener('click', clearEditReplacementFile);
+    $('photo-edit-delete-btn').addEventListener('click', () => {
+      const photo = state.gallery.find((p) => String(p.id) === String(galleryUi.editingId));
+      if (photo) deletePhoto(photo);
+    });
+    peDrop.addEventListener('dragover', (e) => { e.preventDefault(); peDrop.classList.add('is-drag'); });
+    peDrop.addEventListener('dragleave', () => peDrop.classList.remove('is-drag'));
+    peDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      peDrop.classList.remove('is-drag');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) setEditReplacementFile(e.dataTransfer.files[0]);
+    });
+    peModal.addEventListener('click', (e) => { if (e.target === peModal) closePhotoEditModal(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !peModal.hidden) closePhotoEditModal(false);
+    });
 
     // Games
     $('adm-add-game-form').addEventListener('submit', addGame);
