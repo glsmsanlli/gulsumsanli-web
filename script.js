@@ -3010,7 +3010,7 @@ function formatChatText(text) {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   let out = String(text).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
-    const isHashSection = /^(index|hakkimda|etkinlikler|projeler|iletisim)\.html$/i.test(url);
+    const isHashSection = /^(index|hakkimda|etkinlikler|projeler|galeri|iletisim|admin)\.html$/i.test(url);
     if (!/^(https?:\/\/|mailto:|tel:)/i.test(url) && !isHashSection) return label;
     const external = /^https?:/i.test(url);
     return stash('<a href="' + esc(url) + '"' + (external ? ' target="_blank" rel="noopener noreferrer"' : '') + ' class="chat-link">' + esc(label) + '</a>');
