@@ -316,7 +316,7 @@
 
   function renderProfileForm() {
     const p = state.profile || {};
-    $('prof-avatar-preview').src = p.avatarUrl || 'gulsum-sanli.webp';
+    $('prof-avatar-preview').src = p.avatarUrl || 'gulsum-sanli.jpg';
     const coverPrev = $('prof-cover-preview');
     if (p.coverUrl) { coverPrev.src = p.coverUrl; coverPrev.style.display = 'block'; }
     else { coverPrev.removeAttribute('src'); coverPrev.style.display = 'block'; }
