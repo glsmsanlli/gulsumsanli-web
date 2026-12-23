@@ -25,7 +25,7 @@
       aiFabWrap.innerHTML = `
       <div id="ai-fab-wrap" class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end" style="pointer-events:none;">
         <div id="ai-greeting-bubble" class="mb-2.5 hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl shadow-xl border text-xs font-semibold transition-all bg-[#2B124C] text-[#FBE4D8] dark:bg-[#522B5B] border-[#DFB6B2]/40" style="pointer-events:auto;">
-          <span>✨ Merhaba! Gülsüm hakkında soru sormak ister misiniz?</span>
+          <span>✨ Selam! Ben Gülsüm AI, laflayalım mı?</span>
           <button onclick="document.getElementById('ai-greeting-bubble').remove()" class="text-xs opacity-70 hover:opacity-100">✕</button>
         </div>
         <button onclick="toggleChatWindow()" id="ai-chat-fab" title="Gülsüm AI Asistan" style="pointer-events:auto;" class="relative group p-3.5 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 active:scale-95 flex items-center justify-center bg-gradient-to-tr from-[#2B124C] via-[#522B5B] to-[#854F6C] text-[#FBE4D8] border-2 border-[#DFB6B2]/70 dark:border-[#DFB6B2]/40 shadow-purple-900/50">
@@ -57,9 +57,8 @@
             <div>
               <div style="display:flex; align-items:center; gap:5px;">
                 <span style="font-size:12px; font-weight:700; color:#190019;" class="dark-text-cream">Gülsüm AI Asistan</span>
-                <span style="font-size:9px; padding:2px 7px; border-radius:999px; font-weight:700; background:#854F6C; color:#FBE4D8;">PRO</span>
               </div>
-              <span class="ai-chat-subtitle" style="font-size:10px; color:#854F6C;">Gülsüm Şanlı&rsquo;nın Dijital Temsilcisi</span>
+              <span class="ai-chat-subtitle" style="font-size:10px; color:#854F6C;">Gülsüm&rsquo;ün geliştirdiği AI asistan</span>
             </div>
           </div>
           <div style="display:flex; gap:2px;">
@@ -82,7 +81,7 @@
           </button>
         </div>
         <form onsubmit="handleChatSubmit(event)" style="padding:10px 12px; border-top:1px solid rgba(133,79,108,.2); display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.35); flex-shrink:0;">
-          <input id="ai-chat-input" type="text" placeholder="Bir soru sorun…" autocomplete="off"
+          <input id="ai-chat-input" type="text" placeholder="Bir şeyler yaz…" autocomplete="off"
             style="flex:1; padding:8px 13px; border-radius:999px; font-size:11.5px; border:1.5px solid rgba(133,79,108,.5); outline:none; background:rgba(255,255,255,.8); color:#190019; transition:border .2s;"
             onfocus="this.style.borderColor='#854F6C'" onblur="this.style.borderColor='rgba(133,79,108,.5)'">
           <button type="submit" id="ai-chat-send" style="width:34px; height:34px; border-radius:50%; border:none; cursor:pointer; background:#854F6C; color:#FBE4D8; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .15s, transform .15s;" onmouseover="this.style.background='#522B5B'; this.style.transform='scale(1.08)'" onmouseout="this.style.background='#854F6C'; this.style.transform='scale(1)'">
@@ -320,35 +319,47 @@
   function normalizeText(str) {
     return str.toLocaleLowerCase('tr-TR')
       .replace(/ğ/g, 'g')
-      .replace(/ü/g, 'u')
+      .replace(/ü|û/g, 'u')
       .replace(/ş/g, 's')
-      .replace(/ı/g, 'i')
+      .replace(/ı|î/g, 'i')
       .replace(/ö/g, 'o')
       .replace(/ç/g, 'c')
-      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/â/g, 'a')
+      .replace(/[^a-z0-9]+/g, ' ')
       .trim();
+  }
+
+  // Kelime başından eşleştirir; "$" ile biten anahtar tam kelime ister.
+  function hasKeyword(norm, keyword) {
+    const exact = keyword.endsWith('$');
+    const word = exact ? keyword.slice(0, -1) : keyword;
+    return (' ' + norm + ' ').includes(' ' + word + (exact ? ' ' : ''));
   }
 
   function isMoreQuestionsRequest(norm) {
     const patterns = Array.isArray(window.GULSUM_AI_MORE_PATTERNS) ? window.GULSUM_AI_MORE_PATTERNS : [];
-    return patterns.some((p) => norm.includes(p));
+    return patterns.some((p) => hasKeyword(norm, p));
+  }
+
+  // Birden fazla seçeneği olan cevaplarda aynısını art arda verme.
+  const lastPick = {};
+  function pickReply(key) {
+    const value = (window.GULSUM_KB || {})[key];
+    if (!Array.isArray(value)) return value;
+    let i = Math.floor(Math.random() * value.length);
+    if (value.length > 1 && i === lastPick[key]) i = (i + 1) % value.length;
+    lastPick[key] = i;
+    return value[i];
   }
 
   function getAiResponse(userText) {
     const norm = normalizeText(userText);
-    const kb = window.GULSUM_KB || {};
 
-    if (isMoreQuestionsRequest(norm)) return kb.moreQuestions;
+    if (isMoreQuestionsRequest(norm)) return pickReply('moreQuestions');
 
     const rules = Array.isArray(window.GULSUM_AI_RULES) ? window.GULSUM_AI_RULES : [];
-    for (let i = 0; i < rules.length; i++) {
-      const rule = rules[i];
-      if (rule.keywords.some((k) => norm.includes(k))) {
-        return kb[rule.key] || kb.fallback;
-      }
-    }
-
-    return kb.fallback;
+    const rule = rules.find((r) => r.keywords.some((k) => hasKeyword(norm, k)));
+    return (rule && pickReply(rule.key)) || pickReply('fallback');
   }
 
   async function handleChatSubmit(e) {
