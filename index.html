@@ -233,13 +233,10 @@
   </style>
 </head>
 <body data-page="hero" class="antialiased min-h-screen relative">
-  <!-- ETKİLEŞİMLİ ARKA PLAN -->
-  <canvas id="tech-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
-
   <div class="app-shell px-3 sm:px-6">
     <!-- SABİT CAM ÜST MENÜ -->
     <nav id="main-nav" class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <a href="index.html" class="nav-brand flex items-center gap-3 text-left">
+      <a href="/" class="nav-brand flex items-center gap-3 text-left">
         <div class="nav-brand-text">
           <h1 class="text-sm font-bold leading-tight text-[#140c24] dark:text-[#f8f5ff]">Gülsüm ŞANLI</h1>
           <p class="nav-brand-sub text-[11px] font-semibold text-[#7e22ce] dark:text-[#d8b4fe]">Bilişim Sistemleri ve Teknolojileri</p>
@@ -249,7 +246,7 @@
       <div class="nav-right flex items-center gap-2 ml-auto flex-wrap">
         <div id="nav-menu-wrap" class="nav-menu-wrap">
         <div id="nav-links" class="capsule-nav p-1 flex items-center gap-1 text-xs font-semibold shadow-sm border bg-white/80 dark:bg-[#140c24]/85 border-purple-300/60 dark:border-purple-500/30">
-          <a href="index.html" data-section="hero" class="nav-pill-btn">Ana Sayfa</a>
+          <a href="/" data-section="hero" class="nav-pill-btn">Ana Sayfa</a>
           <a href="hakkimda.html" data-section="hakkimda" class="nav-pill-btn">Ben Kimim?</a>
           <a href="etkinlikler.html" data-section="etkinlikler" class="nav-pill-btn">Etkinlikler</a>
           <a href="projeler.html" data-section="projeler" class="nav-pill-btn">Çalışmalarım</a>
@@ -290,6 +287,11 @@
                 class="nav-desktop-only flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all shadow-md hover:scale-105 active:scale-95 bg-gradient-to-r from-[#7e22ce] to-[#a855f7] hover:brightness-110 text-white border border-purple-300/40">
           <span class="text-sm">🍬</span>
           <span class="hidden md:inline">Sıkıldıysan Oyna</span>
+        </button>
+
+        <button id="cmd-trigger-btn" type="button" onclick="openCommandCenter()" title="Komut Merkezi (Ctrl+K)" aria-label="Komut Merkezini aç" aria-haspopup="dialog" aria-controls="cmd-overlay" aria-keyshortcuts="Control+k Meta+k" class="cmd-trigger-btn">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <kbd class="cmd-trigger-kbd" aria-hidden="true">Ctrl K</kbd>
         </button>
 
         <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" title="Açık / Koyu Mod Değiştir"

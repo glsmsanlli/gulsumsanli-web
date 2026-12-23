@@ -1,7 +1,6 @@
 /* ==========================================================================
    GÜLSÜM ŞANLI — ORTAK JAVASCRIPT DOSYASI (script.js)
-   Tema Yönetimi, Çok Sayfalı Aktif Menü Vurgusu,
-   Etkileşimli Arka Plan Sembolleri (Canvas), Scroll Reveal,
+   Tema Yönetimi, Çok Sayfalı Aktif Menü Vurgusu, Scroll Reveal,
    İletişim Formu, Şeker Patlatma Mini Oyunu ve Gülsüm AI Asistan
    ========================================================================== */
 
@@ -699,253 +698,6 @@ async function handleFormSubmit(e) {
     if (label) label.textContent = 'Mesajı Gönder';
   }
 }
-
-// ==========================================
-// ETKİLEŞİMLİ ARKA PLAN (FLOATING CODE SYMBOLS)
-// ==========================================
-let canvas = null;
-let ctx = null;
-let width = 0, height = 0;
-let particles = [];
-let animationFrameId;
-
-const techSymbols = ['</>', '{ }', 'HTML', 'CSS', 'JS', 'py', '</', '/>', '{}', '()', '=>', '[ ]', '#', '<div>', 'API', 'UI', 'git', '//', '&&', '∑', 'π', '0', '1'];
-
-const mouse = {
-  x: -1000,
-  y: -1000,
-  radius: 230,
-  active: false
-};
-
-function initCanvasDimensions() {
-  if (!canvas) canvas = document.getElementById('tech-canvas');
-  if (!canvas) return;
-  if (!ctx) ctx = canvas.getContext('2d');
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
-}
-
-class Particle {
-  constructor() {
-    this.reset();
-  }
-
-  reset() {
-    this.x = Math.random() * width;
-    this.y = Math.random() * height;
-    this.vx = (Math.random() - 0.5) * 0.55;
-    this.vy = (Math.random() - 0.5) * 0.55;
-    this.angle = Math.random() * Math.PI * 2;
-    this.va = (Math.random() - 0.5) * 0.02;
-    this.ox = 0; this.oy = 0; this.ovx = 0; this.ovy = 0;
-    this.px = this.x; this.py = this.y;
-    this.glow = 0;
-
-    const rand = Math.random();
-    if (rand < 0.14) {
-      this.kind = 'vector';
-      this.baseSize = 4.5 + Math.random() * 2;
-    } else if (rand < 0.76) {
-      this.kind = 'symbol';
-      this.symbol = techSymbols[Math.floor(Math.random() * techSymbols.length)];
-      this.baseSize = 11 + Math.random() * 6;
-    } else {
-      this.kind = 'node';
-      this.baseSize = 2 + Math.random() * 2;
-    }
-
-    this.size = this.baseSize;
-    this.baseAlpha = 0.11 + Math.random() * 0.2;
-    this.alpha = this.baseAlpha;
-  }
-
-  update() {
-    this.x += this.vx;
-    this.y += this.vy;
-    this.angle += this.va;
-
-    if (this.x < -30) this.x = width + 30;
-    else if (this.x > width + 30) this.x = -30;
-    if (this.y < -30) this.y = height + 30;
-    else if (this.y > height + 30) this.y = -30;
-
-    this.ovx -= this.ox * 0.035;
-    this.ovy -= this.oy * 0.035;
-
-    let targetGlow = 0;
-    if (mouse.active) {
-      const dx = (this.x + this.ox) - mouse.x;
-      const dy = (this.y + this.oy) - mouse.y;
-      const dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
-      if (dist < mouse.radius) {
-        const f = Math.pow(1 - dist / mouse.radius, 1.4);
-        this.ovx += (dx / dist) * f * 2.6 + (-dy / dist) * f * 0.55;
-        this.ovy += (dy / dist) * f * 2.6 + (dx / dist) * f * 0.55;
-        this.angle += 0.06 * f;
-        targetGlow = f;
-      }
-    }
-    this.ovx *= 0.86;
-    this.ovy *= 0.86;
-    this.ox += this.ovx;
-    this.oy += this.ovy;
-
-    this.glow += (targetGlow - this.glow) * 0.18;
-    const targetAlpha = Math.min(0.85, this.baseAlpha + this.glow * 0.6);
-    this.alpha += (targetAlpha - this.alpha) * 0.2;
-    const targetSize = this.baseSize * (1 + this.glow * 0.8);
-    this.size += (targetSize - this.size) * 0.2;
-
-    this.px = this.x + this.ox;
-    this.py = this.y + this.oy;
-  }
-
-  draw() {
-    if (!ctx) return;
-    ctx.save();
-    const base = isDarkMode
-      ? { r: 223, g: 182, b: 178 }
-      : { r: 82, g: 43, b: 91 };
-    const hot = isDarkMode
-      ? { r: 251, g: 228, b: 216 }
-      : { r: 133, g: 79, b: 108 };
-    const g = this.glow;
-    const color = {
-      r: Math.round(base.r + (hot.r - base.r) * g),
-      g: Math.round(base.g + (hot.g - base.g) * g),
-      b: Math.round(base.b + (hot.b - base.b) * g)
-    };
-
-    const x = this.px, y = this.py;
-
-    if (this.kind === 'symbol') {
-      ctx.font = `600 ${Math.round(this.size)}px "JetBrains Mono", monospace`;
-      ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${this.alpha})`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.translate(x, y);
-      ctx.rotate(Math.sin(this.angle) * 0.18 * (0.4 + this.glow));
-      ctx.fillText(this.symbol, 0, 0);
-    } else if (this.kind === 'vector') {
-      ctx.strokeStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${this.alpha * 0.85})`;
-      ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${this.alpha})`;
-      ctx.lineWidth = 1.1;
-
-      const handleLen = this.size * 2.2;
-      const cos = Math.cos(this.angle);
-      const sin = Math.sin(this.angle);
-
-      ctx.beginPath();
-      ctx.moveTo(x - cos * handleLen, y - sin * handleLen);
-      ctx.lineTo(x + cos * handleLen, y + sin * handleLen);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(x - cos * handleLen, y - sin * handleLen, 2, 0, Math.PI * 2);
-      ctx.arc(x + cos * handleLen, y + sin * handleLen, 2, 0, Math.PI * 2);
-      ctx.fill();
-
-      const s = this.size * 0.95;
-      ctx.beginPath();
-      ctx.rect(x - s / 2, y - s / 2, s, s);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(x, y, this.size, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${this.alpha})`;
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-}
-
-function createParticles() {
-  particles = [];
-  const count = Math.max(18, Math.min(52, Math.floor((width * height) / 22000)));
-  for (let i = 0; i < count; i++) {
-    particles.push(new Particle());
-  }
-}
-
-function drawConnections() {
-  if (!ctx) return;
-  const maxDist = 110;
-  const strokeColor = isDarkMode ? '223, 182, 178' : '133, 79, 108';
-
-  for (let i = 0; i < particles.length; i++) {
-    const pi = particles[i];
-    for (let j = i + 1; j < particles.length; j++) {
-      const pj = particles[j];
-      const dx = pi.px - pj.px;
-      if (dx > maxDist || dx < -maxDist) continue;
-      const dy = pi.py - pj.py;
-      if (dy > maxDist || dy < -maxDist) continue;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      if (dist < maxDist) {
-        const alpha = (1 - dist / maxDist) * 0.09;
-        ctx.strokeStyle = `rgba(${strokeColor}, ${alpha})`;
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(pi.px, pi.py);
-        ctx.lineTo(pj.px, pj.py);
-        ctx.stroke();
-      }
-    }
-
-    if (mouse.active) {
-      const mdx = pi.px - mouse.x;
-      const mdy = pi.py - mouse.y;
-      const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
-
-      if (mdist < mouse.radius) {
-        const mAlpha = (1 - mdist / mouse.radius) * 0.28;
-        ctx.strokeStyle = `rgba(${strokeColor}, ${mAlpha})`;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(pi.px, pi.py);
-        ctx.lineTo(mouse.x, mouse.y);
-        ctx.stroke();
-      }
-    }
-  }
-}
-
-function renderCanvas() {
-  if (!ctx) return;
-  if (!document.hidden && !prefersReducedMotion()) {
-    ctx.clearRect(0, 0, width, height);
-    for (let i = 0; i < particles.length; i++) particles[i].update();
-    drawConnections();
-    for (let i = 0; i < particles.length; i++) particles[i].draw();
-  }
-  animationFrameId = requestAnimationFrame(renderCanvas);
-}
-
-window.addEventListener('mousemove', (e) => {
-  mouse.x = e.clientX;
-  mouse.y = e.clientY;
-  mouse.active = true;
-}, { passive: true });
-window.addEventListener('touchmove', (e) => {
-  if (e.touches.length > 0) {
-    mouse.x = e.touches[0].clientX;
-    mouse.y = e.touches[0].clientY;
-    mouse.active = true;
-  }
-}, { passive: true });
-window.addEventListener('mouseleave', () => { mouse.active = false; }, { passive: true });
-window.addEventListener('touchend', () => { mouse.active = false; }, { passive: true });
-let resizeTimer = null;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    initCanvasDimensions();
-    createParticles();
-  }, 150);
-}, { passive: true });
 
 // ==========================================
 // 3'LÜ EŞLEŞTİRME ŞEKER OYUNU (MATCH-3)
@@ -2054,7 +1806,10 @@ function closeCandyGame() {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (isAdminOpen()) closeAdminPanel(); else closeCandyGame(); }
+  if (e.key === 'Escape') {
+    if (typeof isCommandCenterOpen === 'function' && isCommandCenterOpen()) return;
+    if (isAdminOpen()) closeAdminPanel(); else closeCandyGame();
+  }
 });
 let overlayDownTarget = null;
 document.addEventListener('pointerdown', (e) => { overlayDownTarget = e.target; }, true);
@@ -3633,13 +3388,829 @@ function initPortfolioApp() {
   initTiltCards();
   initProjectFilters();
   initMessageTemplates();
-  try {
-    initCanvasDimensions();
-    createParticles();
-    renderCanvas();
-  } catch (err) {
-    console.warn('Canvas efekti başlatılamadı:', err);
+  initCommandCenter();
+}
+
+// ==========================================
+// KOMUT MERKEZİ (COMMAND CENTER — CTRL+K / CMD+K)
+// ==========================================
+const CMD_RECENT_KEY = 'gulsumCmdRecent';
+const CMD_HACKER_KEY = 'gulsumHackerMode';
+const CMD_MAX_RECENT = 4;
+
+const CMD_ICONS = {
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+  'folder-kanban': '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/>',
+  'graduation-cap': '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  contrast: '<circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/>',
+  'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  'arrow-up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  'gamepad-2': '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+  sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>',
+  quote: '<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>',
+  terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
+  github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
+  instagram: '<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'
+};
+
+const MOTIVATION_QUOTES = [
+  { text: 'Kod yazmak, gelecekle konuşmanın en yaratıcı yollarından biridir.', author: 'Günün İlhamı' },
+  { text: 'Her uzman bir zamanlar ilk "Hello World" satırında heyecanlanan bir başlangıçtı.', author: 'Yazılım Notu' },
+  { text: 'Mükemmelliği bekleme; çalışan bir ilk sürüm her zaman boş bir dosyadan iyidir.', author: 'Geliştirici İlkesi' },
+  { text: 'Bugün çözdüğün küçük bir hata, yarın kuracağın büyük sistemin temelidir.', author: 'Günün İlhamı' },
+  { text: 'Merakla öğren, sabırla üret, cesaretle paylaş.', author: 'Portfolyo Manifestosu' },
+  { text: 'Tasarım yalnızca nasıl göründüğü değil, nasıl hissettirdiği ve çalıştığıdır.', author: 'Ürün Tasarımı' },
+  { text: 'İyi yazılım, karmaşayı sadeleştirip kullanıcıya hafiflik hissettiren yazılımdır.', author: 'Mühendislik Notu' },
+  { text: 'Her gün %1 daha iyi kod, bir yıl sonunda bambaşka bir seviye demektir.', author: 'Süreklilik' }
+];
+
+let cmdInitialized = false;
+let cmdIsOpen = false;
+let cmdActiveIndex = 0;
+let cmdFlatItems = [];
+let cmdLastFocusEl = null;
+let cmdToastTimer = null;
+let cmdLastQuoteIdx = -1;
+let cmdChordKey = null;
+let cmdChordTimer = null;
+
+function cmdIconSvg(name, cls) {
+  const body = CMD_ICONS[name] || CMD_ICONS.search;
+  return `<svg${cls ? ' class="' + cls + '"' : ''} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+}
+
+function cmdNormalizeTr(str) {
+  return String(str || '')
+    .toLocaleLowerCase('tr-TR')
+    .replace(/ı/g, 'i')
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ş/g, 's')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c')
+    .replace(/â/g, 'a')
+    .replace(/î/g, 'i')
+    .replace(/û/g, 'u')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function cmdCurrentPage() {
+  const file = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  return file === '' ? 'index.html' : file;
+}
+
+function cmdNavigate(targetPage, hashId) {
+  const current = cmdCurrentPage();
+  const isSamePage = current === targetPage.toLowerCase() || (targetPage === 'index.html' && current === '');
+  if (isSamePage) {
+    if (hashId) {
+      const el = document.getElementById(hashId);
+      if (el) {
+        const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navHeight() - 14);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
   }
+  const url = targetPage + (hashId ? '#' + hashId : '');
+  window.location.href = url;
+}
+
+function openChatWindow() {
+  ensureSharedWidgets();
+  if (!isChatOpen) {
+    toggleChatWindow();
+  } else {
+    const win = document.getElementById('ai-chat-window');
+    if (win) win.style.display = 'flex';
+    const input = document.getElementById('ai-chat-input');
+    if (input) setTimeout(() => input.focus(), 60);
+  }
+}
+
+function cmdLoadRecent() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CMD_RECENT_KEY) || '[]');
+    return Array.isArray(raw) ? raw.slice(0, CMD_MAX_RECENT) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function cmdSaveRecent(id) {
+  try {
+    const list = cmdLoadRecent().filter((item) => item !== id);
+    list.unshift(id);
+    localStorage.setItem(CMD_RECENT_KEY, JSON.stringify(list.slice(0, CMD_MAX_RECENT)));
+  } catch (e) {}
+}
+
+function isHackerMode() {
+  return document.documentElement.classList.contains('hacker-mode');
+}
+
+function setHackerMode(enabled, notify) {
+  document.documentElement.classList.toggle('hacker-mode', Boolean(enabled));
+  try { sessionStorage.setItem(CMD_HACKER_KEY, enabled ? '1' : '0'); } catch (e) {}
+  if (notify) {
+    showCmdToast(
+      enabled ? 'Terminal Aktif' : 'Standart Görünüm',
+      enabled
+        ? 'Gizli Hacker Modu açıldı. Kapatmak için Ctrl+K → Gizli Hacker Modu.'
+        : 'Gizli Hacker Modu kapatıldı, mor-lacivert tema geri yüklendi.',
+      'terminal'
+    );
+  }
+}
+
+function toggleHackerMode() {
+  setHackerMode(!isHackerMode(), true);
+}
+
+function showCmdToast(title, text, iconName, opts) {
+  const el = document.getElementById('cmd-toast');
+  if (!el) return;
+  const o = opts || {};
+  clearTimeout(cmdToastTimer);
+
+  const ico = el.querySelector('.cmd-toast-ico');
+  const tEl = el.querySelector('.cmd-toast-title');
+  const txtEl = el.querySelector('.cmd-toast-text');
+  const authEl = el.querySelector('.cmd-toast-author');
+  const nextBtn = el.querySelector('[data-toast-next]');
+
+  if (ico) ico.innerHTML = cmdIconSvg(iconName || 'sparkles');
+  if (tEl) tEl.textContent = title || 'Bilgi';
+  if (txtEl) txtEl.textContent = text || '';
+  if (authEl) {
+    authEl.textContent = o.author || '';
+    authEl.style.display = o.author ? 'block' : 'none';
+  }
+  if (nextBtn) nextBtn.style.display = o.onNext ? 'inline-flex' : 'none';
+  el._onNext = o.onNext || null;
+
+  el.classList.add('is-show');
+  cmdToastTimer = setTimeout(() => {
+    el.classList.remove('is-show');
+  }, o.duration || 4200);
+}
+
+function hideCmdToast() {
+  const el = document.getElementById('cmd-toast');
+  if (el) el.classList.remove('is-show');
+  clearTimeout(cmdToastTimer);
+}
+
+function showRandomQuote() {
+  let idx = Math.floor(Math.random() * MOTIVATION_QUOTES.length);
+  if (MOTIVATION_QUOTES.length > 1 && idx === cmdLastQuoteIdx) {
+    idx = (idx + 1) % MOTIVATION_QUOTES.length;
+  }
+  cmdLastQuoteIdx = idx;
+  const q = MOTIVATION_QUOTES[idx];
+  showCmdToast('Motivasyon Sözü', '“' + q.text + '”', 'quote', {
+    author: '— ' + q.author,
+    duration: 7500,
+    onNext: showRandomQuote
+  });
+}
+
+function getCommandRegistry() {
+  const hackerOn = isHackerMode();
+  return [
+    // Navigasyon
+    {
+      id: 'nav-home',
+      category: 'Navigasyon',
+      title: 'Ana Sayfaya Git',
+      desc: 'Giriş ve öne çıkan kartlara dön',
+      icon: 'home',
+      keys: ['G', 'H'],
+      keywords: ['ana sayfa', 'anasayfa', 'home', 'başlangıç', 'giriş', 'hero', 'vitrin', 'index'],
+      run: () => cmdNavigate('index.html', 'hero')
+    },
+    {
+      id: 'nav-about',
+      category: 'Navigasyon',
+      title: 'Hakkımda Bölümüne Git',
+      desc: 'Ben kimim, hedeflerim ve biyografi',
+      icon: 'user',
+      keys: ['G', 'A'],
+      keywords: ['hakkımda', 'ben kimim', 'biyografi', 'about', 'gülsüm', 'tanıtım', 'özgeçmiş', 'kimim'],
+      run: () => cmdNavigate('hakkimda.html', 'hakkimda')
+    },
+    {
+      id: 'nav-skills',
+      category: 'Navigasyon',
+      title: 'Yeteneklerime Git',
+      desc: 'Teknolojiler, diller ve araçlar',
+      icon: 'cpu',
+      keys: ['G', 'Y'],
+      keywords: ['yetenekler', 'teknolojiler', 'skills', 'diller', 'araçlar', 'python', 'html', 'css', 'javascript', 'js', 'bilgi'],
+      run: () => cmdNavigate('hakkimda.html', 'teknolojiler')
+    },
+    {
+      id: 'nav-projects',
+      category: 'Navigasyon',
+      title: 'Projelerime Git',
+      desc: 'Tüm çalışmalarım ve geliştirilen projeler',
+      icon: 'folder-kanban',
+      keys: ['G', 'P'],
+      keywords: ['projeler', 'çalışmalarım', 'portfolio', 'portfolyo', 'eserler', 'kodlar', 'projects', 'işler', 'örnekler'],
+      run: () => cmdNavigate('projeler.html', 'projeler')
+    },
+    {
+      id: 'nav-education',
+      category: 'Navigasyon',
+      title: 'Eğitim Bilgilerime Git',
+      desc: 'Üniversite, lise ve zaman çizelgesi',
+      icon: 'graduation-cap',
+      keys: ['G', 'E'],
+      keywords: ['eğitim', 'okul', 'üniversite', 'zbeü', 'zonguldak', 'lise', 'iznik', 'bölüm', 'education', 'timeline', 'zaman çizelgesi', 'mezun', 'dersler'],
+      run: () => cmdNavigate('hakkimda.html', 'egitim')
+    },
+    {
+      id: 'nav-contact',
+      category: 'Navigasyon',
+      title: 'İletişim Bölümüne Git',
+      desc: 'Mesaj formu ve iletişim kanalları',
+      icon: 'mail',
+      keys: ['G', 'I'],
+      keywords: ['iletişim', 'mesaj', 'ulaş', 'contact', 'form', 'yaz', 'görüş', 'konuş'],
+      run: () => cmdNavigate('iletisim.html', 'iletisim')
+    },
+
+    // Site İşlemleri
+    {
+      id: 'act-dark',
+      category: 'Site İşlemleri',
+      title: 'Karanlık Temayı Aç',
+      desc: 'Derin mor-lacivert gece modunu etkinleştir',
+      icon: 'moon',
+      keys: ['T', 'D'],
+      keywords: ['karanlık', 'koyu', 'dark', 'gece', 'siyah', 'tema', 'theme', 'night'],
+      run: () => {
+        applyTheme(true);
+        showCmdToast('Tema Güncellendi', 'Karanlık tema etkinleştirildi.', 'moon', { duration: 2600 });
+      }
+    },
+    {
+      id: 'act-light',
+      category: 'Site İşlemleri',
+      title: 'Aydınlık Temayı Aç',
+      desc: 'Ferah açık mor-beyaz gündüz modunu aç',
+      icon: 'sun',
+      keys: ['T', 'L'],
+      keywords: ['aydınlık', 'açık', 'light', 'gündüz', 'beyaz', 'tema', 'theme', 'day'],
+      run: () => {
+        applyTheme(false);
+        showCmdToast('Tema Güncellendi', 'Aydınlık tema etkinleştirildi.', 'sun', { duration: 2600 });
+      }
+    },
+    {
+      id: 'act-toggle-theme',
+      category: 'Site İşlemleri',
+      title: 'Tema Değiştir',
+      desc: isDarkMode ? 'Şu an: Karanlık → Aydınlık moda geç' : 'Şu an: Aydınlık → Karanlık moda geç',
+      icon: 'contrast',
+      keys: ['T'],
+      keywords: ['tema değiştir', 'değiştir', 'toggle', 'theme', 'mod', 'renk', 'karanlık', 'aydınlık'],
+      run: () => {
+        toggleTheme();
+        showCmdToast(
+          'Tema Değiştirildi',
+          isDarkMode ? 'Karanlık tema aktif.' : 'Aydınlık tema aktif.',
+          isDarkMode ? 'moon' : 'sun',
+          { duration: 2600 }
+        );
+      }
+    },
+    {
+      id: 'act-reload',
+      category: 'Site İşlemleri',
+      title: 'Sayfayı Yenile',
+      desc: 'Mevcut sayfayı yeniden yükle',
+      icon: 'refresh-cw',
+      keys: ['R'],
+      keywords: ['yenile', 'reload', 'refresh', 'f5', 'tazele', 'tekrar yükle'],
+      run: () => window.location.reload()
+    },
+    {
+      id: 'act-top',
+      category: 'Site İşlemleri',
+      title: 'En Üste Çık',
+      desc: 'Sayfanın en başına akıcı kaydır',
+      icon: 'arrow-up',
+      keys: ['Home'],
+      keywords: ['en üst', 'yukarı', 'üst', 'top', 'başa dön', 'scroll', 'yukarı çık'],
+      run: () => window.scrollTo({ top: 0, behavior: 'smooth' })
+    },
+
+    // Eğlence
+    {
+      id: 'fun-game',
+      category: 'Eğlence',
+      title: 'Sıkıldıysan Oyna',
+      desc: '3’lü şeker eşleştirme mini oyununu başlat',
+      icon: 'gamepad-2',
+      keys: ['O'],
+      keywords: ['oyun', 'şeker', 'candy', 'match', 'sıkıldım', 'sıkıldıysan', 'eğlen', 'mini oyun', 'play', 'game'],
+      run: () => openCandyGame()
+    },
+    {
+      id: 'fun-ai',
+      category: 'Eğlence',
+      title: 'Gülsüm AI Asistanını Aç',
+      desc: 'Site ve Gülsüm hakkında anında soru sor',
+      icon: 'sparkles',
+      keys: ['A'],
+      keywords: ['ai', 'asistan', 'sohbet', 'chat', 'yapay zeka', 'soru', 'bot', 'gülsüm ai', 'yardım'],
+      run: () => openChatWindow()
+    },
+    {
+      id: 'fun-quote',
+      category: 'Eğlence',
+      title: 'Rastgele Motivasyon Sözü Göster',
+      desc: 'Günü güzelleştiren kısa bir ilham notu',
+      icon: 'quote',
+      keys: ['M'],
+      keywords: ['motivasyon', 'söz', 'ilham', 'quote', 'alıntı', 'rastgele', 'moral', 'güzel söz'],
+      run: () => showRandomQuote()
+    },
+    {
+      id: 'fun-hacker',
+      category: 'Eğlence',
+      title: hackerOn ? 'Gizli Hacker Modunu Kapat' : 'Gizli Hacker Modunu Aç',
+      desc: hackerOn ? 'Standart mor-lacivert tasarıma geri dön' : 'Fosfor yeşil terminal CRT görünümünü dene',
+      icon: 'terminal',
+      keys: ['H'],
+      keywords: ['hacker', 'matrix', 'terminal', 'gizli', 'kod', 'yeşil', 'crt', 'cyber', 'siber', 'easter egg'],
+      run: () => toggleHackerMode()
+    },
+
+    // Sosyal Medya
+    {
+      id: 'soc-github',
+      category: 'Sosyal Medya',
+      title: 'GitHub Profilimi Aç',
+      desc: 'github.com/glsmsanlli (yeni sekmede)',
+      icon: 'github',
+      keys: ['S', 'G'],
+      keywords: ['github', 'repo', 'kod', 'git', 'glsmsanlli', 'profil', 'açık kaynak'],
+      run: () => window.open('https://github.com/glsmsanlli', '_blank', 'noopener,noreferrer')
+    },
+    {
+      id: 'soc-instagram',
+      category: 'Sosyal Medya',
+      title: 'Instagram Profilimi Aç',
+      desc: '@glsmsanlli (yeni sekmede)',
+      icon: 'instagram',
+      keys: ['S', 'I'],
+      keywords: ['instagram', 'insta', 'ig', 'sosyal', 'fotoğraf', 'glsmsanlli', 'takip'],
+      run: () => window.open('https://www.instagram.com/glsmsanlli', '_blank', 'noopener,noreferrer')
+    },
+    {
+      id: 'soc-email',
+      category: 'Sosyal Medya',
+      title: 'E-posta Gönder',
+      desc: 'sanligulsumm1@gmail.com',
+      icon: 'send',
+      keys: ['S', 'E'],
+      keywords: ['e-posta', 'eposta', 'email', 'mail', 'gmail', 'sanligulsumm1', 'gönder', 'mesaj'],
+      run: () => { window.location.href = 'mailto:sanligulsumm1@gmail.com'; }
+    }
+  ];
+}
+
+function cmdScoreItem(item, normQuery) {
+  if (!normQuery) return 1;
+  const titleN = cmdNormalizeTr(item.title);
+  const descN = cmdNormalizeTr(item.desc);
+  const catN = cmdNormalizeTr(item.category);
+  const kwN = (item.keywords || []).map(cmdNormalizeTr);
+
+  if (titleN === normQuery) return 120;
+  if (titleN.startsWith(normQuery)) return 95;
+  if (kwN.some((k) => k === normQuery)) return 90;
+  if (kwN.some((k) => k.startsWith(normQuery))) return 75;
+  if (titleN.includes(normQuery)) return 65;
+  if (kwN.some((k) => k.includes(normQuery))) return 55;
+  if (descN.includes(normQuery) || catN.includes(normQuery)) return 35;
+
+  // Çok kelimeli arama desteği ("koyu tema", "projelerim git" vb.)
+  const tokens = normQuery.split(/\s+/).filter(Boolean);
+  if (tokens.length > 1) {
+    const haystack = [titleN, descN, catN].concat(kwN).join(' ');
+    if (tokens.every((t) => haystack.includes(t))) return 45;
+  }
+  return 0;
+}
+
+function renderCommandList(query) {
+  const listEl = document.getElementById('cmd-listbox');
+  const countEl = document.getElementById('cmd-result-count');
+  const liveEl = document.getElementById('cmd-live-region');
+  const inputEl = document.getElementById('cmd-input');
+  if (!listEl) return;
+
+  const registry = getCommandRegistry();
+  const byId = {};
+  registry.forEach((c) => { byId[c.id] = c; });
+
+  const normQuery = cmdNormalizeTr(query);
+  const sections = [];
+
+  if (!normQuery) {
+    const recentIds = cmdLoadRecent();
+    const recentItems = recentIds.map((id) => byId[id]).filter(Boolean);
+    if (recentItems.length > 0) {
+      sections.push({ label: 'Son Kullanılanlar', icon: 'clock', items: recentItems, isRecent: true });
+    }
+    const order = ['Navigasyon', 'Site İşlemleri', 'Eğlence', 'Sosyal Medya'];
+    order.forEach((cat) => {
+      const items = registry.filter((c) => c.category === cat);
+      if (items.length > 0) sections.push({ label: cat, items });
+    });
+  } else {
+    const scored = registry
+      .map((item) => ({ item, score: cmdScoreItem(item, normQuery) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    const order = ['Navigasyon', 'Site İşlemleri', 'Eğlence', 'Sosyal Medya'];
+    order.forEach((cat) => {
+      const items = scored.filter((x) => x.item.category === cat).map((x) => x.item);
+      if (items.length > 0) sections.push({ label: cat, items });
+    });
+  }
+
+  cmdFlatItems = [];
+  if (sections.length === 0) {
+    listEl.innerHTML = `
+      <div class="cmd-empty" role="status">
+        <div class="cmd-empty-icon">${cmdIconSvg('inbox')}</div>
+        <div class="cmd-empty-title">Aradığın komut bulunamadı.</div>
+        <div class="cmd-empty-hint">Örnek: “projeler”, “çalışmalarım”, “tema”, “oyun”, “ai”</div>
+      </div>`;
+    if (countEl) countEl.textContent = '0 komut';
+    if (liveEl) liveEl.textContent = 'Aradığın komut bulunamadı.';
+    if (inputEl) inputEl.removeAttribute('aria-activedescendant');
+    cmdActiveIndex = 0;
+    return;
+  }
+
+  let html = '';
+  let idx = 0;
+  sections.forEach((sec) => {
+    html += `<div class="cmd-group-label" role="presentation">${sec.icon ? cmdIconSvg(sec.icon, 'w-3 h-3') : ''}<span>${sec.label}</span></div>`;
+    sec.items.forEach((item) => {
+      const optId = 'cmd-opt-' + idx;
+      const shortcutHtml = (item.keys || [])
+        .map((k) => `<kbd class="cmd-kbd">${k}</kbd>`)
+        .join('');
+      html += `
+        <button type="button" id="${optId}" class="cmd-item" role="option" aria-selected="false" data-cmd-idx="${idx}">
+          <span class="cmd-item-icon">${cmdIconSvg(item.icon)}</span>
+          <span class="cmd-item-text">
+            <span class="cmd-item-title">${item.title}</span>
+            <span class="cmd-item-desc">${item.desc}</span>
+          </span>
+          ${shortcutHtml ? `<span class="cmd-item-shortcuts" aria-hidden="true">${shortcutHtml}</span>` : ''}
+        </button>`;
+      cmdFlatItems.push(item);
+      idx++;
+    });
+  });
+
+  listEl.innerHTML = html;
+  cmdActiveIndex = 0;
+  updateActiveCommandOption(false);
+
+  const uniqueCount = normQuery ? cmdFlatItems.length : registry.length;
+  if (countEl) countEl.textContent = `${uniqueCount} komut`;
+  if (liveEl) liveEl.textContent = `${cmdFlatItems.length} sonuç listelendi.`;
+}
+
+function updateActiveCommandOption(scrollIntoView) {
+  const listEl = document.getElementById('cmd-listbox');
+  const inputEl = document.getElementById('cmd-input');
+  if (!listEl || cmdFlatItems.length === 0) return;
+
+  if (cmdActiveIndex < 0) cmdActiveIndex = cmdFlatItems.length - 1;
+  if (cmdActiveIndex >= cmdFlatItems.length) cmdActiveIndex = 0;
+
+  const buttons = listEl.querySelectorAll('.cmd-item');
+  buttons.forEach((btn, i) => {
+    const active = i === cmdActiveIndex;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    if (active && scrollIntoView) {
+      btn.scrollIntoView({ block: 'nearest' });
+    }
+  });
+  if (inputEl) {
+    inputEl.setAttribute('aria-activedescendant', 'cmd-opt-' + cmdActiveIndex);
+  }
+}
+
+function executeCommandAt(index) {
+  const item = cmdFlatItems[index];
+  if (!item) return;
+  cmdSaveRecent(item.id);
+  closeCommandCenter(false);
+  try {
+    item.run();
+  } catch (err) {
+    console.warn('Komut çalıştırılamadı:', err);
+  }
+}
+
+function isCommandCenterOpen() {
+  return cmdIsOpen;
+}
+
+function openCommandCenter() {
+  if (!cmdInitialized) initCommandCenter();
+  const overlay = document.getElementById('cmd-overlay');
+  const input = document.getElementById('cmd-input');
+  if (!overlay || !input) return;
+
+  if (!cmdIsOpen) {
+    cmdLastFocusEl = document.activeElement;
+    cmdIsOpen = true;
+    input.value = '';
+    renderCommandList('');
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  setTimeout(() => {
+    input.focus();
+    input.select();
+  }, 20);
+}
+
+function closeCommandCenter(restoreFocus) {
+  const overlay = document.getElementById('cmd-overlay');
+  if (!overlay || !cmdIsOpen) return;
+  cmdIsOpen = false;
+  overlay.classList.remove('is-open');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  if (restoreFocus !== false && cmdLastFocusEl && typeof cmdLastFocusEl.focus === 'function') {
+    try { cmdLastFocusEl.focus(); } catch (e) {}
+  }
+  cmdLastFocusEl = null;
+}
+
+function toggleCommandCenter() {
+  if (cmdIsOpen) closeCommandCenter(true);
+  else openCommandCenter();
+}
+
+function initCommandCenter() {
+  if (cmdInitialized) return;
+  cmdInitialized = true;
+
+  // Oturum içinde Hacker Modu aktifse sayfalar arası koru
+  try {
+    if (sessionStorage.getItem(CMD_HACKER_KEY) === '1') {
+      document.documentElement.classList.add('hacker-mode');
+    }
+  } catch (e) {}
+
+  // Mac cihazlarda tetikleyici kısayol etiketini ⌘K yap
+  const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+  const kbdBadge = document.querySelector('#cmd-trigger-btn .cmd-trigger-kbd');
+  if (kbdBadge && isMac) kbdBadge.textContent = '⌘K';
+  const trigBtn = document.getElementById('cmd-trigger-btn');
+  if (trigBtn && isMac) trigBtn.setAttribute('title', 'Komut Merkezi (⌘K)');
+
+  // Command Center overlay DOM (tüm sayfalarda ortak)
+  if (!document.getElementById('cmd-overlay')) {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div id="cmd-overlay" class="cmd-overlay" aria-hidden="true">
+        <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Komut Merkezi">
+          <div class="cmd-header">
+            ${cmdIconSvg('search', 'cmd-search-icon')}
+            <input
+              id="cmd-input"
+              class="cmd-input"
+              type="text"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="cmd-listbox"
+              aria-autocomplete="list"
+              aria-label="Komut ara"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="Komut veya bölüm ara… (ör. projeler, tema, oyun, ai)"
+            />
+            <button type="button" id="cmd-close-btn" class="cmd-close-btn" aria-label="Komut Merkezini kapat">ESC</button>
+          </div>
+          <div id="cmd-listbox" class="cmd-body" role="listbox" aria-label="Komut listesi"></div>
+          <div id="cmd-live-region" class="cmd-sr-only" aria-live="polite"></div>
+          <div class="cmd-footer">
+            <span class="cmd-footer-hints">↑↓ Gezin · ↵ Seç · ESC Kapat</span>
+            <span id="cmd-result-count" class="cmd-footer-count"></span>
+          </div>
+        </div>
+      </div>
+      <div id="cmd-toast" class="cmd-toast" role="status" aria-live="polite">
+        <span class="cmd-toast-ico"></span>
+        <div class="cmd-toast-content">
+          <div class="cmd-toast-title"></div>
+          <div class="cmd-toast-text"></div>
+          <div class="cmd-toast-author"></div>
+        </div>
+        <div class="cmd-toast-actions">
+          <button type="button" class="cmd-toast-btn" data-toast-next title="Başka bir söz göster" aria-label="Başka bir söz göster">↻</button>
+          <button type="button" class="cmd-toast-btn" data-toast-close title="Kapat" aria-label="Bildirimi kapat">✕</button>
+        </div>
+      </div>`;
+    while (wrap.firstElementChild) {
+      document.body.appendChild(wrap.firstElementChild);
+    }
+  }
+
+  const overlay = document.getElementById('cmd-overlay');
+  const input = document.getElementById('cmd-input');
+  const listEl = document.getElementById('cmd-listbox');
+  const closeBtn = document.getElementById('cmd-close-btn');
+  const toastEl = document.getElementById('cmd-toast');
+
+  if (overlay) {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeCommandCenter(true);
+    });
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => closeCommandCenter(true));
+  }
+  if (input) {
+    input.addEventListener('input', () => renderCommandList(input.value));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (cmdFlatItems.length === 0) return;
+        cmdActiveIndex = (cmdActiveIndex + 1) % cmdFlatItems.length;
+        updateActiveCommandOption(true);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (cmdFlatItems.length === 0) return;
+        cmdActiveIndex = (cmdActiveIndex - 1 + cmdFlatItems.length) % cmdFlatItems.length;
+        updateActiveCommandOption(true);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        cmdActiveIndex = 0;
+        updateActiveCommandOption(true);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        cmdActiveIndex = Math.max(0, cmdFlatItems.length - 1);
+        updateActiveCommandOption(true);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        executeCommandAt(cmdActiveIndex);
+      } else if (e.key === 'Tab') {
+        // Odak panel içinde kalsın
+        e.preventDefault();
+        if (document.activeElement === input && closeBtn) closeBtn.focus();
+        else input.focus();
+      }
+    });
+  }
+  if (listEl) {
+    listEl.addEventListener('mousemove', (e) => {
+      const btn = e.target.closest('.cmd-item');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-cmd-idx'));
+      if (!Number.isNaN(idx) && idx !== cmdActiveIndex) {
+        cmdActiveIndex = idx;
+        updateActiveCommandOption(false);
+      }
+    });
+    listEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cmd-item');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-cmd-idx'));
+      if (!Number.isNaN(idx)) executeCommandAt(idx);
+    });
+  }
+  if (toastEl) {
+    const nextBtn = toastEl.querySelector('[data-toast-next]');
+    const dismissBtn = toastEl.querySelector('[data-toast-close]');
+    if (nextBtn) nextBtn.addEventListener('click', () => { if (toastEl._onNext) toastEl._onNext(); });
+    if (dismissBtn) dismissBtn.addEventListener('click', hideCmdToast);
+  }
+
+  // Global klavye kısayolları: Ctrl+K / Cmd+K, ESC ve tekil/ikili kısayol tuşları
+  document.addEventListener('keydown', (e) => {
+    const keyLower = (e.key || '').toLowerCase();
+
+    // CTRL + K veya CMD + K her yerde öncelikli çalışsın
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && keyLower === 'k') {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleCommandCenter();
+      return;
+    }
+
+    // Panel açıkken ESC kapatır
+    if (cmdIsOpen && e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeCommandCenter(true);
+      return;
+    }
+
+    if (cmdIsOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+
+    // Form alanı veya modal açıksa tekil kısayolları devre dışı bırak
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+      (document.activeElement && document.activeElement.isContentEditable);
+    if (isTyping || isAdminOpen()) return;
+    const candyModal = document.getElementById('candy-game-modal');
+    if (candyModal && candyModal.style.display !== 'none' && !candyModal.classList.contains('hidden')) return;
+
+    // İkili kısayollar (ör. G + P, T + D, S + G)
+    if (cmdChordKey) {
+      const chord = cmdChordKey + ' ' + keyLower;
+      clearTimeout(cmdChordTimer);
+      cmdChordKey = null;
+      const chordMap = {
+        'g h': 'nav-home',
+        'g a': 'nav-about',
+        'g y': 'nav-skills',
+        'g p': 'nav-projects',
+        'g e': 'nav-education',
+        'g i': 'nav-contact',
+        't d': 'act-dark',
+        't l': 'act-light',
+        's g': 'soc-github',
+        's i': 'soc-instagram',
+        's e': 'soc-email'
+      };
+      if (chordMap[chord]) {
+        e.preventDefault();
+        const found = getCommandRegistry().find((c) => c.id === chordMap[chord]);
+        if (found) {
+          cmdSaveRecent(found.id);
+          found.run();
+        }
+        return;
+      }
+    }
+
+    if (keyLower === 'g' || keyLower === 's') {
+      cmdChordKey = keyLower;
+      cmdChordTimer = setTimeout(() => { cmdChordKey = null; }, 900);
+      return;
+    }
+    if (keyLower === 't') {
+      // T tek başına basılırsa hemen bekleyip D/L gelmezse tema değiştirir
+      cmdChordKey = 't';
+      cmdChordTimer = setTimeout(() => {
+        if (cmdChordKey === 't') {
+          cmdChordKey = null;
+          const found = getCommandRegistry().find((c) => c.id === 'act-toggle-theme');
+          if (found) { cmdSaveRecent(found.id); found.run(); }
+        }
+      }, 320);
+      return;
+    }
+
+    const singleMap = {
+      o: 'fun-game',
+      a: 'fun-ai',
+      m: 'fun-quote',
+      h: 'fun-hacker',
+      r: 'act-reload'
+    };
+    if (singleMap[keyLower]) {
+      e.preventDefault();
+      const found = getCommandRegistry().find((c) => c.id === singleMap[keyLower]);
+      if (found) {
+        cmdSaveRecent(found.id);
+        found.run();
+      }
+    }
+  }, true);
 }
 
 if (document.readyState === 'loading') {
