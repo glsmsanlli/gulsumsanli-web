@@ -464,7 +464,7 @@ html:not(.dark) .adm-photo-card {
 
 .adm-photo-thumb {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   background: #100820;
   overflow: hidden;
 }
@@ -631,7 +631,8 @@ html:not(.dark) .adm-btn-star.is-active {
 }
 .adm-edit-preview-frame {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
+  max-height: 460px;
   width: 100%;
   border-radius: 16px;
   overflow: hidden;

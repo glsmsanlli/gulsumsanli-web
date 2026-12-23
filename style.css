@@ -1811,8 +1811,8 @@ html.hacker-mode .cmd-toast-ico {
 
 .gallery-public-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 24px;
 }
 .gallery-item-card {
   display: flex;
@@ -1824,7 +1824,7 @@ html.hacker-mode .cmd-toast-ico {
 .gallery-item-card:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
 .gallery-item-media {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: #140c24;
 }
