@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>try { if (localStorage.getItem('siteTheme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeri | Gülsüm ŞANLI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237e22ce%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23f0a6ca%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2716%27%20fill%3D%27url%28%23g%29%27/%3E%3Ctext%20x%3D%2732%27%20y%3D%2743%27%20text-anchor%3D%27middle%27%20font-family%3D%27Segoe%20UI%2CArial%2Csans-serif%27%20font-size%3D%2730%27%20font-weight%3D%27700%27%20fill%3D%27%23fff%27%3EG%C5%9E%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] } } }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <style id="mobile-nav-style">
+    .nav-menu-wrap { display: contents; }
+    .menu-toggle, .drawer-extras { display: none; }
+    @media (max-width: 768px) {
+      #main-nav { flex-wrap: nowrap; gap: .75rem; padding-left: 1rem; padding-right: 1rem; max-width: 100%; overflow: visible; }
+      #main-nav .nav-brand { flex: 1 1 auto; min-width: 0; }
+      #main-nav .nav-brand-text { min-width: 0; }
+      #main-nav .nav-brand-text h1, #main-nav .nav-brand-sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #main-nav .nav-right { flex: 0 0 auto; flex-wrap: nowrap; gap: .625rem; margin-left: auto; }
+      #main-nav .nav-desktop-only { display: none !important; }
+      #main-nav #theme-toggle-btn { order: 1; width: 40px; height: 40px; padding: 0; }
+      #main-nav .nav-menu-wrap { display: flex; order: 2; position: relative; }
+      #main-nav .menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid rgba(216,180,254,.6); background: rgba(255,255,255,.85); color: #140c24; cursor: pointer; }
+      html.dark #main-nav .menu-toggle { background: #140c24; border-color: rgba(168,85,247,.4); color: #f8f5ff; }
+      .menu-toggle-bars { position: relative; display: block; width: 18px; height: 14px; }
+      .menu-toggle-bars span { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: top .25s ease, transform .25s ease, opacity .2s ease; }
+      .menu-toggle-bars span:nth-child(1) { top: 0; } .menu-toggle-bars span:nth-child(2) { top: 6px; } .menu-toggle-bars span:nth-child(3) { top: 12px; }
+      .menu-toggle.is-open .menu-toggle-bars span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+      .menu-toggle.is-open .menu-toggle-bars span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+      .menu-toggle.is-open .menu-toggle-bars span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+      #main-nav #nav-links { position: absolute; top: calc(100% + 14px); right: 0; z-index: 9999; display: flex; flex-direction: column; align-items: stretch; gap: .25rem; width: min(280px, calc(100vw - 2rem)) !important; padding: .5rem; border-radius: 1.25rem; border: 1px solid rgba(216,180,254,.7); background: #fff !important; box-shadow: 0 20px 40px -12px rgba(20,12,36,.35); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-8px) scale(.98); transition: opacity .22s ease, transform .22s ease; }
+      html.dark #main-nav #nav-links { background: #130d26 !important; border-color: rgba(168,85,247,.35); }
+      #main-nav #nav-links.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+      #main-nav #nav-links .nav-pill-btn { display: block !important; width: 100%; padding: 14px 20px !important; font-size: .95rem; font-weight: 600; text-align: left; }
+    }
+  </style>
+</head>
+<body data-page="galeri" class="antialiased min-h-screen relative">
+  <div class="app-shell px-3 sm:px-6">
+    <nav id="main-nav" class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <a href="index.html" class="nav-brand flex items-center gap-3 text-left">
+        <div class="nav-brand-text">
+          <h1 class="text-sm font-bold leading-tight text-[#140c24] dark:text-[#f8f5ff]">Gülsüm ŞANLI</h1>
+          <p class="nav-brand-sub text-[11px] font-semibold text-[#7e22ce] dark:text-[#d8b4fe]">Bilişim Sistemleri ve Teknolojileri</p>
+        </div>
+      </a>
+
+      <div class="nav-right flex items-center gap-2 ml-auto flex-wrap">
+        <div id="nav-menu-wrap" class="nav-menu-wrap">
+          <div id="nav-links" class="capsule-nav p-1 flex items-center gap-1 text-xs font-semibold shadow-sm border bg-white/80 dark:bg-[#140c24]/85 border-purple-300/60 dark:border-purple-500/30">
+            <a href="index.html" data-section="hero" class="nav-pill-btn">Ana Sayfa</a>
+            <a href="hakkimda.html" data-section="hakkimda" class="nav-pill-btn">Ben Kimim?</a>
+            <a href="etkinlikler.html" data-section="etkinlikler" class="nav-pill-btn">Etkinlikler</a>
+            <a href="projeler.html" data-section="projeler" class="nav-pill-btn">Çalışmalarım</a>
+            <a href="galeri.html" data-section="galeri" class="nav-pill-btn active">Galeri</a>
+            <a href="iletisim.html" data-section="iletisim" class="nav-pill-btn">İletişim</a>
+          </div>
+          <button id="menu-toggle" type="button" class="menu-toggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="nav-links">
+            <span class="menu-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+
+        <button id="cmd-trigger-btn" type="button" onclick="openCommandCenter()" title="Komut Merkezi (Ctrl+K)" aria-label="Komut Merkezini aç" aria-haspopup="dialog" aria-controls="cmd-overlay" aria-keyshortcuts="Control+k Meta+k" class="cmd-trigger-btn">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <kbd class="cmd-trigger-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" title="Açık / Koyu Mod Değiştir"
+                class="p-2 rounded-full transition-all border shadow-sm flex items-center justify-center bg-white/85 dark:bg-[#140c24] border-purple-300/60 dark:border-purple-500/40 text-[#140c24] dark:text-[#f8f5ff] hover:scale-110">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-[#f8f5ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-[#140c24]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <section id="galeri" class="portfolio-section">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Anılar &amp; Çalışmalar</span>
+            <h2 class="section-title">Fotoğraf Galerisi</h2>
+            <p class="section-subtitle">Admin panelinden dinamik olarak yönetilen fotoğraflar. Büyütmek için herhangi bir fotoğrafa tıkla.</p>
+          </div>
+          <div id="gallery-filter-pills" class="filter-pills" role="tablist" aria-label="Galeri kategorileri">
+            <button type="button" class="filter-btn active" data-gal-filter="all">Tümü</button>
+          </div>
+        </div>
+
+        <div id="dynamic-gallery-grid" class="gallery-public-grid">
+          <div class="glass-card p-8 text-center col-span-full text-sm text-[#4b3869] dark:text-[#cbbbe6]">
+            Fotoğraflar yükleniyor…
+          </div>
+        </div>
+      </section>
+
+      <!-- Dinamik Oyunlar Bölümü (Admin panelinden eklenen oyunlar burada da görünür) -->
+      <section id="oyunlar-vitrin" class="portfolio-section hidden">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Eğlence</span>
+            <h2 class="section-title">Oyunlarım</h2>
+          </div>
+        </div>
+        <div id="dynamic-games-grid" class="projects-grid"></div>
+      </section>
+    </main>
+
+    <footer class="text-center text-xs transition-colors text-[#4b3869] dark:text-[#cbbbe6]">
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <span id="footer-owner-name" class="font-bold text-[#140c24] dark:text-[#f8f5ff] select-none">Gülsüm ŞANLI</span>
+        <span>•</span>
+        <a href="https://github.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="font-semibold hover:text-[#a855f7] hover:underline">GitHub: glsmsanlli</a>
+        <span>•</span>
+        <a href="https://www.instagram.com/glsmsanlli" target="_blank" rel="noopener noreferrer" class="font-semibold hover:text-[#a855f7] hover:underline">Instagram: @glsmsanlli</a>
+        <span>•</span>
+        <a href="#" class="font-semibold text-[#7e22ce] dark:text-[#d8b4fe] hover:underline">Yukarı Çık ↑</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="gallery-lightbox" class="gallery-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Fotoğraf büyütülmüş görünüm">
+    <button id="lb-close" type="button" class="lb-btn lb-close" aria-label="Kapat">✕</button>
+    <button id="lb-prev" type="button" class="lb-btn lb-prev" aria-label="Önceki fotoğraf">‹</button>
+    <figure class="lb-figure">
+      <img id="lb-img" src="" alt="">
+      <figcaption class="lb-caption">
+        <span id="lb-cat" class="lb-cat"></span>
+        <strong id="lb-title"></strong>
+        <span id="lb-desc"></span>
+      </figcaption>
+    </figure>
+    <button id="lb-next" type="button" class="lb-btn lb-next" aria-label="Sonraki fotoğraf">›</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="script.js"></script>
+  <script src="site-cms.js"></script>
+  <script>
+    (function () {
+      var btn = document.getElementById('menu-toggle'), menu = document.getElementById('nav-links'), wrap = document.getElementById('nav-menu-wrap');
+      if (!btn || !menu || !wrap) return;
+      btn.addEventListener('click', function () {
+        var o = !menu.classList.contains('is-open');
+        menu.classList.toggle('is-open', o); btn.classList.toggle('is-open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+      });
+      document.addEventListener('pointerdown', function (e) { if (menu.classList.contains('is-open') && !wrap.contains(e.target)) { menu.classList.remove('is-open'); btn.classList.remove('is-open'); } });
+    })();
+  </script>
+</body>
+</html>
